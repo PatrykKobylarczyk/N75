@@ -559,7 +559,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1795893946" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1795901150" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
@@ -1085,11 +1085,11 @@
   (function () {
     var words = $$('.values .vw__word'); if (!words.length) return;
     var fit = function () {
-      words.forEach(function (w) {
-        w.style.fontSize = '';
-        var max = Math.min(document.documentElement.clientWidth * 0.9, 1500), cur = w.scrollWidth;
-        if (max > 0 && cur > max) w.style.fontSize = (parseFloat(getComputedStyle(w).fontSize) * max / cur).toFixed(1) + 'px';
-      });
+      // wszystkie słowa w tej samej wielkości: dopasowanie do najdłuższego (np. ARCHITEKTURA)
+      var max = Math.min(document.documentElement.clientWidth * 0.9, 1500), fs = 1e9;
+      words.forEach(function (w) { w.style.fontSize = ''; });
+      words.forEach(function (w) { var cur = w.scrollWidth, f = parseFloat(getComputedStyle(w).fontSize); fs = Math.min(fs, max > 0 && cur > max ? f * max / cur : f); });
+      if (fs < 1e9) words.forEach(function (w) { w.style.fontSize = fs.toFixed(1) + 'px'; });
     };
     var t; var later = function () { clearTimeout(t); t = setTimeout(fit, 60); };
     fit(); window.addEventListener('resize', later); window.addEventListener('load', later);
