@@ -2320,3 +2320,5 @@ html, body { touch-action: pan-x pan-y; }
 .arch-slider__cap [data-num] { flex: none; white-space: nowrap; }
 .arch-slider__cap .okolica__credit { display: none; }
 @media (max-width: 600px) { .arch-slider__bar .rail-nav button { width: 44px !important; height: 44px !important; } .arch-slider__bar .rail-nav { gap: 8px; } }
+/* kuratorka: bez linii i bez etykiety „02” */
+.kurator__in { border-top: 0 !important; padding-top: clamp(24px, 3vw, 48px) !important; }
