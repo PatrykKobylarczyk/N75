@@ -497,3 +497,7 @@ html[data-k3b] .hero__rule, html[data-k3b] .hero__lead, html[data-k3b] .hero__ma
   .hero__btn { padding: 15px 26px !important; }
 }
 .hero__cta .hero__btn { width: auto !important; flex: none; display: inline-flex; }
+/* hero: blok z logo i napisami niżej – w dolnej części kadru, nie na środku */
+html[data-k3b] .hero__content { top: 0 !important; padding-bottom: clamp(72px, 10vh, 120px) !important; }
+html[data-k3b] .hero__main { align-self: end !important; }
+@media (max-width: 700px) { html[data-k3b] .hero__content { padding-bottom: 72px !important; } }
