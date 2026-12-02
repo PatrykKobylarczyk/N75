@@ -477,3 +477,23 @@ html[data-k3b] .hero::after { background: linear-gradient(180deg, rgba(20, 18, 1
   html[data-k3b] .hero__rule { margin-top: 16px !important; }
   .hero__dots { bottom: 24px; }
 }
+/* hero (grudzień): pełny ekran, dyskretne logo → miejsce → hasło → jeden wyraźny przycisk + drugi cichszy */
+html[data-k3b] .hero { height: 100vh; height: 100svh; min-height: 560px; }
+html[data-k3b] .hero__seal { display: none !important; }
+html[data-k3b] .hero__main .hero__logo { width: clamp(58px, 5.2vw, 84px) !important; margin: 0 0 18px !important; opacity: .92; }
+html[data-k3b] .hero__main .hero__logo svg { width: 100%; height: auto; }
+html[data-k3b] .hero__place { font-size: 11px !important; letter-spacing: .3em !important; color: rgba(247, 243, 236, .78); margin: 0 0 14px !important; display: block; }
+html[data-k3b] .hero__main .hero__claim { font-size: clamp(40px, 5.6vw, 88px) !important; line-height: 1.02 !important; letter-spacing: -.01em; margin: 0 0 clamp(26px, 3vw, 38px) !important; color: #f7f3ec; font-weight: 400; }
+.hero__cta { display: flex; align-items: center; gap: clamp(18px, 2.4vw, 32px); flex-wrap: wrap; }
+.hero__btn { background: #f3ede4 !important; color: #1f1b17 !important; border-color: #f3ede4 !important; padding: 17px 34px !important; font-size: 12px !important; letter-spacing: .22em; }
+.hero__btn:hover { background: #fff !important; }
+.hero__btn2 { color: rgba(247, 243, 236, .82); text-decoration: none; font-size: 11px; letter-spacing: .22em; display: inline-flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid rgba(247, 243, 236, .35); }
+.hero__btn2:hover { color: #fff; border-color: #fff; }
+html[data-k3b] .hero__rule, html[data-k3b] .hero__lead, html[data-k3b] .hero__main > .caps:not(.hero__place) { display: none !important; }
+@media (max-width: 700px) {
+  html[data-k3b] .hero__main .hero__logo { width: 54px !important; margin-bottom: 14px !important; }
+  html[data-k3b] .hero__main .hero__claim { font-size: 40px !important; }
+  .hero__cta { gap: 18px 22px; }
+  .hero__btn { padding: 15px 26px !important; }
+}
+.hero__cta .hero__btn { width: auto !important; flex: none; display: inline-flex; }
