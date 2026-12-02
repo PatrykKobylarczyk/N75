@@ -228,9 +228,45 @@
   });
   // „Pobierz kartę PDF”: okno druku przeglądarki z gotowym układem karty; tytuł = nazwa pliku PDF
   document.getElementById('u-3d').addEventListener('click', function () { if (window.N75Doll) window.N75Doll.open(u.id, 'Apartament ' + u.id); });
+  /* ---------- karta PDF: osobny, elegancki układ A4 (2 strony) – drukowany zamiast strony ---------- */
+  function buildPrintCard() {
+    var old = document.getElementById('pcard'); if (old) old.remove();
+    var planSvg = document.querySelector('#u-plan svg'), plan = planSvg ? planSvg.outerHTML : '';
+    var row = function (k, v) { return '<tr><th>' + k + '</th><td>' + v + '</td></tr>'; };
+    var histRows = u.history.slice().reverse().map(function (h) { var d = h[0].split('-'); return '<tr><td>' + d[2] + '.' + d[1] + '.' + d[0] + '</td><td>' + fmt.format(h[1]) + ' zł</td><td>' + fmt.format(Math.round(h[1] / u.area)) + ' zł/m²</td></tr>'; }).join('');
+    var roomRows = u.roomsList.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + esc(r[1]) + '</td><td>' + fmtA.format(r[2]) + ' m²</td></tr>'; }).join('');
+    var today = new Date(), dt = ('0' + today.getDate()).slice(-2) + '.' + ('0' + (today.getMonth() + 1)).slice(-2) + '.' + today.getFullYear();
+    var logo = '<svg class="pc-logo" viewBox="36 38 1000 518" aria-hidden="true"><use href="#n75-logo"/></svg>';
+    var head = function (n) { return '<header class="pc-head">' + logo + '<span>Apartament ' + u.id + '</span><span>ul. Narutowicza 75A · Łódź</span><span>' + n + ' / 2</span></header>'; };
+    var foot = '<footer class="pc-foot"><span>N75 · UNIQUM</span><span>' + TEL_TXT + ' · ' + MAIL + '</span><span>n75.pl</span></footer>';
+    var el = document.createElement('div'); el.id = 'pcard'; el.className = 'pcard'; el.setAttribute('aria-hidden', 'true');
+    el.innerHTML =
+      '<section class="pc-page">' + head(1) +
+        '<div class="pc-top"><div><div class="pc-kick">Karta lokalu · piętro ' + floorTxt + '</div><h1 class="pc-id">' + u.id + '</h1>' +
+          '<p class="pc-sub">' + u.rooms + ' ' + pokoje + ' · ' + fmtA.format(u.area) + ' m²' + (outA ? ' + ' + fmtA.format(outA) + ' m² ' + (outd.length > 1 ? 'na zewnątrz' : esc(outd[0][0].toLowerCase())) : '') + (two ? ' · dwa poziomy' : '') + '</p></div>' +
+          '<div class="pc-price">' + (sold ? '<b>Sprzedane</b>' : '<small>Cena brutto</small><b>' + fmt.format(u.price) + ' zł</b><small>' + fmt.format(ppm) + ' zł/m² · ' + STATUS[u.status] + '</small>') + '</div></div>' +
+        '<div class="pc-plan">' + plan + '</div>' +
+        '<div class="pc-cols"><table class="pc-t pc-facts">' +
+          row('Powierzchnia', fmtA.format(u.area) + ' m²') + row('Pokoje', u.rooms) + row('Piętro', floorTxt) + row('Ekspozycja', esc(u.orient || '—')) +
+          row('Na zewnątrz', outd.length ? outd.map(function (o) { return esc(o[0]) + ' ' + fmtA.format(o[1]) + ' m²'; }).join(', ') : '—') + row('Widok z okien', views.length ? esc(views.join(', ')) : '—') +
+        '</table><table class="pc-t pc-rooms"><thead><tr><th colspan="3">Pomieszczenia</th></tr></thead>' + roomRows + '<tr class="pc-sum"><td></td><td>Razem</td><td>' + fmtA.format(u.area) + ' m²</td></tr></table></div>' +
+        foot + '</section>' +
+      '<section class="pc-page">' + head(2) +
+        '<div class="pc-cols pc-cols--2">' +
+          '<div><h2 class="pc-h">Widok i światło</h2><div class="pc-light">' + compass + '<div><p>' + (views.length ? 'Z okien: ' + esc(views.join(' · ')) : 'Widok z okien do potwierdzenia') + '</p>' + (park ? '<p>Park im. Staszica po drugiej stronie ulicy – zieleń w oknach przez cały rok.</p>' : '') + '<ul>' + light + '</ul></div></div></div>' +
+          '<div><h2 class="pc-h">Historia ceny</h2><table class="pc-t pc-hist"><thead><tr><th>Data</th><th>Cena</th><th>Za m²</th></tr></thead>' + histRows + '</table></div>' +
+        '</div>' +
+        '<h2 class="pc-h">Do lokalu można dokupić</h2><table class="pc-t pc-extra">' + row('Miejsce postojowe w hali na parterze', '70 000 zł') + row('Miejsce na platformie w garażu podziemnym', '35 000 zł') + row('Miejsce dla motocykla', '10 000 zł') + row('Komórka lokatorska', '5 000 zł za m²') + '</table>' +
+        '<h2 class="pc-h">W budynku</h2><p class="pc-txt">Basen, jacuzzi i sauna, siłownia, zielone atrium, recepcja z concierge. Architektura Design Lab, wysokość pomieszczeń ok. 3 m, szlachetne materiały: trawertyn, orzech, lastryko. Vis-à-vis parku im. Staszica, w ścisłym centrum Łodzi.</p>' +
+        '<div class="pc-contact"><div><small>Biuro sprzedaży</small><b>ul. Gdańska 130, Łódź</b></div><div><small>Telefon</small><b>' + TEL_TXT + '</b></div><div><small>E-mail</small><b>' + MAIL + '</b></div><div><small>Karta online</small><b>n75.vercel.app/nowa/mieszkanie.html?id=' + u.id + '</b></div></div>' +
+        '<p class="pc-legal">Karta ma charakter informacyjny i&nbsp;nie stanowi oferty w&nbsp;rozumieniu Kodeksu cywilnego. Rzut i&nbsp;powierzchnie poglądowe; wiążące są dane z&nbsp;prospektu informacyjnego i&nbsp;umowy. Ceny brutto, stan na ' + dt + '.</p>' +
+        foot + '</section>';
+    document.body.appendChild(el);
+  }
+  window.addEventListener('beforeprint', function () { if (wholeFloor) { wholeFloor = false; planApi.zoomTo(u.id, 0); } buildPrintCard(); });
   document.getElementById('u-pdf').addEventListener('click', function () {
     var t = document.title; document.title = 'N75-karta-' + u.id;
     if (wholeFloor) { wholeFloor = false; planApi.zoomTo(u.id, 0); }
-    setTimeout(function () { window.print(); document.title = t; }, 60);
+    setTimeout(function () { buildPrintCard(); window.print(); document.title = t; }, 120);
   });
 })();
