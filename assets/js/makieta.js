@@ -707,7 +707,10 @@
     clearUC();
     if (f >= 0) { var c = buildCut(f); UC[''] = upload(c.U); SCN.cut = { op: upload(c.M), gl: upload(c.G), u: UC[''] }; }
     panel.querySelectorAll('button[data-f]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.f === f)); });
-    var ty = f >= 0 ? D.floors[f].z0 + 2 : 13; tween({ ty: ty, el: f >= 1 ? Math.max(cam.el, 0.78) : cam.el, dist: f >= 1 ? Math.min(cam.dist, 78) : cam.dist });
+    // kamera nie jedzie po budynku: przy wyborze piętra widok ustawia się od razu (stały punkt, z góry), bez animacji
+    if (tw) { cancelAnimationFrame(tw); tw = null; }
+    if (f >= 1) { cam.el = Math.max(cam.el, 0.78); cam.dist = Math.min(cam.dist, 78); cam.ty = 12; }
+    draw();
     root.classList.toggle('is-cut', f >= 0);
   }
   // podświetlenie lokalu: przebudowujemy tylko warstwę lokali, najwyżej raz na klatkę
