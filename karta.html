@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Karta mieszkania · N75</title>
+<link rel="stylesheet" href="assets/css/style.css">
+<style>
+  /* Karta mieszkania N75 – jedna strona A4, wzór jak karty Łąkowej 12 (kolory N75: złamana biel, ciepły ciemny brąz, brąz) */
+  @font-face { font-family: 'Outfit'; font-weight: 100 900; font-display: block; src: url(assets/fonts/outfit/outfit-latin-ext-wght-normal.woff2) format('woff2'); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+1E00-1E9F,U+20A0-20C0,U+2C60-2C7F,U+A720-A7FF; }
+  @font-face { font-family: 'Outfit'; font-weight: 100 900; font-display: block; src: url(assets/fonts/outfit/outfit-latin-wght-normal.woff2) format('woff2'); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+2000-206F,U+20AC,U+2122,U+2212; }
+  @page { size: A4; margin: 0; }
+  :root { --ink: #22201d; --brown: #2b221b; --bronze: #9a7656; --line: #d9cfc1; --paper: #f4efe7; --muted: #7d7266; }
+  html, body { margin: 0; padding: 0; background: #ddd5ca; }
+  body { font-family: 'Outfit', sans-serif; color: var(--ink); -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .kc { width: 210mm; height: 297mm; margin: 0 auto; background: var(--paper); position: relative; overflow: hidden; display: flex; flex-direction: column; box-sizing: border-box; }
+  @media screen { .kc { margin: 24px auto; box-shadow: 0 10px 40px rgba(0,0,0,.15); } }
+  .kc-in { padding: 13mm 15mm 0; flex: 1 1 auto; display: flex; flex-direction: column; min-height: 0; }
+  .kc-head { display: flex; justify-content: space-between; align-items: flex-end; padding-bottom: 5mm; border-bottom: .35mm solid var(--ink); }
+  .kc-logo { width: 34mm; height: auto; fill: var(--ink); display: block; }
+  .kc-logo + small { display: block; margin-top: 2mm; font-size: 6.5pt; letter-spacing: .32em; color: var(--muted); }
+  .kc-title { text-align: right; }
+  .kc-kick { font-size: 7pt; letter-spacing: .34em; text-transform: uppercase; color: var(--muted); }
+  .kc-title h1 { font-weight: 300; font-size: 30pt; line-height: 1; margin: 3mm 0 2mm; letter-spacing: -.01em; }
+  .kc-title p { margin: 0; font-size: 9pt; color: var(--bronze); font-style: normal; }
+  .kc-plan { flex: 1 1 auto; min-height: 0; display: flex; gap: 6mm; align-items: center; justify-content: center; padding: 6mm 0 3mm; }
+  .kc-plan figure { margin: 0; flex: 1 1 0; height: 100%; display: flex; flex-direction: column; min-width: 0; }
+  .kc-plan figcaption { font-size: 7pt; letter-spacing: .26em; text-transform: uppercase; color: var(--muted); text-align: center; margin-top: 2mm; }
+  .kc-plan .mk__plan { flex: 1 1 auto; min-height: 0; border: 0 !important; background: transparent !important; aspect-ratio: auto !important; height: auto !important; }
+  .kc-plan .mk__plan svg { width: 100%; height: 100%; }
+  .kc-note-plan { font-size: 7pt; color: var(--muted); margin: 0 0 4mm; display: flex; justify-content: space-between; }
+  .kc-data { display: grid; grid-template-columns: 1.55fr 1fr 1fr; gap: 7mm; border-top: .25mm solid var(--line); padding-top: 4mm; }
+  .kc-lab { font-size: 6.5pt; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); margin: 0 0 2mm; display: flex; justify-content: space-between; }
+  .kc-rooms { width: 100%; border-collapse: collapse; font-size: 8.6pt; }
+  .kc-rooms td { padding: 1.7mm 0; border-bottom: .2mm solid var(--line); }
+  .kc-rooms td:last-child { text-align: right; white-space: nowrap; }
+  .kc-rooms tr.kc-sum td { font-weight: 500; }
+  .kc-rooms tr.kc-out td { color: var(--muted); border-bottom: 0; }
+  .kc-big { font-weight: 300; font-size: 34pt; line-height: 1; margin: 1mm 0 4mm; }
+  .kc-big small { font-size: 11pt; margin-left: 1mm; }
+  .kc-kv { margin: 0; }
+  .kc-kv div { border-top: .2mm solid var(--line); padding: 1.6mm 0 2mm; }
+  .kc-kv dt { font-size: 6.5pt; letter-spacing: .3em; text-transform: uppercase; color: var(--muted); }
+  .kc-kv dd { margin: .8mm 0 0; font-size: 9.5pt; }
+  .kc-mini { display: flex; flex-direction: column; }
+  .kc-mini .mk__plan { height: 54mm !important; width: auto !important; aspect-ratio: 1504 / 1925 !important; border: .2mm solid var(--line) !important; background: #fbf8f3 !important; }
+  .kc-mini .mk__plan svg { width: 100%; height: 100%; }
+  .kc-disc { font-size: 6.5pt; color: var(--muted); margin: 5mm 0 4mm; line-height: 1.5; }
+  .kc-foot { background: var(--brown); color: #f3ede4; display: flex; justify-content: space-between; align-items: center; padding: 6mm 15mm; font-size: 7pt; letter-spacing: .28em; text-transform: uppercase; }
+  .kc-foot b { font-weight: 400; letter-spacing: .5em; }
+  .kc-foot span:last-child { letter-spacing: .16em; text-transform: none; font-size: 8pt; }
+  /* rzut w karcie: spokojne kolory, bez interakcji */
+  @media print { html, body { background: var(--paper) !important; } body > #kc-root { display: block !important; } }
+  .kc .mk__plan * { cursor: default !important; }
+  .kc .mk__plan .pl-u text { font-family: 'Outfit', sans-serif; }
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><symbol id="n75-logo" viewBox="0 0 584 202"><path d="M0 0h38v200H0z"/><path d="M50 0h40l68 200h-40z"/><path d="M170 0h38v200h-38z"/><path d="M250 0h156v38H250z"/><path d="M366 50h42L330 200h-42z"/><path d="M448 0h134v38H448z"/><path d="M448 48h38v58h-38z"/><path d="M501.6 80.9A60 60 0 1 1 460.0 170.0L491.2 152.0A24 24 0 1 0 507.8 116.4Z"/><circle cx="475.6" cy="161.0" r="22"/></symbol></svg>
+<div id="kc-root"></div>
+<script src="assets/js/units.js"></script>
+<script src="assets/js/plan.js"></script>
+<script>
+(function () {
+  'use strict';
+  var units = window.N75_UNITS || [], id = new URLSearchParams(location.search).get('id');
+  var u = units.filter(function (x) { return x.id === id; })[0], root = document.getElementById('kc-root');
+  if (!u) { root.textContent = 'Nie znaleziono lokalu ' + (id || ''); return; }
+  var fA = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
+  var ST = { wolne: 'w ofercie', rezerwacja: 'rezerwacja', sprzedane: 'sprzedane' };
+  var two = u.levels.length > 1, pok = u.rooms === 1 ? 'pokój' : u.rooms < 5 ? 'pokoje' : 'pokoi';
+  var flTxt = function (f) { return f === 0 ? 'parter' : f + ' piętro'; };
+  var outd = u.outdoor || [];
+  var rows = u.roomsList.map(function (r) { return '<tr><td>' + esc(r[1]) + '</td><td>' + fA.format(r[2]) + ' m²</td></tr>'; }).join('') +
+    '<tr class="kc-sum"><td>Powierzchnia użytkowa</td><td>' + fA.format(u.area) + ' m²</td></tr>' +
+    outd.map(function (o) { return '<tr class="kc-out"><td>' + esc(o[0]) + '</td><td>' + fA.format(o[1]) + ' m²</td></tr>'; }).join('');
+  document.title = 'N75_Mieszkanie_' + u.id;
+  root.innerHTML =
+    '<article class="kc">' +
+      '<div class="kc-in">' +
+        '<header class="kc-head"><div><svg class="kc-logo" viewBox="0 0 584 202" aria-label="N75"><use href="#n75-logo"/></svg><small>NARUTOWICZA 75</small></div>' +
+          '<div class="kc-title"><div class="kc-kick">Karta mieszkania</div><h1>Mieszkanie ' + u.id + '</h1><p>' + (two ? u.levels.map(flTxt).join(' i ') + ' · dwupoziomowe' : flTxt(u.floor)) + '</p></div></header>' +
+        '<div class="kc-plan">' + u.levels.map(function (l) { return '<figure><div class="mk__plan" data-l="' + l + '"></div>' + (two ? '<figcaption>' + flTxt(l) + '</figcaption>' : '') + '</figure>'; }).join('') + '</div>' +
+        '<p class="kc-note-plan"><span>Rzut poglądowy</span><span>' + u.rooms + ' ' + pok + (u.orient ? ' · ekspozycja: ' + esc(u.orient) : '') + '</span></p>' +
+        '<section class="kc-data">' +
+          '<div><p class="kc-lab"><span>Pomieszczenia</span><span>Powierzchnia</span></p><table class="kc-rooms">' + rows + '</table></div>' +
+          '<div><p class="kc-lab">Powierzchnia</p><div class="kc-big">' + fA.format(u.area) + '<small>m²</small></div>' +
+            '<dl class="kc-kv"><div><dt>Pokoje</dt><dd>' + u.rooms + '</dd></div><div><dt>Piętro</dt><dd>' + (two ? u.levels.map(flTxt).join(' i ') : flTxt(u.floor)) + '</dd></div><div><dt>Status</dt><dd>' + ST[u.status] + '</dd></div></dl></div>' +
+          '<div class="kc-mini"><p class="kc-lab">Położenie na piętrze</p><div class="mk__plan" id="kc-mini"></div></div>' +
+        '</section>' +
+        '<p class="kc-disc">Rzut poglądowy na podstawie projektu. Aranżacja przykładowa. Karta ma charakter informacyjny i&nbsp;nie stanowi oferty w&nbsp;rozumieniu Kodeksu cywilnego; wiążące są dane z&nbsp;prospektu informacyjnego i&nbsp;umowy. Aktualna cena i&nbsp;historia cen: n75.pl, karta lokalu ' + u.id + '.</p>' +
+      '</div>' +
+      '<footer class="kc-foot"><b>N75</b><span>ul. Narutowicza 75A · Łódź · Śródmieście</span></footer>' +
+    '</article>';
+  var same = function (l) { return units.filter(function (x) { return x.levels.indexOf(l) >= 0; }); };
+  Array.prototype.forEach.call(document.querySelectorAll('.kc-plan .mk__plan'), function (el) { var l = +el.dataset.l; var api = window.N75Plan.create(el, { floor: l, units: same(l), current: u.id, href: function () { return '#'; } }); api.zoomTo(u.id, 0); });
+  var mini = window.N75Plan.create(document.getElementById('kc-mini'), { floor: u.levels[0], units: same(u.levels[0]), current: u.id, href: function () { return '#'; } });
+  var done = function () { document.documentElement.classList.add('kc-ready'); };
+  (document.fonts && document.fonts.ready ? document.fonts.ready : Promise.resolve()).then(function () { setTimeout(done, 400); });
+})();
+</script>
+</body>
+</html>

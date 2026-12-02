@@ -135,7 +135,7 @@
           '<div class="u-cta">' +
             '<button type="button" class="btn btn--line caps mk-3d" id="u-3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Zm0 0v9m0 9v-9m9-4.5L12 12 3 7.5"/></svg><span>Wnętrze 3D</span></button>' +
             '<a class="btn btn--line caps" href="makieta.html?okno=' + encodeURIComponent(u.id) + '">Widok z okna</a>' +
-            '<button type="button" class="btn btn--line caps" id="u-pdf">Pobierz kartę PDF</button>' +
+            '<a class="btn btn--line caps" id="u-pdf" href="assets/karty/N75_Mieszkanie_' + encodeURIComponent(u.id) + '.pdf" download="N75_Mieszkanie_' + u.id + '.pdf">Pobierz kartę PDF</a>' +
           '</div>' +
         '</div>' +
         '<aside class="u-contact" id="u-contact" aria-label="Kontakt w sprawie apartamentu ' + u.id + '">' +
@@ -264,9 +264,6 @@
     document.body.appendChild(el);
   }
   window.addEventListener('beforeprint', function () { if (wholeFloor) { wholeFloor = false; planApi.zoomTo(u.id, 0); } buildPrintCard(); });
-  document.getElementById('u-pdf').addEventListener('click', function () {
-    var t = document.title; document.title = 'N75-karta-' + u.id;
-    if (wholeFloor) { wholeFloor = false; planApi.zoomTo(u.id, 0); }
-    setTimeout(function () { buildPrintCard(); window.print(); document.title = t; }, 120);
-  });
+  // „Pobierz kartę PDF” pobiera gotowy plik z assets/karty (generator: tools/karty-pdf.js)
+  document.getElementById('u-pdf').addEventListener('click', function () { if (window.N75Track) window.N75Track('download_card', { unit_id: u.id }); });
 })();
