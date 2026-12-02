@@ -255,6 +255,14 @@
     });
     return { M: M, G: G, U: U };
   }
+  // tylko warstwa lokali (kolor wg statusu, podświetlony HOVER) – do szybkiej zmiany podświetlenia bez przebudowy piętra
+  function buildU(f) {
+    var fl = D.floors[f], y = fl.z0, U = new Mesh();
+    Object.keys(D.units).forEach(function (id) { D.units[id].forEach(function (lv) { if (lv.f !== f) return;
+      var u = UNITS[id] || {}, st = u.status || 'wolne', col = id === HOVER ? lighten(C[st] || C.wolne) : (C[st] || C.wolne);
+      lv.p.forEach(function (P) { U.prism(P, y + 0.03, y + 0.62, col, col, 12); }); }); });
+    return U;
+  }
   // prostokąt obrócony: środek c, kierunek u (długość 2·hu), prostopadle v (2·hv)
   function orect(c, u, v, hu, hv) { return [[c[0] + u[0] * hu + v[0] * hv, c[1] + u[1] * hu + v[1] * hv], [c[0] - u[0] * hu + v[0] * hv, c[1] - u[1] * hu + v[1] * hv], [c[0] - u[0] * hu - v[0] * hv, c[1] - u[1] * hu - v[1] * hv], [c[0] + u[0] * hu - v[0] * hv, c[1] + u[1] * hu - v[1] * hv]]; }
   // siatka punktów wewnątrz wielokąta, w układzie jego najdłuższej krawędzi; rows=true: rzędy miejsc postojowych (2×5 m + alejka 6 m)
@@ -695,15 +703,18 @@
   }
   function select(f) {
     SEL = f; HOVER = null; card.hidden = true;
-    if (SCN.cut) { free(SCN.cut.op); free(SCN.cut.gl); free(SCN.cut.u); SCN.cut = null; }
-    if (f >= 0) { var c = buildCut(f); SCN.cut = { op: upload(c.M), gl: upload(c.G), u: upload(c.U) }; }
+    if (SCN.cut) { free(SCN.cut.op); free(SCN.cut.gl); SCN.cut = null; }
+    clearUC();
+    if (f >= 0) { var c = buildCut(f); UC[''] = upload(c.U); SCN.cut = { op: upload(c.M), gl: upload(c.G), u: UC[''] }; }
     panel.querySelectorAll('button[data-f]').forEach(function (b) { b.setAttribute('aria-pressed', String(+b.dataset.f === f)); });
     var ty = f >= 0 ? D.floors[f].z0 + 2 : 13; tween({ ty: ty, el: f >= 1 ? Math.max(cam.el, 0.78) : cam.el, dist: f >= 1 ? Math.min(cam.dist, 78) : cam.dist });
     root.classList.toggle('is-cut', f >= 0);
   }
   // podświetlenie lokalu: przebudowujemy tylko warstwę lokali, najwyżej raz na klatkę
-  var ruPend = 0;
-  function refreshUnits() { if (SEL < 1 || !SCN.cut || ruPend) return; ruPend = requestAnimationFrame(function () { ruPend = 0; if (SEL < 1 || !SCN.cut) return; var c = buildCut(SEL); free(SCN.cut.u); SCN.cut.u = upload(c.U); draw(); }); }
+  // warstwy lokali z podświetleniem trzymane w pamięci dla wybranego piętra: najechanie tylko przełącza gotową warstwę (bez przebudowy co klatkę)
+  var UC = {}, ruPend = 0;
+  function clearUC() { Object.keys(UC).forEach(function (k) { free(UC[k]); }); UC = {}; }
+  function refreshUnits() { if (SEL < 1 || !SCN.cut || ruPend) return; ruPend = requestAnimationFrame(function () { ruPend = 0; if (SEL < 1 || !SCN.cut) return; var k = HOVER || ''; if (!(k in UC)) UC[k] = upload(buildU(SEL)); SCN.cut.u = UC[k]; draw(); }); }
   var tw = null;
   function tween(to) {
     var from = {}; Object.keys(to).forEach(function (k) { from[k] = cam[k]; }); var t0 = performance.now(); if (tw) cancelAnimationFrame(tw);
