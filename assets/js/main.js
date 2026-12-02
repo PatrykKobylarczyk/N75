@@ -67,10 +67,14 @@
   }
   if (mapEl && window.L) {
     var pos = [+mapEl.dataset.lat, +mapEl.dataset.lng];
-    var map = L.map(mapEl, { center: pos, zoom: +mapEl.dataset.zoom || 16, zoomSnap: .1, zoomDelta: .5, minZoom: 15, maxZoom: 18.5, scrollWheelZoom: false, zoomControl: true, attributionControl: true });
+    var map = L.map(mapEl, { center: pos, zoom: +mapEl.dataset.zoom || 16, zoomSnap: .1, zoomDelta: .5, minZoom: 15, maxZoom: 19.5, scrollWheelZoom: false, wheelPxPerZoomLevel: 90, zoomControl: true, attributionControl: true });
     mapEl._n75map = map;
+    // laptop: gest „szczypania” na touchpadzie (ctrl + kółko) zawsze przybliża mapę; zwykłe kółko – po kliknięciu w mapę (strona przewija się normalnie)
+    mapEl.addEventListener('wheel', function (e) { if (e.ctrlKey && !map.scrollWheelZoom.enabled()) { e.preventDefault(); var z = map.getZoom() - e.deltaY * .02; map.setZoomAround(map.mouseEventToContainerPoint(e), Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), z)), { animate: false }); } }, { passive: false });
+    map.on('click focus', function () { map.scrollWheelZoom.enable(); mapEl.classList.add('is-wheel'); });
+    mapEl.addEventListener('mouseleave', function () { map.scrollWheelZoom.disable(); mapEl.classList.remove('is-wheel'); });
     L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-      maxZoom: 19, subdomains: 'abc',
+      maxZoom: 19.5, maxNativeZoom: 19, subdomains: 'abc',
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
     }).addTo(map);
     // ilustrowana mapa okolicy (akwarela z danych OSM) na wyciszonym podkładzie
@@ -559,7 +563,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1795901209" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796207371" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 

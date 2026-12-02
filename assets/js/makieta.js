@@ -543,6 +543,9 @@
   }
 
   var gl = cv.getContext('webgl2', { antialias: true, preserveDrawingBuffer: true });
+  // gdy przeglądarka odbierze kontekst grafiki – odtwarzamy makietę zamiast migającego pustego nieba
+  cv.addEventListener('webglcontextlost', function (e) { e.preventDefault(); root.classList.add('is-lost'); }, false);
+  cv.addEventListener('webglcontextrestored', function () { location.reload(); }, false);
   if (!gl) { root.classList.add('mk3d--nogl'); return; }
   function prog(vs, fs) { var p = gl.createProgram(); [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]].forEach(function (s) { var sh = gl.createShader(s[0]); gl.shaderSource(sh, s[1]); gl.compileShader(sh); if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(sh)); gl.attachShader(p, sh); }); gl.linkProgram(p); return p; }
   var P = prog(VS, FS), SP = prog(SVS, SFS), QP = prog(QVS, QFS), RP = prog(QVS, RFS), SS = 4096;
@@ -582,10 +585,12 @@
   function upload(M) {
     if (!M || !M.p.length) return null;
     var vao = gl.createVertexArray(); gl.bindVertexArray(vao);
-    [[M.p, 3], [M.n, 3], [M.c, 3], [M.m, 1]].forEach(function (a, i) { var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a[0]), gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, a[1], gl.FLOAT, false, 0, 0); });
-    gl.bindVertexArray(null); return { vao: vao, n: M.p.length / 3 };
+    var bufs = [];
+    [[M.p, 3], [M.n, 3], [M.c, 3], [M.m, 1]].forEach(function (a, i) { var b = gl.createBuffer(); bufs.push(b); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(a[0]), gl.STATIC_DRAW); gl.enableVertexAttribArray(i); gl.vertexAttribPointer(i, a[1], gl.FLOAT, false, 0, 0); });
+    gl.bindVertexArray(null); return { vao: vao, n: M.p.length / 3, b: bufs };
   }
-  function free(o) { if (o) gl.deleteVertexArray(o.vao); }
+  // zwalniamy też bufory (wcześniej zostawały w pamięci karty – po kilku najechaniach na lokale grafika się wywracała i migała)
+  function free(o) { if (o) { gl.deleteVertexArray(o.vao); (o.b || []).forEach(function (b) { gl.deleteBuffer(b); }); } }
 
   /* ---------- kamera i rysowanie ---------- */
   var cam = { az: 3.75, el: 0.36, dist: 100, ty: 12, tx: 0, tz: 0 }, SEL = -1, HOVER = null, PICK = [], VP = null, EYE = [0, 0, 0], sunT = 15.5;
@@ -696,7 +701,9 @@
     var ty = f >= 0 ? D.floors[f].z0 + 2 : 13; tween({ ty: ty, el: f >= 1 ? Math.max(cam.el, 0.78) : cam.el, dist: f >= 1 ? Math.min(cam.dist, 78) : cam.dist });
     root.classList.toggle('is-cut', f >= 0);
   }
-  function refreshUnits() { if (SEL < 1 || !SCN.cut) return; free(SCN.cut.u); var c = buildCut(SEL); free(SCN.cut.op); free(SCN.cut.gl); SCN.cut = { op: upload(c.M), gl: upload(c.G), u: upload(c.U) }; }
+  // podświetlenie lokalu: przebudowujemy tylko warstwę lokali, najwyżej raz na klatkę
+  var ruPend = 0;
+  function refreshUnits() { if (SEL < 1 || !SCN.cut || ruPend) return; ruPend = requestAnimationFrame(function () { ruPend = 0; if (SEL < 1 || !SCN.cut) return; var c = buildCut(SEL); free(SCN.cut.u); SCN.cut.u = upload(c.U); draw(); }); }
   var tw = null;
   function tween(to) {
     var from = {}; Object.keys(to).forEach(function (k) { from[k] = cam[k]; }); var t0 = performance.now(); if (tw) cancelAnimationFrame(tw);
