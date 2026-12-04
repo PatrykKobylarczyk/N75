@@ -563,7 +563,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796211537" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796381003" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
@@ -618,6 +618,19 @@
   });
   $('#f-area').addEventListener('change', function (e) { state.area = e.target.value; render(); });
   fFloor.addEventListener('change', function (e) { state.floor = e.target.value; render(); });
+  // przekrój budynku → lista lokali tylko z wybranego piętra; „Cały budynek” lub wyjście poza sekcję → pełna lista
+  var floorNote = document.createElement('div'); floorNote.className = 'floor-note'; floorNote.hidden = true;
+  var cnt0 = $('#f-count'); if (cnt0 && cnt0.parentElement) cnt0.parentElement.parentElement.insertBefore(floorNote, cnt0.parentElement);
+  function setFloorFilter(f) {
+    var on = f !== null && f !== undefined && f !== '' && +f >= 0;
+    state.floor = on ? String(+f === 7 ? 6 : +f) : ''; fFloor.value = state.floor; state.all = false; render();
+    floorNote.hidden = !on;
+    if (on) floorNote.innerHTML = '<span class="caps">Lokale: ' + (+state.floor === 0 ? 'parter' : 'piętro ' + state.floor) + '</span><button type="button" class="caps" data-all>Pokaż cały budynek <span aria-hidden="true">×</span></button>';
+  }
+  floorNote.addEventListener('click', function (e) { if (e.target.closest('[data-all]')) { setFloorFilter(''); document.dispatchEvent(new CustomEvent('n75:building')); } });
+  document.addEventListener('n75:floor', function (e) { setFloorFilter(e.detail); });
+  var secM = document.getElementById('mieszkania');
+  if (secM && window.IntersectionObserver) new IntersectionObserver(function (en) { var r = en[0]; if (!r.isIntersecting && r.boundingClientRect.bottom < 0 && state.floor !== '' && !floorNote.hidden) setFloorFilter(''); }).observe(secM);
   $('#f-avail').addEventListener('change', function (e) { state.avail = e.target.checked; render(); });
   var fBudget = $('#f-budget'); if (fBudget) fBudget.addEventListener('change', function (e) { state.budget = e.target.value; render(); });
 
@@ -798,6 +811,7 @@
     var FRAME_UP = null;
     function selectFloor(f, user) {
       curFloor = f;
+      if (user) document.dispatchEvent(new CustomEvent('n75:floor', { detail: f >= 0 ? f : '' }));
       Object.keys(floorEls).forEach(function (k) {
         floorEls[k].classList.toggle('is-active', +k === f);
         floorEls[k].setAttribute('aria-pressed', String(+k === f));
