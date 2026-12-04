@@ -563,7 +563,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796381003" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796381846" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
@@ -1125,14 +1125,14 @@
     var L = ws.map(function (w) { return $$('.vl > span', w); }), cur = -1, N = ws.length;
     // przy „ograniczonym ruchu” (często domyślnie w Windows) słowa tylko przenikają się, bez wjazdu liter
     var RM = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var PER = 4200, x = -.35, last = 0, on = false;
+    var PER = 7500, x = -.2, last = 0, on = false, paused = false, hover = false, resumeT = 0;   // ok. 7,5 s na filar
     function draw() {
       ws.forEach(function (w, k) {
         var Lk = $$('.vl > span', w), t = ((x - k + .5) % N + N) % N - .5, n = Lk.length;   // litery czytane na bieżąco (wersja EN podmienia słowa)
         Lk.forEach(function (s, i) {
           var d = i / Math.max(1, n - 1) * .22;
           var inn = ease(cl((t + .32 - d) / .38)), out = ease(cl((t - .72 - d * .6) / .3));
-          s.style.setProperty('--y', RM ? '0%' : ((1 - inn) * 110 - out * 110).toFixed(2) + '%');
+          s.style.setProperty('--y', RM ? '0%' : ((1 - inn) * 135 - out * 135).toFixed(2) + '%');   // 135%: ogonki liter (J) chowają się całe
         });
         var o = cl((t + .05) / .25) * (1 - cl((t - .62) / .18));
         w.style.setProperty('--o', o.toFixed(3)); w.classList.toggle('is-on', o > .5);
@@ -1145,11 +1145,15 @@
     function tick(ts) {
       if (!on) return;
       var dt = last ? Math.min(100, ts - last) : 0; last = ts;
-      x += dt / PER;
+      if (!paused && !hover) x += dt / PER;
       draw(); requestAnimationFrame(tick);
     }
     new IntersectionObserver(function (e) { var v = e[0].isIntersecting; if (v && !on) { on = true; last = 0; requestAnimationFrame(tick); } else if (!v) on = false; }, { threshold: .35 }).observe(tr);
-    nav.forEach(function (s, k) { s.addEventListener('click', function () { x = Math.floor(x / N) * N + k - .3; if (x < 0) x += N; draw(); }); });
+    // pauza: kliknięcie w hasło zatrzymuje (drugie wznawia); etykiety na dole przełączają hasło
+    var setP = function (v) { paused = v; tr.classList.toggle('is-paused', v); };
+    nav.forEach(function (s, k) { s.setAttribute('role', 'button'); s.setAttribute('tabindex', '0'); var go = function () { x = Math.floor(x / N) * N + k - .02; if (x < 0) x += N; draw(); setP(true); clearTimeout(resumeT); resumeT = setTimeout(function () { setP(false); }, 15000); }; s.addEventListener('click', go); s.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+    var stage = tr.querySelector('.values__stage');
+    stage.addEventListener('click', function (e) { if (e.target.closest('.vw__to')) return; e.preventDefault(); e.stopPropagation(); clearTimeout(resumeT); setP(!paused); }, true);
     draw();
   })();
 

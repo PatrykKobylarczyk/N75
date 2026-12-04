@@ -103,12 +103,27 @@
     new MutationObserver(function () { clearTimeout(t); t = setTimeout(sync, 30); }).observe(document.body, { childList: true, subtree: true });
   }
 
+  /* ---------- WhatsApp: zwykły link do czatu (bez wtyczek i skryptów zewnętrznych), z gotową wiadomością ---------- */
+  function waUrl() {
+    var id = new URLSearchParams(location.search).get('id'), en = document.documentElement.lang === 'en';
+    var msg = id && /mieszkanie\.html/.test(location.pathname) ? (en ? 'Hello, I am interested in apartment ' + id + ' at N75.' : 'Dzień dobry, pytam o apartament ' + id + ' w N75.') : (en ? 'Hello, I am interested in the N75 apartments.' : 'Dzień dobry, pytam o apartamenty N75.');
+    return 'https://wa.me/' + PHONE.replace(/\D/g, '') + '?text=' + encodeURIComponent(msg);
+  }
+  /* kontakt na wierzchu w nagłówku (laptop): telefon i WhatsApp */
+  var hr = $('.header__right');
+  if (hr && !$('.hdr-contact')) {
+    var hc = document.createElement('div'); hc.className = 'hdr-contact';
+    hc.innerHTML = '<a href="tel:' + PHONE + '" class="hdr-contact__a" aria-label="Zadzwoń: ' + PHONE_TXT + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5l2.6 3.3-1.7 2.4a11.5 11.5 0 0 0 7.3 7.3l2.4-1.7 3.3 2.6-1.6 3a3 3 0 0 1-3 1.3C9.6 20.5 3.5 14.4 2.3 8a3 3 0 0 1 1.3-3z"/></svg><span>' + PHONE_TXT + '</span></a>' +
+      '<a href="' + waUrl() + '" target="_blank" rel="noopener" class="hdr-contact__a hdr-contact__wa" aria-label="Napisz na WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M8.6 7.9c.3-.6.6-.6.9-.6h.6c.2 0 .4.1.5.4l.8 1.9c.1.2 0 .5-.1.7l-.5.6c-.1.2-.2.4 0 .6.4.8 1 1.5 1.7 2.1.6.5 1.2.8 1.8 1.1.2.1.4 0 .6-.1l.7-.8c.2-.2.4-.3.7-.2l1.8.9c.3.1.4.3.4.5 0 .5-.2 1.4-1.1 1.9-.7.4-1.7.5-3.2-.1-1.6-.6-3.2-2-4.3-3.5-.9-1.3-1.4-2.6-1.4-3.5 0-.8.3-1.5.6-1.9z" fill="currentColor" stroke="none"/></svg><span>WhatsApp</span></a>';
+    hr.insertBefore(hc, hr.firstChild);
+  }
   /* ---------- Pasek kontaktu przyklejony do dołu (telefon) ---------- */
   if (!$('.mbar')) {
     var bar = document.createElement('div');
     bar.className = 'mbar'; bar.setAttribute('role', 'region'); bar.setAttribute('aria-label', 'Szybki kontakt');
     bar.innerHTML =
       '<a class="mbar__call" href="tel:' + PHONE + '" aria-label="Zadzwoń: ' + PHONE_TXT + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6.6 3.5l2.6 3.3-1.7 2.4a11.5 11.5 0 0 0 7.3 7.3l2.4-1.7 3.3 2.6-1.6 3a3 3 0 0 1-3 1.3C9.6 20.5 3.5 14.4 2.3 8a3 3 0 0 1 1.3-3z"/></svg><span>Zadzwoń</span></a>' +
+      '<a class="mbar__wa" href="' + waUrl() + '" target="_blank" rel="noopener" aria-label="Napisz na WhatsApp"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a9 9 0 0 0-7.8 13.5L3 21l4.6-1.2A9 9 0 1 0 12 3z"/><path d="M8.6 7.9c.3-.6.6-.6.9-.6h.6c.2 0 .4.1.5.4l.8 1.9c.1.2 0 .5-.1.7l-.5.6c-.1.2-.2.4 0 .6.4.8 1 1.5 1.7 2.1.6.5 1.2.8 1.8 1.1.2.1.4 0 .6-.1l.7-.8c.2-.2.4-.3.7-.2l1.8.9c.3.1.4.3.4.5 0 .5-.2 1.4-1.1 1.9-.7.4-1.7.5-3.2-.1-1.6-.6-3.2-2-4.3-3.5-.9-1.3-1.4-2.6-1.4-3.5 0-.8.3-1.5.6-1.9z" fill="currentColor" stroke="none"/></svg><span>WhatsApp</span></a>' +
       '<a class="mbar__ask" href="' + base + '#kontakt"><span>Zapytaj o lokal</span><span class="arrow" aria-hidden="true"></span></a>';
     document.body.appendChild(bar);
     // strona główna: pasek tylko w sekcji „Odkryj apartamenty”; karta lokalu: cały czas poza hero i formularzem; inne podstrony: bez paska
@@ -116,7 +131,7 @@
     var isUnit = /mieszkanie\.html/.test(location.pathname) || !!document.getElementById('u-contact');
     var upd = function () {
       var y = window.scrollY, vh = window.innerHeight, show;
-      if (list) { var m = list.getBoundingClientRect(); show = m.top < vh * .6 && m.bottom > vh * .4; }
+      if (list) { var kt = document.getElementById('kontakt'), kr = kt ? kt.getBoundingClientRect() : null; show = !(hero && y < hero.offsetHeight * .7) && !(kr && kr.top < vh * .7 && kr.bottom > 0); var vt = document.getElementById('values-track'); if (vt) { var vr = vt.getBoundingClientRect(); if (vr.top < vh * .5 && vr.bottom > vh * .5) show = false; } }
       else if (isUnit) { show = !(hero && y < hero.offsetHeight * .6); var contact = document.getElementById('u-contact'); if (contact) { var r = contact.getBoundingClientRect(); if (r.top < vh * .85 && r.bottom > 0) show = false; } }
       else show = false;
       document.body.classList.toggle('has-mbar', !!(list || isUnit));
