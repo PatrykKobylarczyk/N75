@@ -563,7 +563,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796384162" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796384520" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
@@ -1136,7 +1136,7 @@
         });
         var o = cl((t + .05) / .25) * (1 - cl((t - .62) / .18));
         w.style.setProperty('--o', o.toFixed(3)); w.classList.toggle('is-on', o > .5);
-        if (RM) w.firstElementChild.nextElementSibling.style.opacity = o.toFixed(3);
+        if (RM) { var wd = w.querySelector('.vw__word'); if (wd) wd.style.opacity = o.toFixed(3); }
       });
       var xm = ((x % N) + N) % N, i = Math.floor(xm + .2) % N;
       nav.forEach(function (s, k) { s.style.setProperty('--b', k === i ? cl(xm - k + .2 > N - 1 ? xm - N - k + .2 : xm - k + .2).toFixed(3) : (k < i ? 1 : 0)); });
