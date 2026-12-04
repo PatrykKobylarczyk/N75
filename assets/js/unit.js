@@ -111,9 +111,19 @@
           '<p class="lead u-lead">' + u.rooms + ' ' + pokoje + ' · ' + fmtA.format(u.area) + ' m²' + (outA ? ' + ' + fmtA.format(outA) + ' m² ' + (outd.length > 1 ? 'na zewnątrz' : esc(outd[0][0].toLowerCase())) : '') + (two ? ' · dwa poziomy' : '') + '</p>' +
         (views.length ? '<p class="u-vhl"><span class="caps bronze">Widok</span> ' + esc(views.join(' · ')) + ' <span class="muted">· ' + esc(ori.join(', ')) + '</span></p>' : '') +
         '</div>' +
-        '<div class="u-price">' + (sold ? '<span class="status status--sprzedane">Sprzedane</span>' :
-          '<span class="caps muted">Cena</span><strong>' + (window.N75PH ? N75PH.wrap(u.id, fmt.format(u.price) + ' zł') : fmt.format(u.price) + ' zł') + '</strong><span class="muted">' + fmt.format(ppm) + ' zł/m² · <span class="status status--' + u.status + '">' + STATUS[u.status] + '</span></span>') + '</div>' +
+        '<div class="u-keys">' +
+          '<div class="u-key u-key--area"><small class="caps">Powierzchnia</small><b>' + fmtA.format(u.area) + '<i>m²</i></b>' + (outA ? '<span>+ ' + fmtA.format(outA) + ' m² ' + (outd.length > 1 ? 'na zewnątrz' : esc(outd[0][0].toLowerCase())) + '</span>' : '<span>&nbsp;</span>') + '</div>' +
+          '<div class="u-key u-key--price"><small class="caps">Cena brutto</small>' + (sold ? '<b>—</b><span>&nbsp;</span>' : '<b>' + (window.N75PH ? N75PH.wrap(u.id, fmt.format(u.price) + ' zł') : fmt.format(u.price) + ' zł') + '</b><span>' + fmt.format(ppm) + ' zł/m²</span>') + '</div>' +
+          '<div class="u-key u-key--st"><small class="caps">Dostępność</small><span class="u-pill u-pill--' + u.status + '"><i></i>' + (u.status === 'wolne' ? 'Dostępny' : STATUS[u.status]) + '</span></div>' +
+        '</div>' +
       '</div>' +
+      '<ul class="u-facts">' +
+        '<li><small class="caps">Piętro</small>' + (two ? u.levels.join(' i ') + ' · dwa poziomy' : (u.floor === 0 ? 'parter' : u.floor)) + '</li>' +
+        '<li><small class="caps">Pokoje</small>' + u.rooms + '</li>' +
+        '<li><small class="caps">Loggia / taras</small>' + (outd.length ? outd.map(function (o) { return esc(o[0]) + ' ' + fmtA.format(o[1]) + ' m²'; }).join(', ') : 'brak') + '</li>' +
+        '<li><small class="caps">Widok</small>' + (park ? 'na park im. Staszica' : views.some(function (v) { return /patio/i.test(v); }) ? 'na zielone patio' : views.length ? esc(views[0]) : '—') + '</li>' +
+        (sold ? '' : '<li class="u-facts__cta"><a class="btn btn--solid caps" href="#u-contact">Zapytaj o ten apartament</a><a class="u-facts__tel caps" href="tel:' + TEL + '">' + TEL_TXT + '</a></li>') +
+      '</ul>' +
       '<div class="u-main">' +
         '<div class="u-planbox">' + tabs +
           '<div class="mk__plan u-plan--big" id="u-plan"></div>' +

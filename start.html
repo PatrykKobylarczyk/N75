@@ -28,11 +28,11 @@
   <meta name="apple-mobile-web-app-title" content="N75">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <!-- Docelowo: Futura PT i Avenir Next z licencji (np. Adobe Fonts). Jost i Nunito Sans to darmowe zamienniki na urządzeniach bez tych krojów, hostowane lokalnie (assets/fonts). -->
-  <link rel="stylesheet" href="assets/fonts/fonts.css?v=1796211537">
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=1796381003">
   <link rel="preload" as="image" href="assets/img/hero-film-poster.webp" imagesrcset="assets/img/hero-film-poster-1280.webp 1280w, assets/img/hero-film-poster.webp 1920w" imagesizes="100vw">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css?v=1.9.4">
-  <link rel="stylesheet" href="assets/css/style.css?v=1796211537">
-  <script src="assets/js/consent.js?v=1796211537"></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=1796381003">
+  <script src="assets/js/consent.js?v=1796381003"></script>
   <script>document.documentElement.classList.add('js');
   // Futura / Avenir Next tylko na Apple: gdy ich brak, dostrajamy darmowe zamienniki (Jost, Nunito Sans)
   (function(){try{var c=document.createElement('canvas').getContext('2d'),t='MWNmwqr075 Łódź';function w(f){c.font='72px '+f;return c.measureText(t).width}
@@ -45,11 +45,12 @@
   if('scrollRestoration' in history)history.scrollRestoration=n==='back_forward'?'auto':'manual';
   if(!keep){if(location.hash)history.replaceState(null,'',location.pathname+location.search);
     var top0=function(){window.scrollTo(0,0)};top0();addEventListener('DOMContentLoaded',top0);addEventListener('load',function(){top0();setTimeout(top0,80);setTimeout(top0,350)});}
-  var seen=0;try{seen=sessionStorage.getItem('n75-intro');sessionStorage.setItem('n75-intro','1')}catch(e){}
+  /* intro z logo przy każdym wejściu na stronę (laptop i telefon); pomijane przy przejściu z podstron N75 */
+  var seen=0;try{seen=sessionStorage.getItem('n75-intro')==='1'||(document.referrer&&document.referrer.indexOf(location.origin)===0&&!/\/(start\.html)?(\?|#|$)/.test(document.referrer.replace(location.origin,'').replace(/^\/(nowa|en|podglad)/,'')))}catch(e){}
   if(keep||seen||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('intro-done');
   addEventListener('pageshow',function(e){if(e.persisted&&!keep)window.scrollTo(0,0)})}catch(e){}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ApartmentComplex", "name": "N75", "url": "https://n75.vercel.app/stara/", "description": "Modernistyczny budynek z 50 apartamentami i 3 lokalami usługowymi przy ul. Narutowicza 75A w Łodzi, naprzeciwko parku im. Staszica.", "address": {"@type": "PostalAddress", "streetAddress": "ul. Narutowicza 75A", "postalCode": "90-132", "addressLocality": "Łódź", "addressCountry": "PL"}, "geo": {"@type": "GeoCoordinates", "latitude": 51.77222, "longitude": 19.47703}, "numberOfAccommodationUnits": 50, "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": "Basen", "value": true}, {"@type": "LocationFeatureSpecification", "name": "Sauna", "value": true}, {"@type": "LocationFeatureSpecification", "name": "Jacuzzi", "value": true}, {"@type": "LocationFeatureSpecification", "name": "Siłownia", "value": true}, {"@type": "LocationFeatureSpecification", "name": "Recepcja", "value": true}, {"@type": "LocationFeatureSpecification", "name": "Garaż podziemny", "value": true}]}, {"@type": "Organization", "name": "UNIQUM 5 sp. z o.o.", "url": "https://n75.vercel.app/stara/", "telephone": "+48 799 278 344", "email": "sprzedaz@n75.pl", "address": {"@type": "PostalAddress", "streetAddress": "ul. Gdańska 130", "postalCode": "90-520", "addressLocality": "Łódź", "addressCountry": "PL"}}]}</script>
-  <script>(function(){var p=location.pathname,e=/^\/en(\/|$)/.test(p),n=e||/^\/nowa(\/|$)/.test(p),g=/^\/podglad(\/|$)/.test(p);if(!n&&!g)return;var v='?v=1796211537',h=(e?'':'<meta name="robots" content="noindex">')+'<link rel="stylesheet" href="assets/podglad/podglad.css'+v+'">';if(g)['zielen','rosso','blekit'].forEach(function(k){h+='<link rel="stylesheet" href="assets/podglad/akcent-'+k+'.css'+v+'" media="not all" id="pg-ak-'+k+'">'});document.write(h+'<script src="assets/podglad/podglad.js'+v+'" defer><\/script>')})()</script>
+  <script>(function(){var p=location.pathname,e=/^\/en(\/|$)/.test(p),n=e||/^\/nowa(\/|$)/.test(p),g=/^\/podglad(\/|$)/.test(p);if(!n&&!g)return;var v='?v=1796381003',h=(e?'':'<meta name="robots" content="noindex">')+'<link rel="stylesheet" href="assets/podglad/podglad.css'+v+'">';if(g)['zielen','rosso','blekit'].forEach(function(k){h+='<link rel="stylesheet" href="assets/podglad/akcent-'+k+'.css'+v+'" media="not all" id="pg-ak-'+k+'">'});document.write(h+'<script src="assets/podglad/podglad.js'+v+'" defer><\/script>')})()</script>
 </head>
 <body>
 <a class="skip-link" href="#top">Przejdź do treści</a>
@@ -126,8 +127,7 @@
       <div class="caps caps--wide hero__place">Łódź · Narutowicza 75</div>
       <p class="hero__claim">Nowoczesna klasyka</p>
       <div class="hero__cta">
-        <a href="#inwestycja" class="btn btn--solid caps hero__btn">Odkryj N75</a>
-        <a href="#mieszkania" class="hero__btn2 caps">Poznaj apartamenty <span class="arrow" aria-hidden="true"></span></a>
+        <a href="#mieszkania" class="btn btn--solid caps hero__btn">Poznaj apartamenty</a>
       </div>
     </div>
     <div class="hero__foot" aria-hidden="true"></div>
@@ -214,12 +214,13 @@
   <div class="wrap">
     <div class="kurator__in reveal">
       <h2 class="display kurator__h" id="kurator-h">Modernizm w&nbsp;Łodzi. Historia, która inspiruje.</h2>
-      <div class="kurator__grid">
-        <figure class="kurator__photo"><img src="assets/img/zespol-maria-nowakowska.webp" alt="Maria Nowakowska, kuratorka" width="160" height="200" loading="lazy"></figure>
-        <div class="kurator__txt">
-          <span class="caps bronze">Kuratorka</span>
-          <h3 class="person__name">Maria Nowakowska</h3>
-          <p>Historyk sztuki, badaczka i&nbsp;popularyzatorka architektury, związana z&nbsp;Instytutem Detalu. Jej perspektywa pozwala odczytać N75 w&nbsp;szerszym kontekście modernizmu, jakości przestrzeni i&nbsp;architektonicznej tożsamości Łodzi.</p>
+      <div class="kurator__grid kurator__grid--essay">
+        <figure class="kurator__photo"><img src="assets/img/zespol-maria-nowakowska.webp" alt="Maria Nowakowska, kuratorka" width="160" height="200" loading="lazy"><figcaption class="caps">Maria Nowakowska · fot. archiwum</figcaption></figure>
+        <div class="kurator__txt kurator__essay">
+          <span class="caps bronze">Kuratorka projektu</span>
+          <h3 class="kurator__name">Maria Nowakowska</h3>
+          <p class="kurator__role caps">Historyk sztuki · Instytut Detalu</p>
+          <p class="kurator__lede">Historyk sztuki, badaczka i&nbsp;popularyzatorka architektury, związana z&nbsp;Instytutem Detalu. Jej perspektywa pozwala odczytać N75 w&nbsp;szerszym kontekście modernizmu, jakości przestrzeni i&nbsp;architektonicznej tożsamości Łodzi.</p>
           <a href="manifest.html" class="arka__link caps kurator__link">Perspektywa kuratorska <span class="arrow" aria-hidden="true"></span></a>
         </div>
       </div>
@@ -307,19 +308,19 @@
 
     <div class="materials">
       <div class="material reveal">
-        <div class="material__img"><img src="assets/img/material-trawertyn.webp" alt="Trawertyn, zbliżenie" loading="lazy"></div>
+        <div class="material__img"><img src="assets/img/material-trawertyn.webp" alt="Trawertyn, zbliżenie" loading="lazy" data-lightbox="Materiał · Trawertyn"></div>
         <h4>Trawertyn</h4><p class="material__where caps">Elewacja · strefa wellness</p><p>Naturalny kamień o&nbsp;ciepłej tonacji i&nbsp;niepowtarzalnej strukturze. Nadaje przestrzeniom spokojny, szlachetny charakter.</p>
       </div>
       <div class="material reveal">
-        <div class="material__img"><img src="assets/img/material-lastryko.webp" alt="Lastryko z płytkami białego marmuru, zbliżenie" loading="lazy"></div>
+        <div class="material__img"><img src="assets/img/material-lastryko.webp" alt="Lastryko z płytkami białego marmuru, zbliżenie" loading="lazy" data-lightbox="Materiał · Lastryko"></div>
         <h4>Lastryko</h4><p class="material__where caps">Posadzki</p><p>Klasyczny materiał w&nbsp;nowoczesnym wydaniu. Subtelny rysunek kruszywa i&nbsp;marmuru podkreśla modernistyczną tożsamość wnętrz.</p>
       </div>
       <div class="material reveal">
-        <div class="material__img"><img src="assets/img/material-orzech.webp" alt="Drewniany kasetonowy sufit, zbliżenie" loading="lazy"></div>
+        <div class="material__img"><img src="assets/img/material-orzech.webp" alt="Drewniany kasetonowy sufit, zbliżenie" loading="lazy" data-lightbox="Materiał · Orzech"></div>
         <h4>Orzech</h4><p class="material__where caps">Sufity kasetonowe · drzwi · okładziny</p><p>Głęboka barwa i&nbsp;naturalne usłojenie drewna wprowadzają ciepło, równoważąc mineralny charakter kamiennych powierzchni.</p>
       </div>
       <div class="material reveal">
-        <div class="material__img"><img src="assets/img/material-marmur.webp" alt="Bordowy marmur przy windzie, zbliżenie" loading="lazy"></div>
+        <div class="material__img"><img src="assets/img/material-marmur.webp" alt="Bordowy marmur przy windzie, zbliżenie" loading="lazy" data-lightbox="Materiał · Marmur Rosso"></div>
         <h4>Marmur Rosso</h4><p class="material__where caps">Portale wind · klatki schodowe</p><p>Wyrazisty, szlachetny akcent w&nbsp;starannie wybranych detalach. Materiał, który nadaje wnętrzom indywidualność bez nadmiaru dekoracji.</p>
       </div>
     </div>
@@ -466,16 +467,8 @@
     <div class="split" style="margin-bottom:clamp(48px,6vw,80px); align-items:end">
       <h2 class="display h2 reveal">Znajdź<br>swoje miejsce</h2>
       <div class="reveal">
-      <p class="muted" style="margin:0;max-width:540px">50 apartamentów od 32 do 167&nbsp;m², od kompaktowych studiów po dwupoziomowe apartamenty z&nbsp;tarasami na ostatnich kondygnacjach, oraz 3&nbsp;lokale usługowe na parterze. Przemyślana kompozycja układów i&nbsp;3&nbsp;metry wysokości tworzą przestrzeń, która zachowuje wartość na lata. Wybierz piętro na makiecie, a&nbsp;potem mieszkanie na rzucie.</p>
+      <p class="muted" style="margin:0;max-width:540px">50 apartamentów od 32 do 167&nbsp;m², od kompaktowych studiów po dwupoziomowe apartamenty z&nbsp;tarasami na ostatnich kondygnacjach, oraz 3&nbsp;lokale usługowe na parterze. Przemyślana kompozycja układów i&nbsp;3&nbsp;metry wysokości tworzą przestrzeń, która zachowuje wartość na lata. Obejrzyj budynek na makiecie 3D, wybierz piętro na przekroju, a&nbsp;potem mieszkanie na rzucie – lista poniżej pokaże lokale z&nbsp;tego piętra.</p>
       </div>
-    </div>
-
-    <div class="mk reveal" id="makieta">
-      <div class="mk__building">
-        <div class="caps muted mk__hint">Wybierz piętro</div>
-        <svg class="mk__svg" id="mk-svg" viewBox="0 0 600 620" role="group" aria-label="Makieta budynku: wybierz piętro"></svg>
-      </div>
-      <div class="mk__panel" id="mk-panel" aria-live="polite"></div>
     </div>
 
     <div class="mk3d-embed reveal" id="makieta-3d">
@@ -489,6 +482,14 @@
       <label class="qf__f"><span class="caps">Budżet</span><select class="select" id="qf-budget"><option value="">Dowolny</option><option value="0-700000">do 700 tys. zł</option><option value="700000-1000000">700 tys. – 1 mln zł</option><option value="1000000-1500000">1 – 1,5 mln zł</option><option value="1500000-99000000">powyżej 1,5 mln zł</option></select></label>
       <button type="button" class="btn btn--solid caps qf__go" id="qf-go">Pokaż <span id="qf-n">50</span> <span id="qf-w">apartamentów</span></button>
     </form>
+
+    <div class="mk reveal" id="makieta">
+      <div class="mk__building">
+        <div class="caps muted mk__hint">Wybierz piętro</div>
+        <svg class="mk__svg" id="mk-svg" viewBox="0 0 600 620" role="group" aria-label="Makieta budynku: wybierz piętro"></svg>
+      </div>
+      <div class="mk__panel" id="mk-panel" aria-live="polite"></div>
+    </div>
 
     <div class="mk-sep reveal"><span class="caps">lub przeszukaj wszystkie lokale</span></div>
 
@@ -550,12 +551,12 @@
         <div class="motive">
         <span class="caps bronze">Dla siebie</span>
         <h3 class="display h3">Dom, w&nbsp;którym dobrze się żyje</h3>
-        <ul><li>300&nbsp;cm wysokości i&nbsp;duże przeszklenia w&nbsp;każdym apartamencie</li><li>Widok na park im. Staszica lub zielone patio</li><li>Basen, sauna, siłownia i&nbsp;foyer z&nbsp;recepcją w&nbsp;budynku</li><li>Loggie i&nbsp;tarasy, garaż podziemny, komórki lokatorskie</li></ul>
+        <ul><li><strong>300&nbsp;cm wysokości</strong> i&nbsp;duże przeszklenia w&nbsp;każdym apartamencie</li><li><strong>Widok na park</strong> im. Staszica lub zielone patio</li><li><strong>Basen, sauna, siłownia</strong> i&nbsp;foyer z&nbsp;recepcją w&nbsp;budynku</li><li>Loggie i&nbsp;tarasy, garaż podziemny, komórki lokatorskie</li></ul>
       </div>
         <div class="motive">
         <span class="caps bronze">Jako inwestycja</span>
         <h3 class="display h3">Nieruchomość w&nbsp;dobrym adresie</h3>
-        <ul><li>Adres przy szpitalach, klinikach UM, uczelniach i&nbsp;biurowcach centrum – blisko pracy dla lekarzy, kadry akademickiej i&nbsp;pracowników biur</li><li>Kompaktowe studia od 32&nbsp;m² z&nbsp;loggią oraz duże apartamenty rodzinne</li><li>Jawne ceny z&nbsp;historią zmian na karcie każdego lokalu</li><li>Wysoki standard części wspólnych i&nbsp;udogodnienia w&nbsp;budynku, które podnoszą atrakcyjność lokalu</li></ul>
+        <ul><li><strong>Adres przy szpitalach, klinikach UM, uczelniach i&nbsp;biurowcach</strong> centrum – blisko pracy dla lekarzy, kadry akademickiej i&nbsp;pracowników biur</li><li><strong>Kompaktowe studia od 32&nbsp;m²</strong> z&nbsp;loggią oraz duże apartamenty rodzinne</li><li><strong>Jawne ceny</strong> z&nbsp;historią zmian na karcie każdego lokalu</li><li>Wysoki standard części wspólnych i&nbsp;udogodnienia w&nbsp;budynku, które podnoszą atrakcyjność lokalu</li></ul>
       </div>
     </div>
       </details>
@@ -657,7 +658,7 @@
           <h3 class="display h3">UNIQUM</h3>
           <p>UNIQUM 5 sp. z&nbsp;o.o. Budujemy z&nbsp;pieczołowitością, stawiając na szlachetne materiały, kunszt wykonania i&nbsp;wartość, która zostaje na lata.</p>
         </div>
-        <figure class="team__photo"><img src="assets/img/zespol-uniqum.webp" alt="Zespół UNIQUM" width="720" height="900" loading="lazy"></figure>
+        <figure class="team__photo team__photo--wide"><img src="assets/img/zespol-uniqum.webp" srcset="assets/img/zespol-uniqum-sm.webp 800w, assets/img/zespol-uniqum.webp 1450w" sizes="(max-width: 900px) 100vw, 60vw" alt="Zarząd i zespół UNIQUM" width="1450" height="1085" loading="lazy"></figure>
       </article>
     </div>
   </div>
@@ -756,17 +757,17 @@
 </div>
 
 <script src="assets/vendor/leaflet/leaflet.js?v=1.9.4"></script>
-<script src="assets/js/intro.js?v=1796211537"></script>
-<script src="assets/js/extras.js?v=1796211537"></script>
-<script src="assets/js/units.js?v=1796211537"></script>
-<script src="assets/js/price-history.js?v=1796211537"></script>
-<script src="assets/js/dziennik.js?v=1796211537"></script>
-<script src="assets/js/plan.js?v=1796211537"></script>
-<script src="assets/js/dollhouse.js?v=1796211537" defer></script>
-<script src="assets/js/main.js?v=1796211537"></script>
-<script src="assets/js/i18n-en.js?v=1796211537"></script>
-<script src="assets/js/i18n.js?v=1796211537"></script>
-<script src="assets/js/olowek.js?v=1796211537" defer></script>
-<script src="assets/js/premium.js?v=1796211537" defer></script>
+<script src="assets/js/intro.js?v=1796381003"></script>
+<script src="assets/js/extras.js?v=1796381003"></script>
+<script src="assets/js/units.js?v=1796381003"></script>
+<script src="assets/js/price-history.js?v=1796381003"></script>
+<script src="assets/js/dziennik.js?v=1796381003"></script>
+<script src="assets/js/plan.js?v=1796381003"></script>
+<script src="assets/js/dollhouse.js?v=1796381003" defer></script>
+<script src="assets/js/main.js?v=1796381003"></script>
+<script src="assets/js/i18n-en.js?v=1796381003"></script>
+<script src="assets/js/i18n.js?v=1796381003"></script>
+<script src="assets/js/olowek.js?v=1796381003" defer></script>
+<script src="assets/js/premium.js?v=1796381003" defer></script>
 </body>
 </html>

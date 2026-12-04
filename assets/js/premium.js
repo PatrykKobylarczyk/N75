@@ -46,3 +46,17 @@
     if (prev) w.N75Track = function (ev, p) { prev(ev, p); try { var o = {}; for (var k in p) if (p[k] != null && p[k] !== '') o[k] = String(p[k]).slice(0, 255); w.va('event', { name: ev, data: o }); } catch (e) {} };
   }
 })();
+
+/* Filary: kliknięcie prowadzi płynnie do sekcji i wyraźnie ją sygnalizuje (nagłówek wjeżdża, rysuje się kreska) */
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a.vw[href^="#"]'); if (!a) return;
+    var t = document.querySelector(a.getAttribute('href')); if (!t) return;
+    e.preventDefault();
+    var h = t.querySelector('h2') || t;
+    var y = t.getBoundingClientRect().top + window.scrollY - 70;
+    window.scrollTo({ top: y, behavior: 'smooth' });
+    var fire = function () { h.classList.remove('arrive-flash'); void h.offsetWidth; h.classList.add('arrive-flash'); setTimeout(function () { h.classList.remove('arrive-flash'); }, 1800); };
+    var tries = 0, wait = setInterval(function () { tries++; if (Math.abs(window.scrollY - y) < 8 || tries > 40) { clearInterval(wait); fire(); } }, 50);
+  });
+})();
