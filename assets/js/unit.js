@@ -179,7 +179,7 @@
     '<section class="u-section"><div class="wrap u-two">' +
       '<div><div class="sec-head"><span class="num">02</span><span class="line"></span><span class="caps">Pomieszczenia</span></div>' +
         '<table class="u-table"><thead><tr><th>Pomieszczenie</th><th>Powierzchnia</th></tr></thead><tbody>' + rooms + '</tbody>' +
-        '<tfoot><tr><td>Razem</td><td>' + fmtA.format(u.area) + ' m²</td></tr></tfoot></table></div>' +
+        '<tfoot><tr><td>Powierzchnia użytkowa wg cennika</td><td>' + fmtA.format(u.area) + ' m²</td></tr></tfoot></table></div>' +
       '<div><div class="sec-head"><span class="num">03</span><span class="line"></span><span class="caps">Historia ceny</span></div>' +
         (sold ? '<p class="muted">Lokal sprzedany.</p>' :
         '<table class="u-table"><thead><tr><th>Data zmiany</th><th>Cena za m²</th><th>Cena</th></tr></thead><tbody>' + hist + '</tbody></table>') +
@@ -259,7 +259,7 @@
         '<div class="pc-cols"><table class="pc-t pc-facts">' +
           row('Powierzchnia', fmtA.format(u.area) + ' m²') + row('Pokoje', u.rooms) + row('Piętro', floorTxt) + row('Ekspozycja', esc(u.orient || '—')) +
           row('Na zewnątrz', outd.length ? outd.map(function (o) { return esc(o[0]) + ' ' + (o[1] ? fmtA.format(o[1]) + ' m²' : ''); }).join(', ') : '—') + row('Widok z okien', views.length ? esc(views.join(', ')) : '—') +
-        '</table><table class="pc-t pc-rooms"><thead><tr><th colspan="3">Pomieszczenia</th></tr></thead>' + roomRows + '<tr class="pc-sum"><td></td><td>Razem</td><td>' + fmtA.format(u.area) + ' m²</td></tr></table></div>' +
+        '</table><table class="pc-t pc-rooms"><thead><tr><th colspan="3">Pomieszczenia</th></tr></thead>' + roomRows + '<tr class="pc-sum"><td></td><td>Powierzchnia wg cennika</td><td>' + fmtA.format(u.area) + ' m²</td></tr></table></div>' +
         foot + '</section>' +
       '<section class="pc-page">' + head(2) +
         '<div class="pc-cols pc-cols--2">' +

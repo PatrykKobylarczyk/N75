@@ -74,7 +74,7 @@
   var flTxt = function (f) { return f === 0 ? 'parter' : f + ' piętro'; };
   var outd = u.outdoor || [];
   var rows = u.roomsList.map(function (r) { return '<tr><td>' + esc(r[1]) + '</td><td>' + fA.format(r[2]) + ' m²</td></tr>'; }).join('') +
-    '<tr class="kc-sum"><td>Powierzchnia użytkowa</td><td>' + fA.format(u.area) + ' m²</td></tr>' +
+    '<tr class="kc-sum"><td>Powierzchnia użytkowa wg cennika</td><td>' + fA.format(u.area) + ' m²</td></tr>' +
     outd.map(function (o) { return '<tr class="kc-out"><td>' + esc(o[0]) + '</td><td>' + (o[1] ? fA.format(o[1]) + ' m²' : '—') + '</td></tr>'; }).join('');
   document.title = 'N75_Mieszkanie_' + u.id;
   root.innerHTML =
@@ -90,7 +90,7 @@
             '<dl class="kc-kv"><div><dt>Pokoje</dt><dd>' + u.rooms + '</dd></div><div><dt>Piętro</dt><dd>' + (two ? u.levels.map(flTxt).join(' i ') : flTxt(u.floor)) + '</dd></div><div><dt>Status</dt><dd>' + ST[u.status] + '</dd></div></dl></div>' +
           '<div class="kc-mini"><p class="kc-lab">Położenie na piętrze</p><div class="mk__plan" id="kc-mini"></div></div>' +
         '</section>' +
-        '<p class="kc-disc">Rzut poglądowy na podstawie projektu. Aranżacja przykładowa. Karta ma charakter informacyjny i&nbsp;nie stanowi oferty w&nbsp;rozumieniu Kodeksu cywilnego; wiążące są dane z&nbsp;prospektu informacyjnego i&nbsp;umowy. Aktualna cena i&nbsp;historia cen: n75.pl, karta lokalu ' + u.id + '.</p>' +
+        '<p class="kc-disc">Rzut poglądowy na podstawie projektu. Aranżacja przykładowa. Powierzchnia użytkowa wg cennika; powierzchnie pomieszczeń wg projektu budowlanego. Karta ma charakter informacyjny i&nbsp;nie stanowi oferty w&nbsp;rozumieniu Kodeksu cywilnego; wiążące są dane z&nbsp;prospektu informacyjnego i&nbsp;umowy. Aktualna cena i&nbsp;historia cen: n75.pl, karta lokalu ' + u.id + '.</p>' +
       '</div>' +
       '<footer class="kc-foot"><b>N75</b><span>ul. Narutowicza 75A · Łódź · Śródmieście</span></footer>' +
     '</article>';
