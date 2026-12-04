@@ -524,3 +524,23 @@ html[data-k3b] .vw:hover .vw__to { gap: 16px; border-color: var(--bronze); }
 .arrive-flash { animation: arrive-in 1.1s var(--ease) both; }
 @keyframes arrive-in { from { opacity: .25; transform: translateY(18px); } to { opacity: 1; transform: none; } }
 @keyframes arrive-line { 0% { transform: scaleX(0); } 60% { transform: scaleX(1); } 100% { transform: scaleX(1); opacity: .9; } }
+/* filary v2: bez cyfr, większe podtytuły i opisy, kluczowe dane jako duże liczby, ogonki liter nieucięte */
+.values .vl { padding-bottom: .2em; margin-bottom: -.2em; }
+html[data-k3b] .vw__sub { font-size: clamp(12px, 1vw, 15px) !important; letter-spacing: .24em !important; }
+html[data-k3b] .vw__desc { max-width: 680px !important; font-size: clamp(17px, 1.45vw, 22px) !important; line-height: 1.55 !important; color: #3b3833; margin-top: clamp(26px, 4.5vh, 52px) !important; gap: 16px !important; }
+.vw__stats { display: flex; justify-content: center; flex-wrap: wrap; gap: 10px clamp(26px, 4vw, 64px); margin: 10px 0 4px; transition: opacity .9s .1s var(--ease), transform .9s .1s var(--ease); opacity: var(--o, 0); transform: translateY(calc((1 - var(--o, 0)) * 16px)); }
+.vw__stats > span { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.vw__stats b { font-family: var(--head); font-weight: 400; font-size: clamp(26px, 2.6vw, 42px); line-height: 1; color: var(--bronze); white-space: nowrap; }
+.vw__stats small { font-size: 10.5px; letter-spacing: .2em; text-transform: uppercase; color: var(--muted); }
+.values.is-paused .values__nav span.is-on::after, .values__track.is-paused .values__nav span.is-on { color: var(--ink); }
+.values__track.is-paused .values__in::after { content: "Pauza · kliknij, aby wznowić"; position: absolute; right: 0; top: clamp(20px, 4vh, 40px); font-size: 10px; letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+.values__nav span { cursor: pointer; }
+.values__nav span:hover { color: var(--ink); }
+@media (max-width: 700px) {
+  html[data-k3b] .values__pin { height: min(92svh, 760px) !important; }
+  html[data-k3b] .vw__desc { font-size: 16px !important; padding: 0 4px; }
+  .vw__stats b { font-size: 24px; }
+  .vw__stats { gap: 10px 22px; }
+  html[data-k3b] .values :is(.vw__to) { margin-top: 2px; }
+  .values__track.is-paused .values__in::after { top: 10px; right: 50%; transform: translateX(50%); white-space: nowrap; }
+}

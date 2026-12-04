@@ -60,3 +60,10 @@
     var tries = 0, wait = setInterval(function () { tries++; if (Math.abs(window.scrollY - y) < 8 || tries > 40) { clearInterval(wait); fire(); } }, 50);
   });
 })();
+
+/* Pasek pod hero: dwa hasła na zmianę, co ok. 4,5 s (bez ruchu przy „ograniczonym ruchu” – wtedy oba jedno pod drugim) */
+(function () {
+  var ps = document.querySelectorAll('.claimband__rot .claimband__big'); if (ps.length < 2) return;
+  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) { ps.forEach(function (p) { p.classList.add('is-on'); p.style.gridArea = 'auto'; }); return; }
+  var i = 0; setInterval(function () { if (document.hidden) return; ps[i].classList.remove('is-on'); i = (i + 1) % ps.length; ps[i].classList.add('is-on'); }, 4500);
+})();

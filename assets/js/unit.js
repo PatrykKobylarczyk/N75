@@ -63,7 +63,7 @@
   }).join('') + '</div>' : '';
 
   var outd = u.outdoor || [], outA = outd.reduce(function (a, o) { return a + o[1]; }, 0);
-  var outTxt = outd.length ? outd.map(function (o) { return esc(o[0]) + ' ' + fmtA.format(o[1]) + '&nbsp;m²'; }).join(' + ') : 'brak';
+  var outTxt = outd.length ? outd.map(function (o) { return esc(o[0]) + ' ' + (o[1] ? fmtA.format(o[1]) + '&nbsp;m²' : ''); }).join(' + ') : 'brak';
   var views = VIEWS[u.id] || [];
   var subj = encodeURIComponent('Apartament ' + u.id + ' – N75');
   var body = encodeURIComponent('Dzień dobry,\nproszę o kontakt w sprawie apartamentu ' + u.id + ' (' + fmtA.format(u.area) + ' m², piętro ' + u.floor + ').\n');
@@ -108,11 +108,11 @@
         '<div>' +
           '<div class="caps bronze">Apartament · piętro ' + floorTxt + '</div>' +
           '<div class="u-title-row"><h1 class="display u-title">' + u.id + '</h1>' + (window.N75Fav ? window.N75Fav.heart(u.id, 'fav--lg') : '') + '</div>' +
-          '<p class="lead u-lead">' + u.rooms + ' ' + pokoje + ' · ' + fmtA.format(u.area) + ' m²' + (outA ? ' + ' + fmtA.format(outA) + ' m² ' + (outd.length > 1 ? 'na zewnątrz' : esc(outd[0][0].toLowerCase())) : '') + (two ? ' · dwa poziomy' : '') + '</p>' +
+          '<p class="lead u-lead">' + u.rooms + ' ' + pokoje + ' · ' + fmtA.format(u.area) + ' m²' + (outA ? ' + ' + fmtA.format(outA) + ' m² ' + (outd.length > 1 ? 'na zewnątrz' : esc(outd[0][0].toLowerCase())) : outd.length ? ' + ' + esc(outd[0][0].toLowerCase()) : '') + (two ? ' · dwa poziomy' : '') + '</p>' +
         (views.length ? '<p class="u-vhl"><span class="caps bronze">Widok</span> ' + esc(views.join(' · ')) + ' <span class="muted">· ' + esc(ori.join(', ')) + '</span></p>' : '') +
         '</div>' +
         '<div class="u-keys">' +
-          '<div class="u-key u-key--area"><small class="caps">Powierzchnia</small><b>' + fmtA.format(u.area) + '<i>m²</i></b>' + (outA ? '<span>+ ' + fmtA.format(outA) + ' m² ' + (outd.length > 1 ? 'na zewnątrz' : esc(outd[0][0].toLowerCase())) + '</span>' : '<span>&nbsp;</span>') + '</div>' +
+          '<div class="u-key u-key--area"><small class="caps">Powierzchnia</small><b>' + fmtA.format(u.area) + '<i>m²</i></b>' + (outA ? '<span>+ ' + fmtA.format(outA) + ' m² ' + (outd.length > 1 ? 'na zewnątrz' : esc(outd[0][0].toLowerCase())) + '</span>' : outd.length ? '<span>+ ' + esc(outd[0][0].toLowerCase()) + '</span>' : '<span>&nbsp;</span>') + '</div>' +
           '<div class="u-key u-key--price"><small class="caps">Cena brutto</small>' + (sold ? '<b>—</b><span>&nbsp;</span>' : '<b>' + (window.N75PH ? N75PH.wrap(u.id, fmt.format(u.price) + ' zł') : fmt.format(u.price) + ' zł') + '</b><span>' + fmt.format(ppm) + ' zł/m²</span>') + '</div>' +
           '<div class="u-key u-key--st"><small class="caps">Dostępność</small><span class="u-pill u-pill--' + u.status + '"><i></i>' + (u.status === 'wolne' ? 'Dostępny' : STATUS[u.status]) + '</span></div>' +
         '</div>' +
@@ -120,7 +120,7 @@
       '<ul class="u-facts">' +
         '<li><small class="caps">Piętro</small>' + (two ? u.levels.join(' i ') + ' · dwa poziomy' : (u.floor === 0 ? 'parter' : u.floor)) + '</li>' +
         '<li><small class="caps">Pokoje</small>' + u.rooms + '</li>' +
-        '<li><small class="caps">Loggia / taras</small>' + (outd.length ? outd.map(function (o) { return esc(o[0]) + ' ' + fmtA.format(o[1]) + ' m²'; }).join(', ') : 'brak') + '</li>' +
+        '<li><small class="caps">Loggia / taras</small>' + (outd.length ? outd.map(function (o) { return esc(o[0]) + ' ' + (o[1] ? fmtA.format(o[1]) + ' m²' : ''); }).join(', ') : 'brak') + '</li>' +
         '<li><small class="caps">Widok</small>' + (park ? 'na park im. Staszica' : views.some(function (v) { return /patio/i.test(v); }) ? 'na zielone patio' : views.length ? esc(views[0]) : '—') + '</li>' +
         (sold ? '' : '<li class="u-facts__cta"><a class="btn btn--solid caps" href="#u-contact">Zapytaj o ten apartament</a><a class="u-facts__tel caps" href="tel:' + TEL + '">' + TEL_TXT + '</a></li>') +
       '</ul>' +
@@ -253,12 +253,12 @@
     el.innerHTML =
       '<section class="pc-page">' + head(1) +
         '<div class="pc-top"><div><div class="pc-kick">Karta lokalu · piętro ' + floorTxt + '</div><h1 class="pc-id">' + u.id + '</h1>' +
-          '<p class="pc-sub">' + u.rooms + ' ' + pokoje + ' · ' + fmtA.format(u.area) + ' m²' + (outA ? ' + ' + fmtA.format(outA) + ' m² ' + (outd.length > 1 ? 'na zewnątrz' : esc(outd[0][0].toLowerCase())) : '') + (two ? ' · dwa poziomy' : '') + '</p></div>' +
+          '<p class="pc-sub">' + u.rooms + ' ' + pokoje + ' · ' + fmtA.format(u.area) + ' m²' + (outA ? ' + ' + fmtA.format(outA) + ' m² ' + (outd.length > 1 ? 'na zewnątrz' : esc(outd[0][0].toLowerCase())) : outd.length ? ' + ' + esc(outd[0][0].toLowerCase()) : '') + (two ? ' · dwa poziomy' : '') + '</p></div>' +
           '<div class="pc-price">' + (sold ? '<b>Sprzedane</b>' : '<small>Cena brutto</small><b>' + fmt.format(u.price) + ' zł</b><small>' + fmt.format(ppm) + ' zł/m² · ' + STATUS[u.status] + '</small>') + '</div></div>' +
         '<div class="pc-plan">' + plan + '</div>' +
         '<div class="pc-cols"><table class="pc-t pc-facts">' +
           row('Powierzchnia', fmtA.format(u.area) + ' m²') + row('Pokoje', u.rooms) + row('Piętro', floorTxt) + row('Ekspozycja', esc(u.orient || '—')) +
-          row('Na zewnątrz', outd.length ? outd.map(function (o) { return esc(o[0]) + ' ' + fmtA.format(o[1]) + ' m²'; }).join(', ') : '—') + row('Widok z okien', views.length ? esc(views.join(', ')) : '—') +
+          row('Na zewnątrz', outd.length ? outd.map(function (o) { return esc(o[0]) + ' ' + (o[1] ? fmtA.format(o[1]) + ' m²' : ''); }).join(', ') : '—') + row('Widok z okien', views.length ? esc(views.join(', ')) : '—') +
         '</table><table class="pc-t pc-rooms"><thead><tr><th colspan="3">Pomieszczenia</th></tr></thead>' + roomRows + '<tr class="pc-sum"><td></td><td>Razem</td><td>' + fmtA.format(u.area) + ' m²</td></tr></table></div>' +
         foot + '</section>' +
       '<section class="pc-page">' + head(2) +

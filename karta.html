@@ -75,7 +75,7 @@
   var outd = u.outdoor || [];
   var rows = u.roomsList.map(function (r) { return '<tr><td>' + esc(r[1]) + '</td><td>' + fA.format(r[2]) + ' m²</td></tr>'; }).join('') +
     '<tr class="kc-sum"><td>Powierzchnia użytkowa</td><td>' + fA.format(u.area) + ' m²</td></tr>' +
-    outd.map(function (o) { return '<tr class="kc-out"><td>' + esc(o[0]) + '</td><td>' + fA.format(o[1]) + ' m²</td></tr>'; }).join('');
+    outd.map(function (o) { return '<tr class="kc-out"><td>' + esc(o[0]) + '</td><td>' + (o[1] ? fA.format(o[1]) + ' m²' : '—') + '</td></tr>'; }).join('');
   document.title = 'N75_Mieszkanie_' + u.id;
   root.innerHTML =
     '<article class="kc">' +
