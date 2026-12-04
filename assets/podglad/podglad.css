@@ -544,3 +544,5 @@ html[data-k3b] .vw__desc { max-width: 680px !important; font-size: clamp(17px, 1
   html[data-k3b] .values :is(.vw__to) { margin-top: 2px; }
   .values__track.is-paused .values__in::after { top: 10px; right: 50%; transform: translateX(50%); white-space: nowrap; }
 }
+/* filary: bez linku pod opisem (całe hasło nadal klikalne/pauzuje) */
+html[data-k3b] .values .vw__to { display: none !important; }
