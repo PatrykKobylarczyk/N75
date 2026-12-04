@@ -2479,3 +2479,8 @@ html, body { touch-action: pan-x pan-y; }
 @media (max-width: 900px) { .mbar__call { padding: 0 16px !important; } .mbar__ask { white-space: nowrap; } }
 /* menu: „Budynek” to osobna strona – oddzielona i oznaczona strzałką */
 .drawer__manifest--last { border-bottom: 1px solid var(--line); padding-bottom: 16px !important; margin-bottom: 16px !important; }
+/* Design Lab – ten sam układ eseju co kuratorka, oddzielony linią */
+.arch-intro__studio { border-top: 1px solid var(--line); padding-top: clamp(56px, 7vw, 110px); margin-top: clamp(24px, 3vw, 48px); }
+.arch-intro { max-width: none !important; }
+.arch-intro > .lead, .arch-intro > .arch-intro__p, .arch-intro > .h2 { max-width: 760px; }
+.kurator__role { text-transform: uppercase; }
