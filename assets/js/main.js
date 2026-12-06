@@ -203,9 +203,12 @@
     }
     window.addEventListener('resize', fitCap); if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCap);
     setTimeout(fitCap, 0);
+    if (root.classList.contains('arch-slider--peek')) slides.forEach(function (sl, j) { var n = slides.length, d = j; if (d > n / 2) d -= n; sl.dataset.pos = Math.abs(d) <= 1 ? d : (d < 0 ? -2 : 2); var im = sl.querySelector('img'); if (im && Math.abs(d) <= 1) im.loading = 'eager'; });
+    if (root.classList.contains('arch-slider--peek')) slides.forEach(function (sl, j) { sl.addEventListener('click', function (e) { if (sl.dataset.pos === '1' || sl.dataset.pos === '-1') { e.preventDefault(); e.stopPropagation(); go(j); } }, true); });
     function go(k) {
       i = (k + slides.length) % slides.length;
-      slides.forEach(function (sl, j) { sl.classList.toggle('is-on', j === i); sl.setAttribute('aria-hidden', String(j !== i)); });
+      slides.forEach(function (sl, j) { sl.classList.toggle('is-on', j === i); sl.setAttribute('aria-hidden', String(j !== i));
+        var d = j - i, n = slides.length; if (d > n / 2) d -= n; if (d < -n / 2) d += n; sl.dataset.pos = Math.abs(d) <= 1 ? d : (d < 0 ? -2 : 2); });   // karuzela z podglądem sąsiednich zdjęć
       dots.forEach(function (d, j) { d.setAttribute('aria-selected', String(j === i)); });
       var bar = dots[i].querySelector('i'); bar.style.display = 'none'; void bar.offsetWidth; bar.style.display = '';
       cap.textContent = slides[i].querySelector('img').dataset.lightbox;
@@ -563,7 +566,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796393818" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796590965" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
