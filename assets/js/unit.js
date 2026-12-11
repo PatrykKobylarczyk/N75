@@ -1,6 +1,7 @@
 /* Karta mieszkania: mieszkanie.html?id=M1.01. Dane z assets/js/units.js. */
 (function () {
   'use strict';
+  var NOP = document.documentElement.hasAttribute('data-bez-cen');   // wersja bez cennika
   var root = document.getElementById('unit-root');
   var units = window.N75_UNITS || [];
   var id = new URLSearchParams(location.search).get('id');
@@ -113,7 +114,7 @@
         '</div>' +
         '<div class="u-keys">' +
           '<div class="u-key u-key--area"><small class="caps">Powierzchnia</small><b>' + fmtA.format(u.area) + '<i>m²</i></b>' + (outA ? '<span>+ ' + fmtA.format(outA) + ' m² ' + (outd.length > 1 ? 'na zewnątrz' : esc(outd[0][0].toLowerCase())) + '</span>' : outd.length ? '<span>+ ' + esc(outd[0][0].toLowerCase()) + '</span>' : '<span>&nbsp;</span>') + '</div>' +
-          '<div class="u-key u-key--price"><small class="caps">Cena brutto</small>' + (sold ? '<b>—</b><span>&nbsp;</span>' : '<b>' + (window.N75PH ? N75PH.wrap(u.id, fmt.format(u.price) + ' zł') : fmt.format(u.price) + ' zł') + '</b><span>' + fmt.format(ppm) + ' zł/m²</span>') + '</div>' +
+          (NOP ? '' : '<div class="u-key u-key--price"><small class="caps">Cena brutto</small>' + (sold ? '<b>—</b><span>&nbsp;</span>' : '<b>' + (window.N75PH ? N75PH.wrap(u.id, fmt.format(u.price) + ' zł') : fmt.format(u.price) + ' zł') + '</b><span>' + fmt.format(ppm) + ' zł/m²</span>') + '</div>') +
           '<div class="u-key u-key--st"><small class="caps">Dostępność</small><span class="u-pill u-pill--' + u.status + '"><i></i>' + (u.status === 'wolne' ? 'Dostępny' : STATUS[u.status]) + '</span></div>' +
         '</div>' +
       '</div>' +
@@ -131,15 +132,15 @@
           '<button type="button" class="u-whole caps" id="u-whole" aria-pressed="false">Pokaż całe piętro</button></div>' +
           '<dl class="u-spec u-spec--3">' +
             spec('Powierzchnia', fmtA.format(u.area) + ' m²') +
-            spec('Cena', sold ? '—' : window.N75PH ? N75PH.wrap(u.id, fmt.format(u.price) + ' zł') : fmt.format(u.price) + ' zł') +
-            spec('Cena za m²', sold ? '—' : fmt.format(ppm) + ' zł') +
+            (NOP ? '' : spec('Cena', sold ? '—' : window.N75PH ? N75PH.wrap(u.id, fmt.format(u.price) + ' zł') : fmt.format(u.price) + ' zł') +
+            spec('Cena za m²', sold ? '—' : fmt.format(ppm) + ' zł')) +
             spec('Pokoje', u.rooms) +
             spec('Piętro', two ? u.levels.join(' i ') : u.floor) +
             spec('Status', '<span class="status status--' + u.status + '">' + STATUS[u.status] + '</span>') +
             spec('Ekspozycja', esc(u.orient || '—'), 'u-spec__txt') +
             spec('Powierzchnia zewnętrzna', outTxt, 'u-spec__txt') +
-            spec('Miejsce postojowe', 'opcjonalnie: 70 000 zł w hali na parterze, 35 000 zł na platformie w garażu podziemnym, 10 000 zł dla motocykla', 'u-spec__txt') +
-            spec('Komórka lokatorska', 'opcjonalnie: 5 000 zł za m² komórki', 'u-spec__txt') +
+            spec('Miejsce postojowe', NOP ? 'opcjonalnie: w hali na parterze, na platformie w garażu podziemnym lub dla motocykla' : 'opcjonalnie: 70 000 zł w hali na parterze, 35 000 zł na platformie w garażu podziemnym, 10 000 zł dla motocykla', 'u-spec__txt') +
+            spec('Komórka lokatorska', NOP ? 'opcjonalnie' : 'opcjonalnie: 5 000 zł za m² komórki', 'u-spec__txt') +
             spec('Widok z okien', (views.length ? esc(views.join(', ')) : '—') + ' <a class="u-link caps" href="makieta.html?okno=' + encodeURIComponent(u.id) + '">Zobacz widok z okna w 3D →</a>', 'u-spec__txt u-spec__wide') +
           '</dl>' +
           '<div class="u-cta">' +
@@ -179,11 +180,11 @@
     '<section class="u-section"><div class="wrap u-two">' +
       '<div><div class="sec-head"><span class="num">02</span><span class="line"></span><span class="caps">Pomieszczenia</span></div>' +
         '<table class="u-table"><thead><tr><th>Pomieszczenie</th><th>Powierzchnia</th></tr></thead><tbody>' + rooms + '</tbody>' +
-        '<tfoot><tr><td>Powierzchnia użytkowa wg cennika</td><td>' + fmtA.format(u.area) + ' m²</td></tr></tfoot></table></div>' +
-      '<div><div class="sec-head"><span class="num">03</span><span class="line"></span><span class="caps">Historia ceny</span></div>' +
+        '<tfoot><tr><td>Powierzchnia użytkowa' + (NOP ? '' : ' wg cennika') + '</td><td>' + fmtA.format(u.area) + ' m²</td></tr></tfoot></table></div>' +
+      (NOP ? '' : '<div><div class="sec-head"><span class="num">03</span><span class="line"></span><span class="caps">Historia ceny</span></div>' +
         (sold ? '<p class="muted">Lokal sprzedany.</p>' :
         '<table class="u-table"><thead><tr><th>Data zmiany</th><th>Cena za m²</th><th>Cena</th></tr></thead><tbody>' + hist + '</tbody></table>') +
-        '<p class="u-note">Ceny brutto. Ceny i&nbsp;statusy lokali mają charakter informacyjny i&nbsp;nie stanowią oferty w&nbsp;rozumieniu Kodeksu cywilnego. Powierzchnie i&nbsp;ceny według cennika z&nbsp;15.09.2026; powierzchnie pomieszczeń według projektu budowlanego.</p></div>' +
+        '<p class="u-note">Ceny brutto. Ceny i&nbsp;statusy lokali mają charakter informacyjny i&nbsp;nie stanowią oferty w&nbsp;rozumieniu Kodeksu cywilnego. Powierzchnie i&nbsp;ceny według cennika z&nbsp;15.09.2026; powierzchnie pomieszczeń według projektu budowlanego.</p></div>') +
     '</div></section>' +
 
     '<section class="u-section"><div class="wrap">' +
@@ -229,7 +230,7 @@
     var btn = uf.querySelector('button[type=submit]'); btn.disabled = true; um.textContent = 'Wysyłanie…';
     var vd = uf.querySelector('input[name=visit_day]:checked'), vt = uf.querySelector('input[name=visit_time]:checked');
     var termin = vd ? vd.value.split('-').reverse().join('.') + (vt ? ', ' + vt.value : '') : vt ? 'dowolny dzień, ' + vt.value : '';
-    window.N75Send({ 'Imię': n, 'Kontakt': c, 'Lokal': u.id + ' (' + fmtA.format(u.area) + ' m², piętro ' + u.floor + ', ' + fmt.format(u.price) + ' zł)', 'Proponowany termin prezentacji': termin, 'Dodatkowo': extra, 'Wiadomość': uf.elements.message.value.trim(), 'Formularz': 'Karta mieszkania' }).then(function () {
+    window.N75Send({ 'Imię': n, 'Kontakt': c, 'Lokal': u.id + ' (' + fmtA.format(u.area) + ' m², piętro ' + u.floor + (NOP ? '' : ', ' + fmt.format(u.price) + ' zł') + ')', 'Proponowany termin prezentacji': termin, 'Dodatkowo': extra, 'Wiadomość': uf.elements.message.value.trim(), 'Formularz': 'Karta mieszkania' }).then(function () {
       um.textContent = 'Dziękujemy! Doradca skontaktuje się w sprawie ' + u.id + (termin ? ', żeby potwierdzić termin prezentacji (' + termin + ')' : '') + ' w ciągu jednego dnia roboczego.';
       uf.reset();
     }).catch(function () {
@@ -254,19 +255,19 @@
       '<section class="pc-page">' + head(1) +
         '<div class="pc-top"><div><div class="pc-kick">Karta lokalu · piętro ' + floorTxt + '</div><h1 class="pc-id">' + u.id + '</h1>' +
           '<p class="pc-sub">' + u.rooms + ' ' + pokoje + ' · ' + fmtA.format(u.area) + ' m²' + (outA ? ' + ' + fmtA.format(outA) + ' m² ' + (outd.length > 1 ? 'na zewnątrz' : esc(outd[0][0].toLowerCase())) : outd.length ? ' + ' + esc(outd[0][0].toLowerCase()) : '') + (two ? ' · dwa poziomy' : '') + '</p></div>' +
-          '<div class="pc-price">' + (sold ? '<b>Sprzedane</b>' : '<small>Cena brutto</small><b>' + fmt.format(u.price) + ' zł</b><small>' + fmt.format(ppm) + ' zł/m² · ' + STATUS[u.status] + '</small>') + '</div></div>' +
+          (NOP ? '' : '<div class="pc-price">' + (sold ? '<b>Sprzedane</b>' : '<small>Cena brutto</small><b>' + fmt.format(u.price) + ' zł</b><small>' + fmt.format(ppm) + ' zł/m² · ' + STATUS[u.status] + '</small>') + '</div>') + '</div>' +
         '<div class="pc-plan">' + plan + '</div>' +
         '<div class="pc-cols"><table class="pc-t pc-facts">' +
           row('Powierzchnia', fmtA.format(u.area) + ' m²') + row('Pokoje', u.rooms) + row('Piętro', floorTxt) + row('Ekspozycja', esc(u.orient || '—')) +
           row('Na zewnątrz', outd.length ? outd.map(function (o) { return esc(o[0]) + ' ' + (o[1] ? fmtA.format(o[1]) + ' m²' : ''); }).join(', ') : '—') + row('Widok z okien', views.length ? esc(views.join(', ')) : '—') +
-        '</table><table class="pc-t pc-rooms"><thead><tr><th colspan="3">Pomieszczenia</th></tr></thead>' + roomRows + '<tr class="pc-sum"><td></td><td>Powierzchnia wg cennika</td><td>' + fmtA.format(u.area) + ' m²</td></tr></table></div>' +
+        '</table><table class="pc-t pc-rooms"><thead><tr><th colspan="3">Pomieszczenia</th></tr></thead>' + roomRows + '<tr class="pc-sum"><td></td><td>Powierzchnia' + (NOP ? '' : ' wg cennika') + '</td><td>' + fmtA.format(u.area) + ' m²</td></tr></table></div>' +
         foot + '</section>' +
       '<section class="pc-page">' + head(2) +
         '<div class="pc-cols pc-cols--2">' +
           '<div><h2 class="pc-h">Widok i światło</h2><div class="pc-light">' + compass + '<div><p>' + (views.length ? 'Z okien: ' + esc(views.join(' · ')) : 'Widok z okien do potwierdzenia') + '</p>' + (park ? '<p>Park im. Staszica po drugiej stronie ulicy – zieleń w oknach przez cały rok.</p>' : '') + '<ul>' + light + '</ul></div></div></div>' +
-          '<div><h2 class="pc-h">Historia ceny</h2><table class="pc-t pc-hist"><thead><tr><th>Data</th><th>Cena</th><th>Za m²</th></tr></thead>' + histRows + '</table></div>' +
+          (NOP ? '' : '<div><h2 class="pc-h">Historia ceny</h2><table class="pc-t pc-hist"><thead><tr><th>Data</th><th>Cena</th><th>Za m²</th></tr></thead>' + histRows + '</table></div>') +
         '</div>' +
-        '<h2 class="pc-h">Do lokalu można dokupić</h2><table class="pc-t pc-extra">' + row('Miejsce postojowe w hali na parterze', '70 000 zł') + row('Miejsce na platformie w garażu podziemnym', '35 000 zł') + row('Miejsce dla motocykla', '10 000 zł') + row('Komórka lokatorska', '5 000 zł za m²') + '</table>' +
+        '<h2 class="pc-h">Do lokalu można dokupić</h2><table class="pc-t pc-extra">' + row('Miejsce postojowe w hali na parterze', NOP ? 'tak' : '70 000 zł') + row('Miejsce na platformie w garażu podziemnym', NOP ? 'tak' : '35 000 zł') + row('Miejsce dla motocykla', NOP ? 'tak' : '10 000 zł') + row('Komórka lokatorska', NOP ? 'tak' : '5 000 zł za m²') + '</table>' +
         '<h2 class="pc-h">W budynku</h2><p class="pc-txt">Basen, jacuzzi i sauna, siłownia, zielone atrium, recepcja z concierge. Architektura Design Lab, wysokość pomieszczeń ok. 3 m, szlachetne materiały: trawertyn, orzech, lastryko. Vis-à-vis parku im. Staszica, w ścisłym centrum Łodzi.</p>' +
         '<div class="pc-contact"><div><small>Biuro sprzedaży</small><b>ul. Gdańska 130, Łódź</b></div><div><small>Telefon</small><b>' + TEL_TXT + '</b></div><div><small>E-mail</small><b>' + MAIL + '</b></div><div><small>Karta online</small><b>n75.vercel.app/nowa/mieszkanie.html?id=' + u.id + '</b></div></div>' +
         '<p class="pc-legal">Karta ma charakter informacyjny i&nbsp;nie stanowi oferty w&nbsp;rozumieniu Kodeksu cywilnego. Rzut i&nbsp;powierzchnie poglądowe; wiążące są dane z&nbsp;prospektu informacyjnego i&nbsp;umowy. Ceny brutto, stan na ' + dt + '.</p>' +

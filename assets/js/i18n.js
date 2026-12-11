@@ -10,13 +10,13 @@
   var q = null; try { q = new URLSearchParams(location.search).get('lang'); } catch (e) {}
   if (q === 'en' || q === 'pl') store(q);
   // /en/… – osobny adres wersji angielskiej (dla Google); /nowa/… – polska
-  var EN_PATH = /^\/en(\/|$)/.test(location.pathname), NOWA_PATH = /^\/nowa(\/|$)/.test(location.pathname);
+  var EN_PATH = /^\/en(\/|$)/.test(location.pathname), NOWA_PATH = /^\/nowa(?:-\d[\d-]*)?(\/|$)/.test(location.pathname);
   var lang = EN_PATH ? 'en' : (q === 'en' || q === 'pl') ? q : NOWA_PATH ? 'pl' : (stored() === 'en' ? 'en' : 'pl');
-  var swapPath = function (l) { return (l === 'en' ? location.pathname.replace(/^\/nowa(\/|$)/, '/en$1') : location.pathname.replace(/^\/en(\/|$)/, '/nowa$1')) + location.search.replace(/([?&])lang=\w+&?/, '$1').replace(/[?&]$/, '') + location.hash; };
+  var swapPath = function (l) { return (l === 'en' ? location.pathname.replace(/^\/nowa(?:-\d[\d-]*)?(\/|$)/, '/en$1') : location.pathname.replace(/^\/en(\/|$)/, '/nowa$1')) + location.search.replace(/([?&])lang=\w+&?/, '$1').replace(/[?&]$/, '') + location.hash; };
   H.lang = lang;
   // adresy językowe dla Google: canonical na /en/ wskazuje siebie, para hreflang pl ↔ en na każdej stronie
   (function () {
-    var m = location.pathname.match(/^\/(stara|nowa|en)(\/.*)?$/); if (!m) return;
+    var m = location.pathname.match(/^\/(stara|nowa(?:-\d[\d-]*)?|en)(\/.*)?$/); if (!m) return;
     var rest = (m[2] || '/') + location.search.replace(/([?&])lang=\w+&?/, '$1').replace(/[?&]$/, ''), o = location.origin, hd = document.head;
     var add = function (rel, href, hl) { var l = document.createElement('link'); l.rel = rel; l.href = href; if (hl) l.hreflang = hl; hd.appendChild(l); };
     add('alternate', o + '/stara' + rest, 'pl'); add('alternate', o + '/en' + rest, 'en'); add('alternate', o + '/stara' + rest, 'x-default');

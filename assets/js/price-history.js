@@ -2,6 +2,10 @@
    Dane: window.N75_UNITS[].history = [[RRRR-MM-DD, cena brutto], …] (art. 19b ustawy deweloperskiej – jawność cen). */
 (function () {
   'use strict';
+  // wersja bez cennika (/nowa-RRRR…/): ceny i historia cen usunięte z danych, zanim cokolwiek je pokaże
+  if (document.documentElement.hasAttribute('data-bez-cen')) {
+    [window.N75_UNITS, window.N75_USLUGI].forEach(function (L) { (L || []).forEach(function (u) { if (u && typeof u === 'object') { if ('price' in u) u.price = null; if ('history' in u) u.history = []; } }); });
+  }
   var fmt = new Intl.NumberFormat('pl-PL');
   var fmtA = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   function unit(id) { return (window.N75_UNITS || []).filter(function (u) { return u.id === id; })[0]; }

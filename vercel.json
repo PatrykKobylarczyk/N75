@@ -1,12 +1,17 @@
 {
   "redirects": [
     {
+      "source": "/nowa-11-12-2026",
+      "destination": "/nowa-11-12-2026/",
+      "permanent": false
+    },
+    {
       "source": "/en",
       "destination": "/en/",
       "permanent": false
     },
     {
-      "source": "/:v(stara|nowa|podglad|en)/miasto.html",
+      "source": "/:v(stara|nowa|podglad|en|nowa-11-12-2026)/miasto.html",
       "destination": "/:v/makieta.html",
       "permanent": false
     },
@@ -88,6 +93,14 @@
       "destination": "/start.html"
     },
     {
+      "source": "/nowa-11-12-2026/",
+      "destination": "/start.html"
+    },
+    {
+      "source": "/nowa-11-12-2026/index.html",
+      "destination": "/start.html"
+    },
+    {
       "source": "/nowa/",
       "destination": "/start.html"
     },
@@ -109,6 +122,10 @@
     },
     {
       "source": "/en/:path*",
+      "destination": "/:path*"
+    },
+    {
+      "source": "/nowa-11-12-2026/:path*",
       "destination": "/:path*"
     },
     {
@@ -143,6 +160,24 @@
         {
           "key": "Strict-Transport-Security",
           "value": "max-age=63072000; includeSubDomains"
+        }
+      ]
+    },
+    {
+      "source": "/nowa-11-12-2026/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/nowa-11-12-2026",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
         }
       ]
     },

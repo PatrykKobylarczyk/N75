@@ -2529,3 +2529,12 @@ html, body { touch-action: pan-x pan-y; }
 .arch-slider:hover .arch-side { opacity: .85; }
 .arch-side:hover, .arch-side:focus-visible { opacity: 1 !important; background: rgba(20,18,16,.32); }
 @media (max-width: 700px) { .arch-side { opacity: .5; width: 36px; height: 36px; margin-top: -18px; } }
+/* wersja bez cennika (/nowa-RRRR…/): żadnych cen, budżetów ani historii cen */
+html[data-bez-cen] :is(.c-price, .c-ppm, .ph-btn, .ph-ico) { display: none !important; }
+html[data-bez-cen] .tile dl > div:last-child { display: none !important; }
+html[data-bez-cen] .filter:has(#f-budget), html[data-bez-cen] .qf__f:has(#qf-budget) { display: none !important; }
+html[data-bez-cen] .footer a[href*="dane-gov"] { display: none !important; }
+html[data-bez-cen] .legal-note { display: none !important; }
+html[data-bez-cen] .li-ceny { display: none !important; }
+html[data-bez-cen] .mk-unit__price { display: none !important; }
+html[data-bez-cen] .lang-switch { display: none !important; }
