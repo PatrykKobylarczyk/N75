@@ -566,7 +566,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796986870" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796987042" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
@@ -1133,13 +1133,13 @@
       ws.forEach(function (w, k) {
         var Lk = $$('.vl > span', w), t = ((x - k + .5) % N + N) % N - .5, n = Lk.length;   // litery czytane na bieżąco (wersja EN podmienia słowa)
         Lk.forEach(function (s, i) {
-          var d = i / Math.max(1, n - 1) * .22;
-          var inn = ease(cl((t + .32 - d) / .38)), out = ease(cl((t - .72 - d * .6) / .3));
-          s.style.setProperty('--y', RM ? '0%' : ((1 - inn) * 135 - out * 135).toFixed(2) + '%');   // 135%: ogonki liter (J) chowają się całe
+          // przewijanie jak bęben: stare słowo w całości odjeżdża do góry, a nowe w tym samym czasie wjeżdża od dołu
+          var d = i / Math.max(1, n - 1) * .03;
+          var inn = ease(cl((t + .16 - d) / .16)), out = ease(cl((t - .84 - d) / .16));
+          s.style.setProperty('--y', ((1 - inn) * 135 - out * 135).toFixed(2) + '%');   // 135%: ogonki liter (J) chowają się całe
         });
-        var o = cl((t + .05) / .25) * (1 - cl((t - .62) / .18));
+        var o = cl((t + .02) / .2) * (1 - cl((t - .7) / .14));
         w.style.setProperty('--o', o.toFixed(3)); w.classList.toggle('is-on', o > .5);
-        if (RM) { var wd = w.querySelector('.vw__word'); if (wd) wd.style.opacity = o.toFixed(3); }
       });
       var xm = ((x % N) + N) % N, i = Math.floor(xm + .2) % N;
       nav.forEach(function (s, k) { s.style.setProperty('--b', k === i ? cl(xm - k + .2 > N - 1 ? xm - N - k + .2 : xm - k + .2).toFixed(3) : (k < i ? 1 : 0)); });
