@@ -28,11 +28,11 @@
   <meta name="apple-mobile-web-app-title" content="N75">
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <!-- Docelowo: Futura PT i Avenir Next z licencji (np. Adobe Fonts). Jost i Nunito Sans to darmowe zamienniki na urządzeniach bez tych krojów, hostowane lokalnie (assets/fonts). -->
-  <link rel="stylesheet" href="assets/fonts/fonts.css?v=1796987270">
+  <link rel="stylesheet" href="assets/fonts/fonts.css?v=1796987592">
   <link rel="preload" as="image" href="assets/img/hero-film2-poster.webp" imagesrcset="assets/img/hero-film2-poster-1280.webp 1280w, assets/img/hero-film2-poster.webp 1920w" imagesizes="100vw">
   <link rel="stylesheet" href="assets/vendor/leaflet/leaflet.css?v=1.9.4">
-  <link rel="stylesheet" href="assets/css/style.css?v=1796987270">
-  <script src="assets/js/consent.js?v=1796987270"></script>
+  <link rel="stylesheet" href="assets/css/style.css?v=1796987592">
+  <script src="assets/js/consent.js?v=1796987592"></script>
   <script>document.documentElement.classList.add('js');
   // Futura / Avenir Next tylko na Apple: gdy ich brak, dostrajamy darmowe zamienniki (Jost, Nunito Sans)
   (function(){try{var c=document.createElement('canvas').getContext('2d'),t='MWNmwqr075 Łódź';function w(f){c.font='72px '+f;return c.measureText(t).width}
@@ -50,7 +50,7 @@
   if(keep||seen||matchMedia('(prefers-reduced-motion: reduce)').matches)d.classList.add('intro-done');
   addEventListener('pageshow',function(e){if(e.persisted&&!keep)window.scrollTo(0,0)})}catch(e){}</script>
   <script type="application/ld+json">{"@context": "https://schema.org", "@graph": [{"@type": "ApartmentComplex", "name": "N75", "url": "https://n75.vercel.app/stara/", "description": "Modernistyczny budynek z 50 apartamentami i 3 lokalami usługowymi przy ul. Narutowicza 75A w Łodzi, naprzeciwko parku im. Staszica.", "address": {"@type": "PostalAddress", "streetAddress": "ul. Narutowicza 75A", "postalCode": "90-132", "addressLocality": "Łódź", "addressCountry": "PL"}, "geo": {"@type": "GeoCoordinates", "latitude": 51.77222, "longitude": 19.47703}, "numberOfAccommodationUnits": 50, "amenityFeature": [{"@type": "LocationFeatureSpecification", "name": "Basen", "value": true}, {"@type": "LocationFeatureSpecification", "name": "Sauna", "value": true}, {"@type": "LocationFeatureSpecification", "name": "Jacuzzi", "value": true}, {"@type": "LocationFeatureSpecification", "name": "Siłownia", "value": true}, {"@type": "LocationFeatureSpecification", "name": "Recepcja", "value": true}, {"@type": "LocationFeatureSpecification", "name": "Garaż podziemny", "value": true}]}, {"@type": "Organization", "name": "UNIQUM 5 sp. z o.o.", "url": "https://n75.vercel.app/stara/", "telephone": "+48 799 278 344", "email": "sprzedaz@n75.pl", "address": {"@type": "PostalAddress", "streetAddress": "ul. Gdańska 130", "postalCode": "90-520", "addressLocality": "Łódź", "addressCountry": "PL"}}]}</script>
-  <script>(function(){var p=location.pathname,e=/^\/en(\/|$)/.test(p),n=e||/^\/nowa(\/|$)/.test(p),g=/^\/podglad(\/|$)/.test(p);if(!n&&!g)return;var v='?v=1796987270',h=(e?'':'<meta name="robots" content="noindex">')+'<link rel="stylesheet" href="assets/podglad/podglad.css'+v+'">';if(g)['zielen','rosso','blekit'].forEach(function(k){h+='<link rel="stylesheet" href="assets/podglad/akcent-'+k+'.css'+v+'" media="not all" id="pg-ak-'+k+'">'});document.write(h+'<script src="assets/podglad/podglad.js'+v+'" defer><\/script>')})()</script>
+  <script>(function(){var p=location.pathname,e=/^\/en(\/|$)/.test(p),n=e||/^\/nowa(\/|$)/.test(p),g=/^\/podglad(\/|$)/.test(p);if(!n&&!g)return;var v='?v=1796987592',h=(e?'':'<meta name="robots" content="noindex">')+'<link rel="stylesheet" href="assets/podglad/podglad.css'+v+'">';if(g)['zielen','rosso','blekit'].forEach(function(k){h+='<link rel="stylesheet" href="assets/podglad/akcent-'+k+'.css'+v+'" media="not all" id="pg-ak-'+k+'">'});document.write(h+'<script src="assets/podglad/podglad.js'+v+'" defer><\/script>')})()</script>
 </head>
 <body>
 <a class="skip-link" href="#top">Przejdź do treści</a>
@@ -263,6 +263,16 @@
           <p class="kurator__role caps">Historyk sztuki · Instytut Detalu</p>
           <p class="kurator__lede">Historyk sztuki, badaczka i&nbsp;popularyzatorka architektury, związana z&nbsp;Instytutem Detalu. Jej perspektywa pozwala odczytać N75 w&nbsp;szerszym kontekście modernizmu, jakości przestrzeni i&nbsp;architektonicznej tożsamości Łodzi.</p>
           <a href="manifest.html" class="arka__link caps kurator__link">Perspektywa kuratorska <span class="arrow" aria-hidden="true"></span></a>
+        </div>
+      </div>
+
+      <div class="kurator__grid kurator__grid--essay kurator__grid--lh">
+        <figure class="kurator__photo"><img src="assets/img/zespol-malgorzata-wojdal.webp" alt="Małgorzata Wojdal, Lilla Home" width="160" height="200" loading="lazy"><figcaption class="caps">Małgorzata Wojdal · Lilla Home</figcaption></figure>
+        <div class="kurator__txt kurator__essay">
+          <span class="caps bronze">Wnętrza apartamentów</span>
+          <h3 class="kurator__name">Małgorzata Wojdal</h3>
+          <p class="kurator__role caps">Projektantka wnętrz · Lilla Home · Łódź</p>
+          <p class="kurator__lede">Absolwentka łódzkiej Akademii Sztuk Pięknych, laureatka konkursu Złota Nitka. W&nbsp;Lilla Home projektuje i&nbsp;urządza gotowe do zamieszkania apartamenty w&nbsp;Łodzi i&nbsp;Warszawie – każde wnętrze traktuje jak małe dzieło sztuki, z&nbsp;własnym charakterem i&nbsp;dopracowaną funkcją. W&nbsp;N75 zajmie się wnętrzami mieszkań.</p>
         </div>
       </div>
     </div>
@@ -756,17 +766,17 @@
 </div>
 
 <script src="assets/vendor/leaflet/leaflet.js?v=1.9.4"></script>
-<script src="assets/js/intro.js?v=1796987270"></script>
-<script src="assets/js/extras.js?v=1796987270"></script>
-<script src="assets/js/units.js?v=1796987270"></script>
-<script src="assets/js/price-history.js?v=1796987270"></script>
-<script src="assets/js/dziennik.js?v=1796987270"></script>
-<script src="assets/js/plan.js?v=1796987270"></script>
-<script src="assets/js/dollhouse.js?v=1796987270" defer></script>
-<script src="assets/js/main.js?v=1796987270"></script>
-<script src="assets/js/i18n-en.js?v=1796987270"></script>
-<script src="assets/js/i18n.js?v=1796987270"></script>
-<script src="assets/js/olowek.js?v=1796987270" defer></script>
-<script src="assets/js/premium.js?v=1796987270" defer></script>
+<script src="assets/js/intro.js?v=1796987592"></script>
+<script src="assets/js/extras.js?v=1796987592"></script>
+<script src="assets/js/units.js?v=1796987592"></script>
+<script src="assets/js/price-history.js?v=1796987592"></script>
+<script src="assets/js/dziennik.js?v=1796987592"></script>
+<script src="assets/js/plan.js?v=1796987592"></script>
+<script src="assets/js/dollhouse.js?v=1796987592" defer></script>
+<script src="assets/js/main.js?v=1796987592"></script>
+<script src="assets/js/i18n-en.js?v=1796987592"></script>
+<script src="assets/js/i18n.js?v=1796987592"></script>
+<script src="assets/js/olowek.js?v=1796987592" defer></script>
+<script src="assets/js/premium.js?v=1796987592" defer></script>
 </body>
 </html>
