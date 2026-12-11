@@ -370,18 +370,19 @@
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitTitle);
     window.addEventListener('resize', fitTitle);
     // słowa przewijają się raz, a sekwencja zatrzymuje się na „styl” + pogrubione „…w którym lepiej się mieszka.”
-    var wEl = $('.modern__word', rot), wi = 0, endEl = $('.modern__end'), seq = words.concat(['styl']), timer = null;
+    var wEl = $('.modern__word', rot), wi = 0, endEl = $('.modern__end'), seq = words, timer = null, goneT = null;
     wEl.textContent = seq[0];
     var step = function () {
       wEl.classList.add('is-out');
       setTimeout(function () {
         if (!timer) return; wi++; wEl.textContent = seq[wi]; wEl.classList.remove("is-out");
-        if (wi === seq.length - 1) { clearInterval(timer); title.classList.add('is-final'); if (endEl) endEl.classList.add('is-on'); }
-      }, 500);
+        // po ostatnim słowie całe „Bo modernizm to…” znika (zwija się), zostaje sam cytat
+        if (wi === seq.length - 1) { clearInterval(timer); goneT = setTimeout(function () { title.style.maxHeight = title.offsetHeight + 'px'; title.offsetHeight; title.classList.add('is-gone'); if (endEl) endEl.classList.add('is-on'); }, 2200); }
+      }, 650);
     };
     // start dopiero, gdy tytuł jest dobrze widoczny; po wyjściu z ekranu reset – przy każdym powrocie animacja od początku
-    var reset = function () { clearInterval(timer); timer = null; wi = 0; wEl.textContent = seq[0]; wEl.classList.remove('is-out'); title.classList.remove('is-final'); if (endEl) endEl.classList.remove('is-on'); };
-    var startRot = function () { if (!timer && wi < seq.length - 1) timer = setInterval(step, 1300); };
+    var reset = function () { clearInterval(timer); clearTimeout(goneT); timer = null; wi = 0; title.classList.remove('is-gone'); title.style.maxHeight = ''; wEl.textContent = seq[0]; wEl.classList.remove('is-out'); title.classList.remove('is-final'); if (endEl) endEl.classList.remove('is-on'); };
+    var startRot = function () { if (!timer && wi < seq.length - 1) timer = setInterval(step, 2200); };
     var startT = null;
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) {
       var r = e[0];
@@ -566,7 +567,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796987042" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796987129" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
