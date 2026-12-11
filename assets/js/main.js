@@ -566,7 +566,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796590965" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796986870" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
@@ -1178,7 +1178,7 @@
     if ('IntersectionObserver' in window) new IntersectionObserver(function (e) { inView = e[0].isIntersecting; if (inView) play(); else v.pause(); }).observe(v);
     // Sceny filmu: [początek (s), środek kadru na wąskim ekranie, powiększenie od→do (powolny najazd = głębia), wysokość punktu najazdu]
     // Scena 1: budynek powiększony i podniesiony, jesienne gałęzie schodzą na dół kadru jako rama.
-    var SC = [[0, .47, 1.1, 1.2, '30%'], [7.0, .48, 1, 1.07, '50%'], [11.5, .6, 1, 1.07, '50%'], [15.7, .6, 1, 1.06, '50%'], [19.9, .36, 1, 1.06, '50%']], END = 23.96;
+    var SC = [[0, .47, 1.1, 1.13, '30%'], [1.9, .48, 1, 1.07, '50%'], [6.4, .6, 1, 1.07, '50%'], [10.6, .6, 1, 1.06, '50%'], [14.8, .36, 1, 1.06, '50%']], END = 18.83;
     var GROUP = [0, 1, 2, 2, 2];   // trzy punkty: architektura, atrium, wellness
     var hero = v.closest('.hero'), dots = document.createElement('div');
     dots.className = 'hero__dots';
