@@ -2513,3 +2513,5 @@ html, body { touch-action: pan-x pan-y; }
 .modern__title.is-gone { opacity: 0; max-height: 0 !important; margin: 0 !important; }
 .modern__word { transition: opacity .6s var(--ease), transform .6s var(--ease); }
 .modern__end.is-on { transition-delay: 1s; }
+/* laptop: szkic arki o 10% mniejszy i lekko w prawo */
+@media (min-width: 901px) { .arka__bg { width: min(41.4%, 504px); right: -4%; } }
