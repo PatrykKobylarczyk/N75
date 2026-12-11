@@ -2517,3 +2517,6 @@ html, body { touch-action: pan-x pan-y; }
 @media (min-width: 901px) { .arka__bg { width: min(41.4%, 504px); right: -4%; } }
 /* Małgorzata Wojdal (Lilla Home) pod Marią – oddzielona kreską jak Design Lab */
 .kurator__grid--lh { margin-top: clamp(64px, 8vw, 130px); padding-top: clamp(56px, 7vw, 110px); border-top: 1px solid var(--line); }
+/* N75 w liczbach – nad animacją 6 filarów */
+.facts-sec { padding: clamp(48px, 6vw, 96px) 0 !important; }
+.facts-sec .facts { margin-top: 0 !important; }
