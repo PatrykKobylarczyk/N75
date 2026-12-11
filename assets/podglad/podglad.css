@@ -558,7 +558,7 @@ html[data-k3b] .values .vw__to { display: none !important; }
 @font-face { font-family: "N75 Rivett"; font-style: italic; font-weight: 100 900; font-display: swap; src: url("fonts/hanken-grotesk-latin-wght-italic.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
 /* ---------- Koncepcja 05 (Narutowicza75): krem, bordo, wiśnia, błękit, orzech; All Round Gothic → Urbanist, Rivett Grotesk → Hanken Grotesk ---------- */
 html[data-k6][data-kierunek="k1"][data-paleta="obecna"] {
-  --paper: #f2e8cc; --paper-2: #eadcb6; --line: #d9c597; --muted: #8b5a4f; --text: #5b2a29; --ink: #4a1e20; --ink-soft: #5b2a29; --graphite: #4a1e20;
+  --paper: #f7f3ec; --paper-2: #efe9df; --line: #dccfc4; --muted: #8b5a4f; --text: #5b2a29; --ink: #4a1e20; --ink-soft: #5b2a29; --graphite: #4a1e20;
   --bronze: #8e3a36; --bronze-soft: #e7b9a4;
   --dark: #561f24; --dark-2: #66282c;
   --k-violet: #8e3a36; --k-pink: #bcd4d6; --k-clay: #5b2f1d; --k-walnut: #3f1b14;
