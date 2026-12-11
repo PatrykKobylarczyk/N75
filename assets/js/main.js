@@ -570,11 +570,12 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796992044" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796992539" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
   var COLS = [['id', 'Lokal', 'Lokal'], ['floor', 'Piętro', 'P.'], ['rooms', 'Pokoje', 'Pok.'], ['area', 'Metraż', 'm²'], ['price', 'Cena', 'Cena'], ['ppm', 'Cena za m²', ''], ['status', 'Status', '']];
+  if (document.documentElement.hasAttribute('data-bez-cen')) COLS = COLS.filter(function (c) { return c[0] !== 'price' && c[0] !== 'ppm'; });
   // krótka cena do wąskich ekranów: 1,24 mln / 475 tys.
   function priceShort(u) { if (u.status === 'sprzedane') return '—'; if (!u.price) return 'zapyt.'; return u.price >= 1e6 ? (u.price / 1e6).toFixed(2).replace('.', ',') + ' mln' : Math.round(u.price / 1000) + ' tys.'; }
 
@@ -909,7 +910,7 @@
             '<div><dt>Rodzaj</dt><dd>' + u.name + '</dd></div>' +
             '<div><dt>Powierzchnia</dt><dd>' + fmtA.format(u.area) + ' m²</dd></div>' +
             '<div><dt>Poziom</dt><dd>Parter</dd></div>' +
-            '<div><dt>Cena</dt><dd>' + PH(u, shopPrice(u)) + '</dd></div>' +
+            (document.documentElement.hasAttribute('data-bez-cen') ? '' : '<div><dt>Cena</dt><dd>' + PH(u, shopPrice(u)) + '</dd></div>') +
           '</dl>' +
           '<a class="btn btn--solid caps" href="?lokal=' + encodeURIComponent(u.id) + '#kontakt" data-ask="' + u.id + '">Zapytaj o lokal <span class="arrow"></span></a>' +
         '</div>' :
@@ -921,8 +922,8 @@
             '<div><dt>Powierzchnia</dt><dd>' + fmtA.format(u.area) + ' m²</dd></div>' +
             '<div><dt>Pokoje</dt><dd>' + u.rooms + '</dd></div>' +
             '<div><dt>Piętro</dt><dd>' + u.levels.join('–') + (two ? ' <small>(2 poziomy)</small>' : '') + '</dd></div>' +
-            '<div><dt>Cena</dt><dd>' + PH(u, priceTxt(u)) + '</dd></div>' +
-            '<div><dt>Cena za m²</dt><dd>' + fmt.format(ppm(u)) + ' zł</dd></div>' +
+            (document.documentElement.hasAttribute('data-bez-cen') ? '' : '<div><dt>Cena</dt><dd>' + PH(u, priceTxt(u)) + '</dd></div>' +
+            '<div><dt>Cena za m²</dt><dd>' + fmt.format(ppm(u)) + ' zł</dd></div>') +
           '</dl>' +
           '<button type="button" class="btn btn--line caps mk-3d" data-3d="' + u.id + '"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Zm0 0v9m0 9v-9m9-4.5L12 12 3 7.5"/></svg><span>Wersja 3D</span></button>' +
           '<a class="btn btn--solid caps" href="' + cardUrl(u.id) + '">Karta mieszkania <span class="arrow"></span></a>' +

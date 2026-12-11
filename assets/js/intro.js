@@ -20,7 +20,7 @@
     root.classList.remove('intro-on');
     setTimeout(function () { intro.remove(); root.classList.add('intro-done'); }, fast ? 400 : 1050);
   }
-  if (/^\/(nowa|en|podglad)(\/|$)/.test(location.pathname)) {
+  if (/^\/(nowa(?:-\d[\d-]*)?|en|podglad)(\/|$)/.test(location.pathname)) {
     // nowa strona: logo N75 składa się z brył (każda wjeżdża po kolei), pod nim rysuje się brązowa kreska, kurtyna odsłania hero
     intro.classList.add('intro--k');
     var go = function () {
