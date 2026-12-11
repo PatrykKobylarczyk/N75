@@ -190,6 +190,9 @@
     $$('.arch-slider__arrow', root).forEach(function (x) { x.remove(); });
     var bar0 = $('.arch-slider__bar', root);
     if (bar0 && !$('.rail-nav', bar0)) bar0.insertAdjacentHTML('beforeend', '<div class="rail-nav"><button type="button" data-dir="prev" aria-label="Poprzednie zdjęcie"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" data-dir="next" aria-label="Następne zdjęcie"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button></div>');
+    // delikatne, półprzezroczyste strzałki na bokach zdjęcia (oprócz karuzeli z podglądem sąsiednich zdjęć)
+    if (track0 && !root.classList.contains('arch-slider--peek') && !$('.arch-side', root)) track0.insertAdjacentHTML('beforeend', '<button type="button" class="arch-side arch-side--prev" data-dir="prev" aria-label="Poprzednie zdjęcie"><svg viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button><button type="button" class="arch-side arch-side--next" data-dir="next" aria-label="Następne zdjęcie"><svg viewBox="0 0 24 24"><path d="M9 5l7 7-7 7"/></svg></button>');
+    $$('.arch-side', root).forEach(function (b) { ['pointerdown', 'pointerup', 'click'].forEach(function (ev) { b.addEventListener(ev, function (e) { e.stopPropagation(); }); }); });
     var offset = idx * 450;                       // kilka sliderów obok siebie: zmiany nie w tej samej chwili
     root.style.setProperty('--arch-dur', DUR + 'ms');
     var pad = function (n) { return (n < 10 ? '0' : '') + n; };
@@ -567,7 +570,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796987650" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1796988238" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 

@@ -2520,3 +2520,12 @@ html, body { touch-action: pan-x pan-y; }
 /* N75 w liczbach – nad animacją 6 filarów */
 .facts-sec { padding: clamp(48px, 6vw, 96px) 0 !important; }
 .facts-sec .facts { margin-top: 0 !important; }
+/* slidery: delikatne półprzezroczyste strzałki na bokach zdjęcia */
+.arch-slider__track { position: relative; }
+.arch-side { position: absolute; top: 50%; z-index: 4; width: clamp(40px, 3.4vw, 54px); height: clamp(40px, 3.4vw, 54px); margin-top: calc(clamp(40px, 3.4vw, 54px) / -2); display: grid; place-items: center; border-radius: 50%; border: 1px solid rgba(255,255,255,.45); background: rgba(20,18,16,.18); -webkit-backdrop-filter: blur(4px); backdrop-filter: blur(4px); color: #fff; cursor: pointer; opacity: .55; transition: opacity .35s, background .35s; padding: 0; }
+.arch-side svg { width: 44%; height: 44%; fill: none; stroke: currentColor; stroke-width: 1.4; }
+.arch-side--prev { left: clamp(10px, 1.6vw, 28px); }
+.arch-side--next { right: clamp(10px, 1.6vw, 28px); }
+.arch-slider:hover .arch-side { opacity: .85; }
+.arch-side:hover, .arch-side:focus-visible { opacity: 1 !important; background: rgba(20,18,16,.32); }
+@media (max-width: 700px) { .arch-side { opacity: .5; width: 36px; height: 36px; margin-top: -18px; } }
