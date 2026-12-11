@@ -546,3 +546,107 @@ html[data-k3b] .vw__desc { max-width: 680px !important; font-size: clamp(17px, 1
 }
 /* filary: bez linku pod opisem (całe hasło nadal klikalne/pauzuje) */
 html[data-k3b] .values .vw__to { display: none !important; }
+
+/* kroje zastępcze dla Koncepcji 05 (Narutowicza75): Urbanist ≈ All Round Gothic, Hanken Grotesk ≈ Rivett Grotesk (OFL, na własnym serwerze) */
+@font-face { font-family: "N75 Round"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/urbanist-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "N75 Round"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/urbanist-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "N75 Round"; font-style: italic; font-weight: 100 900; font-display: swap; src: url("fonts/urbanist-latin-ext-wght-italic.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "N75 Round"; font-style: italic; font-weight: 100 900; font-display: swap; src: url("fonts/urbanist-latin-wght-italic.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "N75 Rivett"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/hanken-grotesk-latin-ext-wght-normal.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "N75 Rivett"; font-style: normal; font-weight: 100 900; font-display: swap; src: url("fonts/hanken-grotesk-latin-wght-normal.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+@font-face { font-family: "N75 Rivett"; font-style: italic; font-weight: 100 900; font-display: swap; src: url("fonts/hanken-grotesk-latin-ext-wght-italic.woff2") format("woff2"); unicode-range: U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF; }
+@font-face { font-family: "N75 Rivett"; font-style: italic; font-weight: 100 900; font-display: swap; src: url("fonts/hanken-grotesk-latin-wght-italic.woff2") format("woff2"); unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD; }
+/* ---------- Koncepcja 05 (Narutowicza75): krem, bordo, wiśnia, błękit, orzech; All Round Gothic → Urbanist, Rivett Grotesk → Hanken Grotesk ---------- */
+html[data-k6][data-kierunek="k1"][data-paleta="obecna"] {
+  --paper: #f2e8cc; --paper-2: #eadcb6; --line: #d9c597; --muted: #8b5a4f; --text: #5b2a29; --ink: #4a1e20; --ink-soft: #5b2a29; --graphite: #4a1e20;
+  --bronze: #8e3a36; --bronze-soft: #e7b9a4;
+  --dark: #561f24; --dark-2: #66282c;
+  --k-violet: #8e3a36; --k-pink: #bcd4d6; --k-clay: #5b2f1d; --k-walnut: #3f1b14;
+  --k6-blue: #bfd6d8; --k6-walnut: #5b2f1d; --k6-cream: #f2e8cc;
+  --k6-head: "All Round Gothic", "N75 Round", "Jost", "Century Gothic", sans-serif;
+  --k6-body: "Rivett Grotesk", "N75 Rivett", "Helvetica Neue", Arial, sans-serif;
+  --head: "All Round Gothic", "N75 Round", "Jost", "Century Gothic", sans-serif; --sans: var(--head); --serif: var(--head);
+  --body: "Rivett Grotesk", "N75 Rivett", "Helvetica Neue", Arial, sans-serif;
+}
+html[data-k6] body { font-family: var(--k6-body); }
+html[data-k6] ::selection { background: #8e3a36; color: #f2e8cc; }
+
+/* logo NARUTOWICZA75 (obłe litery) */
+html[data-k6] .logo-svg { fill: none; }
+html[data-k6] .header .logo .logo-svg, html[data-k6] .drawer .logo .logo-svg { height: 17px; width: auto; color: var(--bronze); }
+html[data-k6] .footer .logo .logo-svg { height: clamp(26px, 3.4vw, 46px); width: auto; color: var(--k6-cream); }
+@media (max-width: 700px) { html[data-k6] .header .logo .logo-svg { height: 12px; } }
+
+/* typografia: nagłówki obłym groteskiem (bez wersalików), drobne napisy szerokimi wersalikami */
+html[data-k6] :is(.display, h1, h2, h3, .vw__word, .modern__word, .drawer__nav a, .claimband__big, .kurator__name, .fact__val) { font-family: var(--k6-head) !important; font-weight: 500 !important; letter-spacing: -.005em; font-synthesis: none; }
+html[data-k6] h2.display { color: var(--bronze); }
+html[data-k6] .section--dark h2.display, html[data-k6] .values .vw__word { color: var(--k6-cream); }
+html[data-k6] .vw__word { font-weight: 600 !important; }
+html[data-k6] :is(.caps, .burger__label, .eyebrow, .h2-kicker, .hero__kicker) { font-family: var(--k6-body) !important; font-weight: 500; letter-spacing: .2em; text-transform: uppercase; }
+html[data-k6] :is(p, li, .lead, blockquote) { font-family: var(--k6-body); }
+html[data-k6] .bronze { color: var(--bronze); }
+
+/* przyciski: bordowe pigułki jak „NAPISZ DO NAS” */
+html[data-k6] .btn { font-family: var(--k6-body) !important; font-weight: 600; font-size: 11.5px; letter-spacing: .16em; text-transform: uppercase; border-radius: 999px !important; }
+html[data-k6] .btn--solid { background: #8e3a36; border-color: #8e3a36; color: #f2e8cc; }
+html[data-k6] .btn--solid:hover { background: #6e2a2a; border-color: #6e2a2a; color: #f2e8cc; }
+html[data-k6] .header .btn { background: #8e3a36; border-color: #8e3a36; color: #f2e8cc; }
+html[data-k6] .btn--line, html[data-k6] .btn--ghost { border-color: #8e3a36; color: #8e3a36; }
+
+/* hero: hasło nad ogromnym napisem NARUTOWICZA75 u dołu kadru (jak na planszy) */
+html[data-k6] .k-geo { display: none !important; }
+html[data-k6] .hero__main { display: flex; flex-direction: column; align-items: flex-start; }
+html[data-k6] .hero__place, html[data-k6] .hero__claim, html[data-k6] .hero__seal { display: none !important; }
+html[data-k6] .k6-tag { order: 1; font-family: var(--k6-head); font-weight: 500; font-size: clamp(22px, 2.5vw, 38px); line-height: 1.16; color: #f2e8cc; max-width: 15em; margin: 0 0 clamp(18px, 2.2vw, 30px); text-shadow: 0 1px 18px rgba(40, 12, 12, .35); }
+html[data-k6] .hero__cta { order: 2; margin: 0 0 clamp(22px, 3vw, 40px) !important; }
+html[data-k6] .hero__logo { order: 3; margin: 0 !important; color: #f2e8cc; width: 100%; }
+html[data-k6] .hero__logo .logo-svg { height: auto !important; width: min(100%, 1180px); display: block; filter: drop-shadow(0 2px 22px rgba(40, 12, 12, .3)); }
+html[data-k6] .hero::after { background: linear-gradient(180deg, rgba(60, 20, 22, .15) 0%, rgba(60, 20, 22, 0) 35%, rgba(60, 20, 22, .55) 100%) !important; }
+html[data-k6] .hero .btn--solid { background: #f2e8cc; border-color: #f2e8cc; color: #8e3a36; }
+html[data-k6] .hero .btn--solid:hover { background: #8e3a36; border-color: #8e3a36; color: #f2e8cc; }
+
+/* pasek pod hero: chłodny błękit, bordowe litery (jak BASEN | SAUNA | SIŁOWNIA) */
+html[data-k6] .claimband { background: var(--k6-blue) !important; color: #6b2a2c; }
+html[data-k6] .claimband::before { display: none; }
+html[data-k6] .claimband__in::before { background: rgba(107, 42, 44, .45); }
+html[data-k6] .claimband__big { color: #6b2a2c !important; font-weight: 500 !important; }
+html[data-k6] .claimband__why { background: #8e3a36; color: #f2e8cc; }
+html[data-k6] .claimband__why:hover { background: #6e2a2a; }
+html[data-k6] .claimband__arr::after { border-color: #f2e8cc; }
+
+/* liczby: kremowe na orzechu (jak forniry z planszy) */
+html[data-k6] .facts-sec { background:
+  radial-gradient(60% 90% at 18% 30%, rgba(255, 214, 170, .10), transparent 60%),
+  radial-gradient(40% 70% at 78% 70%, rgba(20, 6, 2, .28), transparent 65%),
+  repeating-radial-gradient(ellipse at 30% 40%, rgba(255, 220, 180, .045) 0 3px, transparent 3px 11px),
+  linear-gradient(135deg, #6a3520 0%, #4c2416 55%, #5f2f1c 100%) !important; }
+html[data-k6] .facts-sec .facts, html[data-k6] .facts-sec .fact { border-color: rgba(242, 232, 204, .22) !important; }
+html[data-k6] .facts-sec .fact__val { color: #f2e8cc !important; font-weight: 500 !important; }
+html[data-k6] .facts-sec .fact__val small { color: #f2e8cc; }
+html[data-k6] .facts-sec .caps { color: rgba(242, 232, 204, .8); }
+html[data-k6] :is(.fact__val, .num, .tile__id, .units td.unit-id, .price, .c-price, .u-price, .ideas__n) { font-family: var(--k6-head) !important; font-weight: 500 !important; }
+
+/* filary i sekcje ciemne: głęboka wiśnia */
+html[data-k6] .values { background: #561f24 !important; }
+html[data-k6] .values .vw__desc, html[data-k6] .values__nav { color: #f2e8cc; }
+html[data-k6] .section--dark { background: #561f24 !important; }
+html[data-k6] .footer { background: #4a1b1f !important; }
+
+/* drobne akcenty błękitu */
+html[data-k6] .section--alt:nth-of-type(4n) { background: var(--paper-2); }
+html[data-k6] .arch-slider__dots button[aria-selected="true"] i, html[data-k6] .hero__dots .is-on { background: #8e3a36; }
+
+/* poprawki: wielki napis w hero, liczby na orzechu, opisy filarów */
+html[data-k6] .hero__main { width: 100%; max-width: none !important; }
+html[data-k6] .hero__logo { display: block !important; }
+html[data-k6] .hero__logo .logo-svg { width: min(100%, 1240px) !important; max-width: none !important; }
+html[data-k6] .facts-sec { --k-violet: #f2e8cc; --bronze: #f2e8cc; --graphite: #f2e8cc; --ink: #f2e8cc; }
+html[data-k6] .facts-sec .fact__val, html[data-k6] .facts-sec .fact__val * { color: #f2e8cc !important; -webkit-text-fill-color: #f2e8cc; }
+html[data-k6] .values { --bronze: #e7b9a4; --k-violet: #e7b9a4; }
+html[data-k6] .values :is(.vw__sub, .vw__stat-l, .caps) { color: #e7b9a4 !important; }
+html[data-k6] .values :is(.vw__txt, .vw__stat-n, .vw__desc) { color: #f2e8cc !important; }
+html[data-k6] .hero__logo { width: 100% !important; align-self: stretch; }
+html[data-k6] .hero__logo .logo-svg { width: 100% !important; max-width: 1240px !important; height: auto !important; }
+html[data-k6][data-k3b] .hero__main .hero__logo { width: 100% !important; max-width: 1240px; opacity: 1; margin: 0 !important; }
+@media (max-width: 700px) { html[data-k6][data-k3b] .hero__main .hero__logo { width: 100% !important; } html[data-k6] .hero__logo .logo-svg { height: auto !important; } }
+@media (max-width: 430px) { html[data-k6] .header .btn { font-size: 8.5px; letter-spacing: .06em; padding-left: 10px; padding-right: 10px; } }
