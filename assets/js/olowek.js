@@ -1,5 +1,5 @@
 /* Szkic N75 rysowany węglem: prawdziwy rysunek pojawia się płynnie kreska po kresce, w jednym ciągu ręki,
-   a nad kreską delikatnie przesuwa się konturowy ołówek. Kreski: assets/data/szkic-n75-kreski.json (z samego rysunku). */
+   bez narzędzia (ołówek ukryty); odtwarzane przy każdym wejściu na ekran. Kreski: assets/data/szkic-n75-kreski.json (z samego rysunku). */
 (function () {
   'use strict';
   var img = document.querySelector('.arka__bg'); if (!img || !window.IntersectionObserver) return;
@@ -75,8 +75,9 @@
       }
       drawn[k] = l;
     };
+    var running = false;
     var frame = function (now) {
-      if (ended) return;
+      if (ended || !running) return;
       if (!t0) t0 = now;
       var u = Math.min(1, (now - t0) / DUR), tt = T * (.8 * u + .2 * sm(u));   // spokojny start i koniec, środek równym tempem
       var tipX, tipY, wantLift = 0;
@@ -98,10 +99,21 @@
       pencil.style.transform = 'translate(' + (r.left - h.left + px * k + trem).toFixed(1) + 'px,' + (r.top - h.top + py * k - lift * 7).toFixed(1) + 'px) rotate(' + ang.toFixed(1) + 'deg) scale(' + (1 + lift * .05).toFixed(3) + ')';
       pencil.style.filter = 'drop-shadow(' + (1 + lift * 3).toFixed(1) + 'px ' + (1 + lift * 5).toFixed(1) + 'px ' + (1 + lift * 3).toFixed(1) + 'px rgba(0,0,0,' + (.18 - lift * .1).toFixed(2) + '))';
       if (u >= 1) { K.forEach(function (o, i) { strokeTo(i, o.L); }); vx.globalCompositeOperation = 'copy'; vx.drawImage(mask, 0, 0); vx.globalCompositeOperation = 'source-in'; vx.drawImage(src, 0, 0, W / Q, H / Q);
-        ended = true; pencil.classList.add('is-off'); img.style.transition = 'opacity 1.2s'; img.style.opacity = ''; view.style.transition = 'opacity 1.2s'; setTimeout(function () { view.style.opacity = '0'; }, 50); setTimeout(function () { view.remove(); pencil.remove(); }, 1400); return; }
+        ended = true; running = false; img.style.transition = 'opacity 1.2s'; img.style.opacity = ''; view.style.transition = 'opacity 1.2s'; setTimeout(function () { view.style.opacity = '0'; }, 50); return; }
       requestAnimationFrame(frame);
     };
-    var io = new IntersectionObserver(function (e) { if (e[0].isIntersecting) { io.disconnect(); pencil.classList.add('is-on'); requestAnimationFrame(frame); } }, { threshold: .3 });
+    // rysowanie od nowa przy każdym wejściu szkicu na ekran (start, gdy jest dobrze widoczny); po wyjściu z ekranu – czysta kartka
+    var reset = function () {
+      running = false; ended = false; t0 = 0; ti = 0; drawn = []; first = true;
+      mx.clearRect(0, 0, mask.width, mask.height); vx.clearRect(0, 0, view.width, view.height);
+      img.style.transition = 'none'; img.style.opacity = '0'; view.style.transition = 'none'; view.style.opacity = baseOp;
+    };
+    var started = false;
+    var io = new IntersectionObserver(function (e) {
+      var r = e[0];
+      if (r.isIntersecting && r.intersectionRatio >= .5) { if (!started) { started = true; reset(); running = true; requestAnimationFrame(frame); } }
+      else if (!r.isIntersecting) { if (started) { started = false; reset(); } }
+    }, { threshold: [0, .5] });
     io.observe(img);
   }).catch(function () { img.style.opacity = ''; view.remove(); pencil.remove(); });
 })();
