@@ -2538,3 +2538,14 @@ html[data-bez-cen] .legal-note { display: none !important; }
 html[data-bez-cen] .li-ceny { display: none !important; }
 html[data-bez-cen] .mk-unit__price { display: none !important; }
 html[data-bez-cen] .lang-switch { display: none !important; }
+/* Architektura: drugi akapit wstępu (zwykły tekst) */
+.arch-intro__p--body { font-weight: 400 !important; color: var(--muted); }
+/* Detal · materiały: wstęp nad siatką materiałów */
+.mat-intro { max-width: 760px; margin: clamp(48px, 6vw, 88px) 0 clamp(28px, 3.5vw, 48px); }
+.mat-intro p { margin: 14px 0 0; font-size: clamp(17px, 1.35vw, 20px); line-height: 1.65; color: var(--text); }
+/* Dostępność i ekologia (pod udogodnieniami) */
+.a11y-eco { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr); gap: clamp(20px, 4vw, 72px); align-items: baseline; margin-top: clamp(56px, 7vw, 110px); padding-top: clamp(32px, 4vw, 56px); border-top: 1px solid var(--line); }
+.a11y-eco p { margin: 0; color: var(--muted); max-width: 620px; }
+@media (max-width: 700px) { .a11y-eco { grid-template-columns: 1fr; gap: 12px; } }
+#udogodnienia .a11y-eco, .section--dark .a11y-eco { border-top-color: rgba(247, 243, 236, .18); }
+#udogodnienia .a11y-eco p, .section--dark .a11y-eco p { color: rgba(247, 243, 236, .78); }
