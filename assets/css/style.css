@@ -2585,3 +2585,10 @@ html[data-bez-cen] .lang-switch { display: none !important; }
 @media (max-width: 700px) { .dh__photo { left: 10px; bottom: 58px; max-width: 92%; } }
 .dh__tools .dh__win { text-decoration: none; display: inline-flex; align-items: center; }
 .dh__tools .dh__win[hidden] { display: none; }
+/* okno 3D mieszkania: prawie pełny ekran, nad nagłówkiem strony; podpis zawsze mały (także na stronie makiety) */
+.dh { z-index: 1200; }
+.dh__in { width: min(1760px, 97vw); height: 95vh; height: 95dvh; }
+.dh__bar { padding: 16px 24px 6px; }
+.dh__foot, .dh__foot * { font-size: 10.5px !important; line-height: 1.5 !important; letter-spacing: .06em; }
+.dh__foot { padding: 6px 24px 12px; }
+.dh__hint { text-transform: uppercase; }

@@ -844,7 +844,7 @@
         tgt: [e[0] + d[0], e[1] + d[1], e[2] + d[2]], dir: [-d[0], -d[1], -d[2]], W: W, H: H, walk: true };
     }
     var cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2, R = Math.hypot(b[2] - b[0], b[3] - b[1]) / 2 + 0.5;
-    var fov = 0.5, dist = R / Math.sin(fov / 2) * 0.86 / this.zoom * Math.max(1, (H / W) * 1.25);
+    var fov = 0.5, dist = R / Math.sin(fov / 2) * 0.8 / this.zoom * Math.max(1, (H / W) * 1.25);   // model wypełnia większą część kadru
     var tgt = [cx + this.pan[0], b[4] * 0.12, cz + this.pan[1]];
     var dir = [Math.cos(this.el) * Math.sin(this.az), Math.sin(this.el), Math.cos(this.el) * Math.cos(this.az)];
     var eye = [tgt[0] + dir[0] * dist, tgt[1] + dir[1] * dist, tgt[2] + dir[2] * dist];
@@ -1313,14 +1313,14 @@
     // fotorealizm – na razie lokal próbny (lista w PHOTO); zdjęcia 360° z Blendera: assets/img/3d-foto/<ID>/
     viewer.photo = PHOTO.indexOf(id) >= 0; viewer.night = 0; viewer.pano = null; viewer.panos = [];
     var nb = dlg.querySelector('[data-fx="night"]'); if (nb) nb.setAttribute('aria-pressed', 'false');
-    if (viewer.photo) fetch(FOTO + encodeURIComponent(id) + '/punkty.json?v=1797270210').then(function (r) { return r.ok ? r.json() : []; }).then(function (pts) {
+    if (viewer.photo) fetch(FOTO + encodeURIComponent(id) + '/punkty.json?v=1797271210').then(function (r) { return r.ok ? r.json() : []; }).then(function (pts) {
       var cnt = {}; pts.forEach(function (p) { cnt[p.n] = (cnt[p.n] || 0) + 1; });
       var seen = {}; viewer.panos = pts.map(function (p, i) { seen[p.n] = (seen[p.n] || 0) + 1; var lab = /salon/i.test(p.n) ? 'Salon' : p.n + (cnt[p.n] > 1 ? ' ' + seen[p.n] : '');
-        return { label: lab, src: FOTO + encodeURIComponent(id) + '/pano-' + i + '.jpg?v=1797270210', x: p.x, z: p.z }; });
+        return { label: lab, src: FOTO + encodeURIComponent(id) + '/pano-' + i + '.jpg?v=1797271210', x: p.x, z: p.z }; });
       dlg.dispatchEvent(new Event('n75:photo'));
     }).catch(function () {});
     dlg.dispatchEvent(new Event('n75:photo'));
-    fetch(BASE + encodeURIComponent(id) + '.json?v=1797270210').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
+    fetch(BASE + encodeURIComponent(id) + '.json?v=1797271210').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
       data = d; setLevels(); show(0); load.hidden = true; intro();
     }).catch(function () { load.textContent = 'Model 3D tego lokalu jest w przygotowaniu.'; });
     setTimeout(function () { var x = dlg.querySelector('.dh__x'); if (x) x.focus({ preventScroll: true }); }, 50);
