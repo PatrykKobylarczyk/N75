@@ -2583,3 +2583,5 @@ html[data-bez-cen] .lang-switch { display: none !important; }
 .dh__photo .chip--walk { background: var(--ink, #221d18); color: var(--paper, #f7f3ec); border-color: var(--ink, #221d18); }
 .dh.is-pano .dh__tools [data-cam="top"], .dh.is-pano .dh__tools [data-cam="reset"], .dh.is-pano [data-fx="night"] { display: none; }
 @media (max-width: 700px) { .dh__photo { left: 10px; bottom: 58px; max-width: 92%; } }
+.dh__tools .dh__win { text-decoration: none; display: inline-flex; align-items: center; }
+.dh__tools .dh__win[hidden] { display: none; }
