@@ -723,7 +723,7 @@
     [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER].forEach(function (k) { gl.texParameteri(gl.TEXTURE_2D_ARRAY, k, gl.NEAREST); });
     gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D_ARRAY, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
     this.kfb = gl.createFramebuffer();
-    this.az = -0.62; this.el = 1.0; this.zoom = 1; this.meshes = [];
+    this.az = -0.62; this.el = 1.0; this.zoom = 1; this.pan = [0, 0]; this.meshes = [];
   }
   Viewer.prototype.upload = function (M) {
     var gl = this.gl, vao = gl.createVertexArray(); gl.bindVertexArray(vao);
@@ -762,15 +762,55 @@
     gl.colorMask(true, true, true, true); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
     this.kM = M; this.kD = D;
   };
+  /* kamera: obrót (az, el), przybliżenie i przesunięcie punktu, na który patrzymy (pan) */
+  Viewer.prototype.camera = function () {
+    var b = this.box, cv = this.cv, W = cv.clientWidth || 1, H = cv.clientHeight || 1;
+    var cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2, R = Math.hypot(b[2] - b[0], b[3] - b[1]) / 2 + 0.5;
+    var fov = 0.5, dist = R / Math.sin(fov / 2) * 0.86 / this.zoom * Math.max(1, (H / W) * 1.25);
+    var tgt = [cx + this.pan[0], b[4] * 0.12, cz + this.pan[1]];
+    var dir = [Math.cos(this.el) * Math.sin(this.az), Math.sin(this.el), Math.cos(this.el) * Math.cos(this.az)];
+    var eye = [tgt[0] + dir[0] * dist, tgt[1] + dir[1] * dist, tgt[2] + dir[2] * dist];
+    return { cx: cx, cz: cz, R: R, fov: fov, dist: dist, tgt: tgt, eye: eye, dir: dir, W: W, H: H };
+  };
+  // punkt podłogi pod danym miejscem ekranu (px względem płótna)
+  Viewer.prototype.groundAt = function (px, py) {
+    if (!this.box) return null;
+    var C = this.camera(), f = C.dir.map(function (v) { return -v; });
+    var r = [Math.cos(this.az), 0, -Math.sin(this.az)];
+    var u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+    var t = Math.tan(C.fov / 2), nx = (px / C.W * 2 - 1) * t * C.W / C.H, ny = (1 - py / C.H * 2) * t;
+    var d = [f[0] + r[0] * nx + u[0] * ny, f[1] + r[1] * nx + u[1] * ny, f[2] + r[2] * nx + u[2] * ny];
+    if (d[1] > -1e-3) return null;
+    var k = (C.tgt[1] - C.eye[1]) / d[1];
+    return [C.eye[0] + d[0] * k, C.eye[2] + d[2] * k];
+  };
+  Viewer.prototype.clampPan = function () {
+    var b = this.box; if (!b) return;
+    var hx = (b[2] - b[0]) / 2 + 1, hz = (b[3] - b[1]) / 2 + 1;
+    this.pan[0] = Math.max(-hx, Math.min(hx, this.pan[0])); this.pan[1] = Math.max(-hz, Math.min(hz, this.pan[1]));
+  };
+  // przesunięcie widoku o (dx, dy) pikseli ekranu
+  Viewer.prototype.panBy = function (dx, dy) {
+    var C = this.camera(), wpp = 2 * C.dist * Math.tan(C.fov / 2) / C.H, s = Math.max(0.35, Math.sin(this.el));
+    var ca = Math.cos(this.az), sa = Math.sin(this.az);
+    this.pan[0] += -ca * dx * wpp - sa * dy * wpp / s;
+    this.pan[1] += sa * dx * wpp - ca * dy * wpp / s;
+    this.clampPan();
+  };
+  // przybliżenie do wskazanego miejsca: punkt pod palcami / kursorem zostaje w miejscu
+  Viewer.prototype.zoomAt = function (z, px, py) {
+    var g0 = px == null ? null : this.groundAt(px, py);
+    this.zoom = Math.max(0.7, Math.min(6, z));
+    var g1 = g0 ? this.groundAt(px, py) : null;
+    if (g0 && g1) { this.pan[0] += g0[0] - g1[0]; this.pan[1] += g0[1] - g1[1]; this.clampPan(); }
+  };
   Viewer.prototype.draw = function () {
     var gl = this.gl, cv = this.cv, b = this.box; if (!b) return;
     var dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
-    var cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2, R = Math.hypot(b[2] - b[0], b[3] - b[1]) / 2 + 0.5;
-    var fov = 0.5, dist = R / Math.sin(fov / 2) * 0.86 / this.zoom * Math.max(1, (H / W) * 1.25);
-    var eye = [cx + Math.cos(this.el) * Math.sin(this.az) * dist, b[4] * 0.3 + Math.sin(this.el) * dist, cz + Math.cos(this.el) * Math.cos(this.az) * dist];
-    var tgt = [cx, b[4] * 0.12, cz];
-    var VP = mul(persp(fov, W / H, 0.5, dist * 3), look(eye, tgt, [0, 1, 0]));
+    var C = this.camera(), cx = C.cx, cz = C.cz, R = C.R, fov = C.fov, dist = C.dist, eye = C.eye, tgt = C.tgt;
+    // bliska płaszczyzna zależna od odległości – przy mocnym przybliżeniu ściany nie są ucinane
+    var VP = mul(persp(fov, W / H, Math.max(0.04, dist * 0.03), dist * 3 + R * 2), look(eye, tgt, [0, 1, 0]));
     var sun = [-0.42, 0.82, 0.38], sl = Math.hypot(sun[0], sun[1], sun[2]); sun = sun.map(function (v) { return v / sl; });
     var se = [cx + sun[0] * 30, sun[1] * 30, cz + sun[2] * 30];
     var LM = mul(ortho(-R, R, -R, R, 1, 70), look(se, [cx, 0, cz], [0, 1, 0]));
@@ -831,37 +871,94 @@
     dlg = el('div', 'dh', '<div class="dh__in" role="dialog" aria-modal="true" aria-labelledby="dh-t">' +
       '<div class="dh__bar"><div><span class="caps dh__eyebrow">Wersja 3D</span><h3 class="display dh__t" id="dh-t"></h3></div>' +
       '<div class="dh__lv" hidden></div><button type="button" class="dh__x" aria-label="Zamknij">×</button></div>' +
-      '<div class="dh__stage"><canvas class="dh__cv" aria-label="Model 3D mieszkania"></canvas><div class="dh__load caps">Ładowanie modelu…</div></div>' +
-      '<div class="dh__foot"><span class="caps">Przeciągnij, aby obrócić · kółko lub dwa palce, aby przybliżyć</span><span class="dh__note">Wizualizacja poglądowa na podstawie rzutu architektonicznego. Aranżacja i&nbsp;wyposażenie przykładowe.</span></div></div>');
+      '<div class="dh__stage"><canvas class="dh__cv" aria-label="Model 3D mieszkania"></canvas><div class="dh__load caps">Ładowanie modelu…</div><div class="dh__tools"><button type="button" class="chip caps" data-cam="top">Widok z góry</button><button type="button" class="chip caps" data-cam="reset">Wyśrodkuj</button></div></div>' +
+      '<div class="dh__foot"><span class="caps dh__hint">Przeciągnij, aby obrócić · dwa palce lub prawy przycisk myszy, aby przesunąć · szczypnij lub kółko, aby przybliżyć · stuknij dwa razy, aby przybliżyć pokój</span><span class="dh__note">Wizualizacja poglądowa na podstawie rzutu architektonicznego. Aranżacja i&nbsp;wyposażenie przykładowe.</span></div></div>');
     document.body.appendChild(dlg);
     var cv = dlg.querySelector('canvas');
     try { viewer = new Viewer(cv); } catch (e) { viewer = null; }
     dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('.dh__x')) close(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dlg.classList.contains('is-open')) close(); });
-    // obrót i przybliżenie
-    var drag = null, pts = {};
-    cv.addEventListener('pointerdown', function (e) { cv.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; drag = { az: viewer.az, el: viewer.el, x: e.clientX, y: e.clientY, z: viewer.zoom, d: null }; stopSpin(); });
+    // obrót, przesunięcie i przybliżenie (mysz, dotyk, rysik)
+    var drag = null, pts = {}, lastTap = 0;
+    var rel = function (x, y) { var r = cv.getBoundingClientRect(); return [x - r.left, y - r.top]; };
+    var base = function (e) {
+      var k = Object.keys(pts);
+      if (k.length >= 2) {
+        var a = pts[k[0]], b = pts[k[1]];
+        drag = { two: true, d: Math.hypot(a[0] - b[0], a[1] - b[1]), z: viewer.zoom, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] };
+      } else if (k.length === 1) {
+        var p = pts[k[0]];
+        drag = { two: false, pan: !!(e && (e.button === 2 || e.button === 1 || e.shiftKey)), az: viewer.az, el: viewer.el, x: p[0], y: p[1], lx: p[0], ly: p[1] };
+      } else drag = null;
+    };
+    cv.addEventListener('contextmenu', function (e) { e.preventDefault(); });
+    cv.addEventListener('pointerdown', function (e) {
+      cv.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; stopSpin(); stopAnim(); base(e);
+      // podwójne stuknięcie / kliknięcie: przybliż pokój pod palcem i spójrz z góry
+      if (e.pointerType !== 'mouse' && Object.keys(pts).length === 1) {
+        var now = Date.now(); if (now - lastTap < 320) { var q = rel(e.clientX, e.clientY); focusAt(q[0], q[1]); lastTap = 0; } else lastTap = now;
+      }
+    });
+    cv.addEventListener('dblclick', function (e) { var q = rel(e.clientX, e.clientY); focusAt(q[0], q[1]); });
     cv.addEventListener('pointermove', function (e) {
       if (!drag || !pts[e.pointerId]) return; pts[e.pointerId] = [e.clientX, e.clientY];
       var k = Object.keys(pts);
-      if (k.length === 2) {
-        var a = pts[k[0]], b = pts[k[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]);
-        if (drag.d === null) { drag.d = d; drag.z = viewer.zoom; }
-        viewer.zoom = Math.max(0.7, Math.min(3, drag.z * d / drag.d));
-      } else {
-        viewer.az = drag.az - (e.clientX - drag.x) * 0.008;
-        viewer.el = Math.max(0.45, Math.min(1.45, drag.el + (e.clientY - drag.y) * 0.006));
+      if (drag.two && k.length >= 2) {
+        var a = pts[k[0]], b = pts[k[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        viewer.panBy(m[0] - drag.m[0], m[1] - drag.m[1]); drag.m = m;
+        var q = rel(m[0], m[1]); viewer.zoomAt(drag.z * d / drag.d, q[0], q[1]);
+      } else if (!drag.two) {
+        if (drag.pan || e.shiftKey) { viewer.panBy(e.clientX - drag.lx, e.clientY - drag.ly); }
+        else {
+          viewer.az = drag.az - (e.clientX - drag.x) * 0.008;
+          viewer.el = Math.max(0.3, Math.min(EL_TOP, drag.el + (e.clientY - drag.y) * 0.006));
+        }
+        drag.lx = e.clientX; drag.ly = e.clientY;
       }
       req();
     });
-    var up = function (e) { delete pts[e.pointerId]; if (!Object.keys(pts).length) drag = null; };
+    var up = function (e) { delete pts[e.pointerId]; base(e); };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
-    cv.addEventListener('wheel', function (e) { e.preventDefault(); stopSpin(); viewer.zoom = Math.max(0.7, Math.min(3, viewer.zoom * Math.exp(-e.deltaY * 0.0012))); req(); }, { passive: false });
+    cv.addEventListener('wheel', function (e) {
+      e.preventDefault(); stopSpin(); stopAnim();
+      var q = rel(e.clientX, e.clientY);
+      if (e.ctrlKey) viewer.zoomAt(viewer.zoom * Math.exp(-e.deltaY * 0.01), q[0], q[1]); // gest szczypania na gładziku
+      else viewer.zoomAt(viewer.zoom * Math.exp(-e.deltaY * 0.0012), q[0], q[1]);
+      req();
+    }, { passive: false });
+    dlg.querySelector('.dh__tools').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-cam]'); if (!b) return; stopSpin();
+      if (b.dataset.cam === 'top') animTo({ el: EL_TOP });
+      else animTo({ az: -0.62, el: 1.0, zoom: 1, pan: [0, 0] });
+    });
     window.addEventListener('resize', function () { if (dlg.classList.contains('is-open')) req(); });
   }
   var raf = null, spin = null;
   function req() { if (!raf && viewer) raf = requestAnimationFrame(function () { raf = null; viewer.draw(); }); }
   function stopSpin() { if (spin) { cancelAnimationFrame(spin); spin = null; } }
+  var EL_TOP = 1.555, anim = null; // ok. 89° – widok prosto z góry
+  function stopAnim() { if (anim) { cancelAnimationFrame(anim); anim = null; } }
+  // płynne przejście kamery do zadanych wartości
+  function animTo(to, ms) {
+    stopAnim(); if (!viewer) return;
+    var from = { az: viewer.az, el: viewer.el, zoom: viewer.zoom, pan: viewer.pan.slice() }, t0 = null, dur = ms || 650;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) dur = 1;
+    (function step(ts) {
+      if (t0 === null) t0 = ts; var k = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - k, 3);
+      if ('az' in to) viewer.az = from.az + (to.az - from.az) * e;
+      if ('el' in to) viewer.el = from.el + (to.el - from.el) * e;
+      if ('zoom' in to) viewer.zoom = from.zoom + (to.zoom - from.zoom) * e;
+      if (to.pan) { viewer.pan[0] = from.pan[0] + (to.pan[0] - from.pan[0]) * e; viewer.pan[1] = from.pan[1] + (to.pan[1] - from.pan[1]) * e; }
+      viewer.draw(); anim = k < 1 ? requestAnimationFrame(step) : null;
+    })(performance.now());
+  }
+  // przybliżenie pomieszczenia pod wskazanym punktem, widok z góry
+  function focusAt(px, py) {
+    if (!viewer || !viewer.box) return; stopSpin();
+    var g = viewer.groundAt(px, py); if (!g) return;
+    var b = viewer.box, cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2;
+    animTo({ el: EL_TOP, zoom: Math.min(6, Math.max(2.4, viewer.zoom * 1.8)), pan: [g[0] - cx, g[1] - cz] }, 750);
+  }
   function intro() {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
     var t0 = null, a0 = viewer.az - 0.5, e0 = 1.2;
@@ -883,7 +980,7 @@
     box.querySelectorAll('[data-lv]').forEach(function (b) {
       b.addEventListener('click', function () {
         box.querySelectorAll('[data-lv]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
-        show(+b.dataset.lv); intro();
+        viewer.pan = [0, 0]; viewer.zoom = 1; show(+b.dataset.lv); intro();
       });
     });
   }
@@ -893,12 +990,12 @@
     dlg.classList.add('is-open'); document.body.classList.add('dh-open');
     var load = dlg.querySelector('.dh__load'); load.hidden = false; load.textContent = 'Ładowanie modelu…';
     if (!viewer) { load.textContent = 'Ta przeglądarka nie obsługuje widoku 3D.'; return; }
-    viewer.az = -0.62; viewer.el = 1.0; viewer.zoom = 1;
-    fetch(BASE + encodeURIComponent(id) + '.json?v=1797348000').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
+    viewer.az = -0.62; viewer.el = 1.0; viewer.zoom = 1; viewer.pan = [0, 0]; stopAnim();
+    fetch(BASE + encodeURIComponent(id) + '.json?v=1797349000').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
       data = d; setLevels(); show(0); load.hidden = true; intro();
     }).catch(function () { load.textContent = 'Model 3D tego lokalu jest w przygotowaniu.'; });
     setTimeout(function () { var x = dlg.querySelector('.dh__x'); if (x) x.focus({ preventScroll: true }); }, 50);
   }
-  function close() { if (!dlg) return; stopSpin(); dlg.classList.remove('is-open'); document.body.classList.remove('dh-open'); }
+  function close() { if (!dlg) return; stopSpin(); stopAnim(); dlg.classList.remove('is-open'); document.body.classList.remove('dh-open'); }
   window.N75Doll = { open: open, close: close, has: function (id) { return (window.N75_3D || []).indexOf(id) >= 0; }, _model: model, _Viewer: Viewer };
 })();
