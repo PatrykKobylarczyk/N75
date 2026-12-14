@@ -661,3 +661,12 @@ html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__claim { font-
 html[data-k3b][data-kierunek="k1"][data-paleta="obecna"]:not([data-k4]):not([data-k5]):not([data-k6]) { --bronze: #96593f; }
 /* filary: bez podpisów pod liczbami (np. PARK IM. STASZICA, CENTRUM ŁODZI) */
 .vw__stats small { display: none !important; }
+/* hero /nowa: hierarchia – napis NARUTOWICZA75 prowadzi, adres i hasło po cichu */
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__place { font-size: 11px !important; letter-spacing: .34em !important; opacity: .78; margin: 0 0 clamp(14px, 1.6vw, 22px) !important; }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__word { width: clamp(300px, 62vw, 980px); margin: 0 0 clamp(18px, 2vw, 30px); }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__claim { font-size: clamp(19px, 1.9vw, 28px) !important; font-weight: 300 !important; line-height: 1.3 !important; letter-spacing: .015em; opacity: .9; margin: 0 0 clamp(24px, 2.8vw, 38px) !important; max-width: none; }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__claim br { display: none; }
+@media (max-width: 700px) {
+  html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__word { width: 100%; }
+  html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__place { font-size: 10px !important; letter-spacing: .28em !important; }
+}
