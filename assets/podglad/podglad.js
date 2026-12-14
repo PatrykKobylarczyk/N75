@@ -138,10 +138,10 @@
       u.setAttribute('href', w ? '#n75-word' : '#n75-logo');
       if (w) svg.setAttribute('viewBox', '0 0 ' + WORD.vb.split(' ')[2] + ' 88');
     });
-    /* /nowa (03b): spokojniejszy nagłówek i hero – CTA „Odkryj rezydencję”, serce przy katalogu */
+    /* /nowa (03b): spokojniejszy nagłówek i hero – CTA „Odkryj apartamenty”, serce przy katalogu */
     var nw = st.kierunek === 'k3b';
     var hb = document.querySelector('.hero__btn');
-    if (hb) { if (!hb.dataset.txt) hb.dataset.txt = hb.innerHTML; hb.innerHTML = nw ? 'Odkryj rezydencję <span class="arrow" aria-hidden="true"></span>' : hb.dataset.txt; }
+    if (hb) { if (!hb.dataset.txt) hb.dataset.txt = hb.innerHTML; hb.innerHTML = nw ? 'Odkryj apartamenty <span class="arrow" aria-hidden="true"></span>' : hb.dataset.txt; }
     var fm = document.querySelector('.finder__meta'), fv = fm && fm.querySelector('.view'), ft = fm && fm.querySelector('.finder__tools');
     if (nw && fv && !ft) {
       ft = document.createElement('div'); ft.className = 'finder__tools';
