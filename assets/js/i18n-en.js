@@ -5,6 +5,8 @@ window.N75_EN = Object.assign(window.N75_EN || {}, {
   "N75 · Narutowicza 75, Łódź · Przestrzeń w dobrym kierunku": "N75 · Narutowicza 75, Łódź · Space in the right direction",
   "Apartamenty premium w centrum Łodzi · N75 Narutowicza 75": "Premium apartments in central Łódź · N75 Narutowicza 75", "N75 – apartamenty premium w centrum Łodzi, ul. Narutowicza 75": "N75 – premium apartments in central Łódź, Narutowicza 75", "N75 · Łódź": "N75 · Łódź",
   "Odkryj apartamenty": "Discover apartments",
+  "Odkryj rezydencję": "Discover the residence",
+  "Jedna z najbardziej niezwykłych inwestycji mieszkaniowych w Łodzi. Dopracowana dla przyszłych mieszkańców jak żadna inna.": "One of the most remarkable residential developments in Łódź. Refined for its future residents like no other.",
   "Menu": "Menu",
   "Zamknij": "Close",
   "Manifest": "Manifesto",

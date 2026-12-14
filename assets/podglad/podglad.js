@@ -138,6 +138,26 @@
       u.setAttribute('href', w ? '#n75-word' : '#n75-logo');
       if (w) svg.setAttribute('viewBox', '0 0 ' + WORD.vb.split(' ')[2] + ' 88');
     });
+    /* /nowa (03b): spokojniejszy nagłówek i hero – napis NARUTOWICZA75 po lewej w nagłówku, CTA „Odkryj rezydencję”, serce przy katalogu */
+    var nw = st.kierunek === 'k3b';
+    var hl = document.querySelector('.header__logo svg.logo-svg'), hu = hl && hl.querySelector('use');
+    if (hu && nw) { hu.setAttribute('href', 'assets/img/narutowicza75.svg#w'); hl.setAttribute('viewBox', '0 0 1119 100'); }
+    var hb = document.querySelector('.hero__btn');
+    if (hb) { if (!hb.dataset.txt) hb.dataset.txt = hb.innerHTML; hb.innerHTML = nw ? 'Odkryj rezydencję <span class="arrow" aria-hidden="true"></span>' : hb.dataset.txt; }
+    var fm = document.querySelector('.finder__meta'), fv = fm && fm.querySelector('.view'), ft = fm && fm.querySelector('.finder__tools');
+    if (nw && fv && !ft) {
+      ft = document.createElement('div'); ft.className = 'finder__tools';
+      ft.innerHTML = '<a href="porownaj.html" class="fav-link fav-link--finder caps" aria-label="Ulubione lokale i porównanie"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><span class="fav-link__t">Ulubione</span><span class="fav-count" hidden>0</span></a>';
+      fv.before(ft); ft.appendChild(fv);
+    } else if (!nw && ft) { ft.before(fv); ft.remove(); }
+    if (window.N75Fav && window.N75Fav.sync) window.N75Fav.sync();
+    // pasek przed filarami: nowe zdania (tylko /nowa)
+    // jedno stałe hasło z dwóch zdań (bez rotacji – drugie zdanie samo nie ma podmiotu)
+    var NEWCB = ['Jedna z\u00a0najbardziej niezwykłych inwestycji mieszkaniowych w\u00a0Łodzi. Dopracowana dla przyszłych mieszkańców jak żadna\u00a0inna.'];
+    document.querySelectorAll('.claimband__rot .claimband__big').forEach(function (p, i) {
+      if (!p.dataset.txt) p.dataset.txt = p.innerHTML;
+      if (nw && NEWCB[i]) p.textContent = NEWCB[i]; else p.innerHTML = p.dataset.txt;
+    });
     var hw = document.querySelector('.k-word'); if (hw) hw.remove();
     if (kam) { var h1 = document.querySelector('.hero__logo'); if (h1) { var d = document.createElement('div'); d.className = 'k-word'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<svg viewBox="0 0 ' + WORD.vb.split(' ')[2] + ' 88"><use href="#n75-word"/></svg>'; h1.after(d); } }
     if (styl) H.setAttribute('data-styl', styl); else H.removeAttribute('data-styl');

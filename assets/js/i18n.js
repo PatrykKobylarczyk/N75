@@ -172,7 +172,9 @@
   var btn = null;
   function paintBtn() {
     if (!btn) return;
-    btn.innerHTML = lang === 'en' ? PL : UK;
+    // /nowa i /en (wygląd 03b): zamiast flagi cichy przełącznik tekstowy „PL / EN”
+    if (H.hasAttribute('data-k3b')) { btn.classList.add('lang-switch--txt'); btn.innerHTML = '<span' + (lang === 'en' ? '' : ' class="is-on"') + '>PL</span><i aria-hidden="true">/</i><span' + (lang === 'en' ? ' class="is-on"' : '') + '>EN</span>'; }
+    else btn.innerHTML = lang === 'en' ? PL : UK;
     btn.setAttribute('aria-label', lang === 'en' ? 'Wersja polska' : 'English version');
     btn.title = lang === 'en' ? 'Polski' : 'English';
   }

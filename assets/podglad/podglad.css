@@ -674,3 +674,35 @@ html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__claim br { di
 html.pg-wait .logo-svg { visibility: hidden; }
 /* filary: bez wiersza liczb/słów pod opisem (naprzeciwko · ścisłe itd.) */
 .vw__stats { display: none !important; }
+
+/* ---------- /nowa: porządek nagłówka i hero (12.2026) ----------
+   Nagłówek: po lewej NARUTOWICZA 75, po prawej PL / EN · telefon · MENU.
+   Bez przycisku „Odkryj apartamenty”, WhatsAppa i serca (serce przeniesione do katalogu apartamentów).
+   Hero: napis NARUTOWICZA75 mniejszy o ok. 18%, więcej powietrza między lokalizacją a nazwą, cichsze hasło. */
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) :is(.header__cta, .header .fav-link, .hdr-contact__wa) { display: none !important; }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .header__logo { opacity: 1; transform: none; pointer-events: auto; }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .header__logo .logo-svg { height: 14px !important; width: auto !important; fill: currentColor; }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .header__right { gap: clamp(18px, 2.2vw, 32px); }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hdr-contact { margin-right: 0; }
+.lang-switch.lang-switch--txt { width: auto; height: auto; margin-right: 0; padding: 6px 0; gap: 7px; color: inherit; font-size: 11px; letter-spacing: .16em; line-height: 1; cursor: pointer; }
+.lang-switch--txt span { opacity: .6; transition: opacity .2s; }
+.lang-switch--txt span.is-on, .lang-switch--txt:hover span { opacity: 1; }
+.lang-switch--txt i { font-style: normal; opacity: .35; }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__place { margin: 0 0 clamp(20px, 2.4vw, 34px) !important; }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__word { width: clamp(260px, 51vw, 800px); margin: 0 0 clamp(14px, 1.6vw, 22px); }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__claim { font-size: clamp(16px, 1.45vw, 21px) !important; letter-spacing: .04em !important; opacity: .78; margin: 0 0 clamp(30px, 3.4vw, 48px) !important; }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__btn .arrow { width: 22px; }
+@media (max-width: 700px) {
+  html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .header__logo .logo-svg { height: 11px !important; }
+  html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__word { width: 88%; }
+  html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__claim { font-size: 16px !important; }
+}
+/* serce w katalogu apartamentów: „Ulubione” obok przełącznika Lista / Kafle */
+.finder__tools { display: flex; align-items: center; gap: clamp(14px, 2vw, 26px); flex-wrap: wrap; }
+.fav-link.fav-link--finder { width: auto; height: auto; display: inline-flex; align-items: center; gap: 8px; padding: 8px 0; color: inherit; text-decoration: none; opacity: .75; }
+.fav-link.fav-link--finder:hover, .fav-link.fav-link--finder.has-favs { opacity: 1; }
+.fav-link--finder svg { width: 16px; height: 16px; }
+.fav-link--finder .fav-count { position: static; min-width: 0; height: auto; padding: 0; background: none; color: var(--bronze); font: inherit; }
+/* /nowa: pasek przed filarami – jedno stałe hasło, bez rotacji */
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .claimband__rot .claimband__big:first-child { opacity: 1; transform: none; max-width: 1080px; }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .claimband__rot .claimband__big:not(:first-child) { display: none; }
