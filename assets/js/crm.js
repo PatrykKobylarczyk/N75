@@ -10,7 +10,7 @@
    Pliki dla dane.gov.pl: na Vercelu tej strony ustaw N75_PRICES_URL = <adres CRM>/api/public/n75/ceny (docs/dane-gov.md). */
 (function () {
   'use strict';
-  var CRM = window.N75_CRM = { URL: '', ENABLED: false, PROJECT: 'N75' };
+  var CRM = window.N75_CRM = { URL: 'https://uniqum-crm.vercel.app', ENABLED: true, PROJECT: 'N75' };
   var test = false;
   try {
     var cq = new URLSearchParams(location.search).get('crm');
