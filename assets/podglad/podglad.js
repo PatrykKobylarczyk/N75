@@ -142,6 +142,7 @@
     recolor(st.kierunek ? '' : st.akcent);
     if (document.body) deco();
     try { FIX || localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {}
+    H.classList.remove('pg-wait');
     if (panel) {
       panel.querySelectorAll('button[data-k]').forEach(function (b) { b.setAttribute('aria-pressed', String((st[b.dataset.k] || '') === b.dataset.v)); });
       var d = DIR.filter(function (x) { return x[0] === (st.kierunek || ''); })[0]; panel.querySelector('.pg-desc').textContent = d[2];
