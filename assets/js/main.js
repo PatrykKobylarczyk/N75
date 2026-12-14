@@ -570,7 +570,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1797253345" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1797259831" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
@@ -1159,7 +1159,7 @@
     new IntersectionObserver(function (e) { var v = e[0].isIntersecting; if (v && !on) { on = true; last = 0; requestAnimationFrame(tick); } else if (!v) on = false; }, { threshold: .35 }).observe(tr);
     // pauza: kliknięcie w hasło zatrzymuje (drugie wznawia); etykiety na dole przełączają hasło bez zatrzymywania
     var setP = function (v) { paused = v; tr.classList.toggle('is-paused', v); };
-    nav.forEach(function (s, k) { s.setAttribute('role', 'button'); s.setAttribute('tabindex', '0'); var go = function () { x = Math.floor(x / N) * N + k - .02; if (x < 0) x += N; draw(); clearTimeout(resumeT); setP(false); };   // przełącza hasło i animacja leci dalej (bez pauzy) s.addEventListener('click', go); s.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+    nav.forEach(function (s, k) { s.setAttribute('role', 'button'); s.setAttribute('tabindex', '0'); var go = function () { x = Math.floor(x / N) * N + k - .02; if (x < 0) x += N; draw(); clearTimeout(resumeT); setP(false); };   /* przełącza hasło i animacja leci dalej (bez pauzy) */ s.addEventListener('click', go); s.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
     var stage = tr.querySelector('.values__stage');
     stage.addEventListener('click', function (e) { if (e.target.closest('.vw__to')) return; e.preventDefault(); e.stopPropagation(); clearTimeout(resumeT); setP(!paused); }, true);
     draw();
