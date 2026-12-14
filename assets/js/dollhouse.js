@@ -147,6 +147,7 @@
       var top = wet ? C.tile : out ? C.wpc : C.oak, mat = wet ? 2 : out ? 3 : 1;
       M.prism(X(f.p), dy - 0.22, dy, C.slab, top, 0, mat);
       if (!out) inner.push(X(f.p));
+      if (dy === 0) WALK.floors.push({ p: X(f.p), out: out, n: f.n || '' });
     });
     lv.floors.forEach(function (f) { if (f.k === 'out' || /loggia|balkon|taras/i.test(f.n || '')) loggia(M, X(f.p), dy, inner); });
     // drzwi: uchylone skrzydło na zawiasie z rzutu (h – zawias, c – koniec w zamknięciu, sw – kierunek otwierania)
@@ -200,7 +201,7 @@
     };
     lv.walls.forEach(function (w) { if (railBy(w) || loggiaStub(w)) return; M.box(w[0] + dx, w[1] + dz, w[2] + dx, w[3] + dz, dy - 0.22, dy + WALL_H, C.wall, C.wallTop, 4); });
     // loggie od zewnątrz otwarte: niski murek/obrzeże i smukły brązowy pochwyt na słupkach
-    (lv.rails || []).filter(function (r) { return !nearGlass(r, mergeGlass(lv.glass)); }).forEach(function (r) {
+    (lv.rails || []).filter(function (r) { return Math.max(r[2] - r[0], r[3] - r[1]) >= 0.6 && !nearGlass(r, mergeGlass(lv.glass)); }).forEach(function (r) {
       var x0 = r[0] + dx, z0 = r[1] + dz, x1 = r[2] + dx, z1 = r[3] + dz, cx = (x0 + x1) / 2, cz = (z0 + z1) / 2, horiz = (x1 - x0) >= (z1 - z0);
       var a0 = horiz ? x0 : z0, a1 = horiz ? x1 : z1, c = horiz ? cz : cx;
       var B_ = function (u0, u1, w, y0, y1, col) { M.box(horiz ? u0 : c - w, horiz ? c - w : u0, horiz ? u1 : c + w, horiz ? c + w : u1, y0, y1, col); };
@@ -213,7 +214,9 @@
     var GL = mergeGlass(lv.glass);
     GLASS_CUR = GL;
     // okna: półprzezroczyste szkło w smukłych ramach
-    GL.forEach(function (g) {
+    // pomijamy kawałki linii szkła krótsze niż 30 cm (węgarki, ościeża w DWG) – dawały podwójne profile przy oknach
+    var POSTS = [];
+    GL.filter(function (g) { return Math.max(g[2] - g[0], g[3] - g[1]) >= 0.3; }).forEach(function (g) {
       var x0 = g[0] + dx, z0 = g[1] + dz, x1 = g[2] + dx, z1 = g[3] + dz, horiz = (x1 - x0) >= (z1 - z0);
       var len = horiz ? x1 - x0 : z1 - z0, c = horiz ? (z0 + z1) / 2 : (x0 + x1) / 2, t = 0.018;
       var seg = function (a, b, y0, y1, th, col, mesh) { (mesh || M).box(horiz ? a : c - th, horiz ? c - th : a, horiz ? b : c + th, horiz ? c + th : b, y0, y1, col, col, mesh ? 9 : 0); };
@@ -221,7 +224,12 @@
       seg(horiz ? x0 : z0, horiz ? x1 : z1, dy - 0.22, dy + 0.06, 0.045, C.frame);
       seg(horiz ? x0 : z0, horiz ? x1 : z1, dy + WALL_H - 0.05, dy + WALL_H, 0.045, C.frame);
       var n = Math.max(1, Math.round(len / 1.35)), a0 = horiz ? x0 : z0;
-      for (var i = 0; i <= n; i++) { var m = a0 + len * i / n; seg(m - 0.025, m + 0.025, dy + 0.06, dy + WALL_H - 0.05, 0.04, C.frame); }
+      for (var i = 0; i <= n; i++) {
+        var m = a0 + len * i / n, pp = horiz ? [m, c] : [c, m];
+        // w narożu dwa okna mają wspólny słupek – drugi, stojący tuż obok, pomijamy
+        if (POSTS.some(function (q) { return Math.hypot(q[0] - pp[0], q[1] - pp[1]) < 0.2; })) continue;
+        POSTS.push(pp); seg(m - 0.025, m + 0.025, dy + 0.06, dy + WALL_H - 0.05, 0.04, C.frame);
+      }
       // (bez zasłon – w oknach nie ma pionowych paneli)
       return;
       if (len < 0.9) return;
@@ -235,6 +243,12 @@
     });
     TV_SPOTS = []; TV_TAKEN = [];
     CUR_WALLS = lv.walls.map(function (w) { return [w[0] + dx, w[1] + dz, w[2] + dx, w[3] + dz]; });
+    // spacer: przeszkody = ściany, okna (pełna długość) i balustrady
+    if (dy === 0) {
+      CUR_WALLS.forEach(function (w) { WALK.block.push(w); });
+      GL.forEach(function (g) { WALK.block.push([g[0] + dx - 0.04, g[1] + dz - 0.04, g[2] + dx + 0.04, g[3] + dz + 0.04]); });
+      (lv.rails || []).forEach(function (r) { WALK.block.push([r[0] + dx - 0.03, r[1] + dz - 0.03, r[2] + dx + 0.03, r[3] + dz + 0.03]); });
+    }
     lv.items.forEach(function (it) { try { furnish(M, it, dx, dz, dy); } catch (e) { /* pojedynczy mebel nie blokuje modelu */ } });
     try { painting(M, lv, dx, dz, dy); } catch (e) { /* obraz opcjonalny */ }
     try { singleBeds(M, lv, dx, dz, dy, X); } catch (e) { /* łóżko opcjonalne */ }
@@ -294,7 +308,7 @@
     disc(0.73, 0.78, 0.07, 0.054, C.sienna);                           // małe słońce
   }
 
-  var CUR_WALLS = [], TV_SPOTS = [], TV_TAKEN = [], GLASS_M = null, GLASS_CUR = [], PEOPLE = {};
+  var WALK = { floors: [], block: [] }, CUR_WALLS = [], TV_SPOTS = [], TV_TAKEN = [], GLASS_M = null, GLASS_CUR = [], PEOPLE = {};
   // równoległe, nakładające się linie szkła w odległości < 50 cm to jedno okno (rama ma kilka linii w DWG)
   function mergeGlass(G) {
     var A = G.map(function (g) { return g.slice(); }), ch = true;
@@ -646,7 +660,7 @@
   /* ---------- WebGL ---------- */
   var VS = '#version 300 es\nlayout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec3 c;layout(location=3) in float m;' +
     'uniform mat4 uVP,uL;out vec3 vP,vN,vC;out float vM;out vec4 vL;void main(){vP=p;vN=n;vC=c;vM=m;vL=uL*vec4(p,1.);gl_Position=uVP*vec4(p,1.);}';
-  var FS = '#version 300 es\nprecision highp float;in vec3 vP,vN,vC;in float vM;in vec4 vL;uniform sampler2D uS;uniform highp sampler2DArray uK;uniform mat4 uKM[8];uniform vec3 uKD[8];uniform vec3 uSun,uEye;uniform float uA;out vec4 o;' +
+  var FS = '#version 300 es\nprecision highp float;in vec3 vP,vN,vC;in float vM;in vec4 vL;uniform sampler2D uS;uniform highp sampler2DArray uK;uniform mat4 uKM[8];uniform vec3 uKD[8];uniform vec3 uSun,uEye;uniform float uA;uniform vec3 uT;uniform vec2 uDh;uniform float uF;uniform int uPass;out vec4 o;' +
     'vec3 lin(vec3 c){return pow(c,vec3(2.2));}' +
     'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
     'float sh(){vec3 q=vL.xyz/vL.w*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 1.;float s=0.;vec2 t=1./vec2(textureSize(uS,0));' +
@@ -654,6 +668,10 @@
     // światło nieba: 8 map głębokości z różnych kierunków półsfery = miękka okluzja (pod meblami, w narożach, przy ścianach)
     'float skyV(vec3 N){float a=0.,w=0.;vec2 t=1./vec2(textureSize(uK,0).xy);for(int k=0;k<8;k++){float c=dot(N,uKD[k]);if(c<=0.)continue;vec4 l=uKM[k]*vec4(vP+N*.03,1.);vec3 q=l.xyz/l.w*.5+.5;float s=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){float d=texture(uK,vec3(q.xy+vec2(x,y)*t*2.,float(k))).r;s+=q.z-.002>d?0.:1.;}a+=c*s/9.;w+=c;}return w>0.?a/w:1.;}' +
     'void main(){vec3 N=normalize(vN);vec3 col=lin(vC);int M=int(vM+.5);' +
+    // przenikanie ścian: ściany (materiał 4) między kamerą a oglądanym miejscem robią się półprzezroczyste,
+    // dolne 30 cm zostaje pełne, żeby był widoczny obrys pomieszczeń. Przebieg 0 – pełne, przebieg 1 – półprzezroczyste.
+    'float fk=0.;if(M==4&&uF>0.){float sd=dot(vP.xz-uT.xz,uDh);float yw=vP.y-floor(vP.y/3.05)*3.05;fk=uF*smoothstep(.25,1.1,sd)*smoothstep(.26,.5,yw);}' +
+    'if(uPass==0&&fk>.02)discard;if(uPass==1&&fk<=.02)discard;' +
     'if(M==1&&N.y>.5){float cw=.42,bw=.12;float cx=vP.x/cw;float ci=floor(cx);float lx=fract(cx)*cw;float sg=mod(ci,2.)<1.?1.:-1.;' +
     'float u=(vP.z+sg*lx)*.7071;float ri=floor(u/bw);float fu=fract(u/bw);float v=h(vec2(ri,ci));' +
     // klepka: własny odcień każdej deski, słoje biegnące wzdłuż deski, lekkie przebarwienia
@@ -681,7 +699,7 @@
     'float fr=.04+.96*pow(1.-max(dot(N,V),0.),5.);vec3 Hh=normalize(uSun+V);' +
     'L+=sunC*pow(max(dot(N,Hh),0.),pw)*gs*s*.9+sky*fr*gs*.35;' +
     // ACES (filmowe) mapowanie tonów
-    'L*=.95;L=clamp((L*(2.51*L+.03))/(L*(2.43*L+.59)+.14),0.,1.);L=mix(vec3(dot(L,vec3(.2126,.7152,.0722))),L,.8);o=vec4(pow(L,vec3(1./2.2)),uA);}';
+    'L*=.95;L=clamp((L*(2.51*L+.03))/(L*(2.43*L+.59)+.14),0.,1.);L=mix(vec3(dot(L,vec3(.2126,.7152,.0722))),L,.8);o=vec4(pow(L,vec3(1./2.2)),uPass==1?1.-fk*.86:uA);}';
   var SVS = '#version 300 es\nlayout(location=0) in vec3 p;uniform mat4 uL;void main(){gl_Position=uL*vec4(p,1.);}';
   var SFS = '#version 300 es\nprecision mediump float;out vec4 o;void main(){o=vec4(1.);}';
 
@@ -765,6 +783,13 @@
   /* kamera: obrót (az, el), przybliżenie i przesunięcie punktu, na który patrzymy (pan) */
   Viewer.prototype.camera = function () {
     var b = this.box, cv = this.cv, W = cv.clientWidth || 1, H = cv.clientHeight || 1;
+    if (this.walk) {   // spacer: kamera na wysokości oczu (160 cm), kierunek patrzenia: yaw / pitch
+      var w = this.walk, cp = Math.cos(w.pitch);
+      var d = [Math.sin(w.yaw) * cp, Math.sin(w.pitch), Math.cos(w.yaw) * cp];
+      var e = [w.x, 1.6, w.z];
+      return { cx: (b[0] + b[2]) / 2, cz: (b[1] + b[3]) / 2, R: Math.hypot(b[2] - b[0], b[3] - b[1]) / 2 + 0.5, fov: 1.15, dist: 1, eye: e,
+        tgt: [e[0] + d[0], e[1] + d[1], e[2] + d[2]], dir: [-d[0], -d[1], -d[2]], W: W, H: H, walk: true };
+    }
     var cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2, R = Math.hypot(b[2] - b[0], b[3] - b[1]) / 2 + 0.5;
     var fov = 0.5, dist = R / Math.sin(fov / 2) * 0.86 / this.zoom * Math.max(1, (H / W) * 1.25);
     var tgt = [cx + this.pan[0], b[4] * 0.12, cz + this.pan[1]];
@@ -776,17 +801,19 @@
   Viewer.prototype.groundAt = function (px, py) {
     if (!this.box) return null;
     var C = this.camera(), f = C.dir.map(function (v) { return -v; });
-    var r = [Math.cos(this.az), 0, -Math.sin(this.az)];
+    var ra = this.walk ? this.walk.yaw + Math.PI : this.az, r = [Math.cos(ra), 0, -Math.sin(ra)];
     var u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
     var t = Math.tan(C.fov / 2), nx = (px / C.W * 2 - 1) * t * C.W / C.H, ny = (1 - py / C.H * 2) * t;
     var d = [f[0] + r[0] * nx + u[0] * ny, f[1] + r[1] * nx + u[1] * ny, f[2] + r[2] * nx + u[2] * ny];
     if (d[1] > -1e-3) return null;
-    var k = (C.tgt[1] - C.eye[1]) / d[1];
+    var k = ((C.walk ? 0 : C.tgt[1]) - C.eye[1]) / d[1];
     return [C.eye[0] + d[0] * k, C.eye[2] + d[2] * k];
   };
   Viewer.prototype.clampPan = function () {
     var b = this.box; if (!b) return;
-    var hx = (b[2] - b[0]) / 2 + 1, hz = (b[3] - b[1]) / 2 + 1;
+    // im bardziej oddalony widok, tym mniejsze dopuszczalne przesunięcie – przy widoku startowym bryła zawsze jest na środku kadru
+    var k = Math.max(0, Math.min(1, (this.zoom - 1.05) / 1.1));
+    var hx = (b[2] - b[0]) / 2 * k, hz = (b[3] - b[1]) / 2 * k;
     this.pan[0] = Math.max(-hx, Math.min(hx, this.pan[0])); this.pan[1] = Math.max(-hz, Math.min(hz, this.pan[1]));
   };
   // przesunięcie widoku o (dx, dy) pikseli ekranu
@@ -806,11 +833,13 @@
   };
   Viewer.prototype.draw = function () {
     var gl = this.gl, cv = this.cv, b = this.box; if (!b) return;
+    if (!this.walk) this.clampPan();
     var dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
     if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
     var C = this.camera(), cx = C.cx, cz = C.cz, R = C.R, fov = C.fov, dist = C.dist, eye = C.eye, tgt = C.tgt;
     // bliska płaszczyzna zależna od odległości – przy mocnym przybliżeniu ściany nie są ucinane
-    var VP = mul(persp(fov, W / H, Math.max(0.04, dist * 0.03), dist * 3 + R * 2), look(eye, tgt, [0, 1, 0]));
+    var VP = C.walk ? mul(persp(fov, W / H, 0.05, 80), look(eye, tgt, [0, 1, 0]))
+      : mul(persp(fov, W / H, Math.max(0.04, dist * 0.03), dist * 3 + R * 2), look(eye, tgt, [0, 1, 0]));
     var sun = [-0.42, 0.82, 0.38], sl = Math.hypot(sun[0], sun[1], sun[2]); sun = sun.map(function (v) { return v / sl; });
     var se = [cx + sun[0] * 30, sun[1] * 30, cz + sun[2] * 30];
     var LM = mul(ortho(-R, R, -R, R, 1, 70), look(se, [cx, 0, cz], [0, 1, 0]));
@@ -829,8 +858,18 @@
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.depth); gl.uniform1i(u('uS'), 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.kt); gl.uniform1i(u('uK'), 1);
     gl.uniformMatrix4fv(u('uKM'), false, this.kM); gl.uniform3fv(u('uKD'), this.kD);
+    // przenikanie ścian: siła rośnie przy niskim kącie i przybliżeniu; w widoku z góry ściany nie zasłaniają – brak przenikania
+    var fade = (1 - Math.min(1, Math.max(0, (this.el - 1.2) / 0.25))) * (0.55 + 0.45 * Math.min(1, Math.max(0, this.zoom - 1)));
+    var hl = Math.hypot(C.dir[0], C.dir[2]) || 1;
+    gl.uniform3fv(u('uT'), tgt); gl.uniform2f(u('uDh'), C.dir[0] / hl, C.dir[2] / hl); gl.uniform1f(u('uF'), this.xray === false || C.walk ? 0 : fade); gl.uniform1i(u('uPass'), 0);
     gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
     gl.bindVertexArray(this.op.vao); gl.drawArrays(gl.TRIANGLES, 0, this.op.n);
+    // półprzezroczyste części ścian – po bryłach, bez zapisu głębi, żeby było widać, co jest za nimi
+    if (fade > 0.02 && this.xray !== false && !C.walk) {
+      gl.uniform1i(u('uPass'), 1); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+      gl.drawArrays(gl.TRIANGLES, 0, this.op.n);
+      gl.disable(gl.BLEND); gl.depthMask(true); gl.uniform1i(u('uPass'), 0);
+    }
     gl.disable(gl.CULL_FACE);
     // szkło jednolite: najpierw sama głębia szyb, potem kolor tylko najbliższej warstwy (bez sumowania kilku tafli)
     gl.bindVertexArray(this.gl_.vao);
@@ -843,7 +882,7 @@
 
   function model(data, which) {
     var M = new Mesh(), G = new Mesh(), lv = data.levels;
-    PEOPLE = {};
+    PEOPLE = {}; WALK = { floors: [], block: [] };
     var base = lv[0], box = [Infinity, Infinity, -Infinity, -Infinity, WALL_H];
     lv.forEach(function (l, i) {
       if (which !== undefined && which !== i) return;
@@ -860,7 +899,7 @@
       l.walls.forEach(function (w) { ext[0] = Math.min(ext[0], w[0] + dx); ext[1] = Math.min(ext[1], w[1] + dz); ext[2] = Math.max(ext[2], w[2] + dx); ext[3] = Math.max(ext[3], w[3] + dz); });
     });
     if (!isFinite(ext[0])) for (var i = 0; i < M.p.length; i += 3) { ext[0] = Math.min(ext[0], M.p[i]); ext[1] = Math.min(ext[1], M.p[i + 2]); ext[2] = Math.max(ext[2], M.p[i]); ext[3] = Math.max(ext[3], M.p[i + 2]); }
-    return { M: M, G: G, box: [ext[0], ext[1], ext[2], ext[3], box[4]] };
+    return { M: M, G: G, box: [ext[0], ext[1], ext[2], ext[3], box[4]], walk: WALK };
   }
 
   /* ---------- okno ---------- */
@@ -871,13 +910,80 @@
     dlg = el('div', 'dh', '<div class="dh__in" role="dialog" aria-modal="true" aria-labelledby="dh-t">' +
       '<div class="dh__bar"><div><span class="caps dh__eyebrow">Wersja 3D</span><h3 class="display dh__t" id="dh-t"></h3></div>' +
       '<div class="dh__lv" hidden></div><button type="button" class="dh__x" aria-label="Zamknij">×</button></div>' +
-      '<div class="dh__stage"><canvas class="dh__cv" aria-label="Model 3D mieszkania"></canvas><div class="dh__load caps">Ładowanie modelu…</div><div class="dh__tools"><button type="button" class="chip caps" data-cam="top">Widok z góry</button><button type="button" class="chip caps" data-cam="reset">Wyśrodkuj</button></div></div>' +
-      '<div class="dh__foot"><span class="caps dh__hint">Przeciągnij, aby obrócić · dwa palce lub prawy przycisk myszy, aby przesunąć · szczypnij lub kółko, aby przybliżyć · stuknij dwa razy, aby przybliżyć pokój</span><span class="dh__note">Wizualizacja poglądowa na podstawie rzutu architektonicznego. Aranżacja i&nbsp;wyposażenie przykładowe.</span></div></div>');
+      '<div class="dh__stage"><canvas class="dh__cv" aria-label="Model 3D mieszkania"></canvas><div class="dh__load caps">Ładowanie modelu…</div><div class="dh__tools"><button type="button" class="chip caps" data-cam="top">Widok z góry</button><button type="button" class="chip caps" data-cam="reset">Wyśrodkuj</button><button type="button" class="chip caps chip--walk" data-cam="walk">Spacer</button></div></div>' +
+      '<div class="dh__foot"><span class="caps dh__hint">Przeciągnij, aby obrócić · dwa palce lub prawy przycisk myszy, aby przesunąć · szczypnij lub kółko, aby przybliżyć · stuknij dwa razy w pokój, aby go przybliżyć, a w tło, aby wyśrodkować</span><span class="dh__note">Wizualizacja poglądowa na podstawie rzutu architektonicznego. Aranżacja i&nbsp;wyposażenie przykładowe.</span></div></div>');
     document.body.appendChild(dlg);
     var cv = dlg.querySelector('canvas');
     try { viewer = new Viewer(cv); } catch (e) { viewer = null; }
     dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('.dh__x')) close(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dlg.classList.contains('is-open')) close(); });
+    /* ---------- spacer po mieszkaniu ---------- */
+    var keys = {}, walkLoop = null, walkGo = null;
+    var HINT_ORBIT = dlg.querySelector('.dh__hint').textContent;
+    dlg.dataset.hint = HINT_ORBIT;
+    var HINT_WALK = 'Przeciągnij, aby się rozejrzeć · stuknij podłogę, aby tam przejść · W A S D lub strzałki, aby iść · kółko: krok do przodu / do tyłu';
+    var free = function (x, z) {
+      var W_ = viewer.walkData; if (!W_) return true; var rr = 0.22;
+      if (W_.block.some(function (b) { return x > b[0] - rr && x < b[2] + rr && z > b[1] - rr && z < b[3] + rr; })) return false;
+      return W_.floors.some(function (f) { return inside([x, z], f.p); });
+    };
+    var area = function (P) { var a = 0; for (var i = 0, j = P.length - 1; i < P.length; j = i++) a += (P[j][0] + P[i][0]) * (P[j][1] - P[i][1]); return Math.abs(a / 2); };
+    var moveBy = function (dx_, dz_) {   // ruch z kolizjami: przy ścianie ślizgamy się wzdłuż niej
+      var w = viewer.walk; if (!w) return;
+      if (free(w.x + dx_, w.z + dz_)) { w.x += dx_; w.z += dz_; }
+      else if (free(w.x + dx_, w.z)) w.x += dx_;
+      else if (free(w.x, w.z + dz_)) w.z += dz_;
+    };
+    function startWalk() {
+      if (!viewer || !viewer.box) return; stopSpin(); stopAnim();
+      var W_ = viewer.walkData || { floors: [] };
+      var rooms = W_.floors.filter(function (f) { return !f.out; }).sort(function (a, b) { return area(b.p) - area(a.p); });
+      var big = rooms[0], st = null;
+      if (big) {   // start: środek największego pokoju (zwykle salon); jeśli tam przeszkoda – najbliższy wolny punkt
+        var c = [0, 0]; big.p.forEach(function (p) { c[0] += p[0] / big.p.length; c[1] += p[1] / big.p.length; });
+        for (var r_ = 0; r_ < 3 && !st; r_ += 0.1) for (var a_ = 0; a_ < 6.28 && !st; a_ += 0.4) { var q = [c[0] + Math.cos(a_) * r_, c[1] + Math.sin(a_) * r_]; if (free(q[0], q[1])) st = q; }
+      }
+      if (!st) { var b = viewer.box; st = [(b[0] + b[2]) / 2, (b[1] + b[3]) / 2]; }
+      // patrzymy w stronę, gdzie jest najwięcej wolnej przestrzeni
+      var best = 0, by = 0;
+      for (var y_ = 0; y_ < 6.28; y_ += 0.2) { var d_ = 0; while (d_ < 8 && free(st[0] + Math.sin(y_) * d_, st[1] + Math.cos(y_) * d_)) d_ += 0.1; if (d_ > best) { best = d_; by = y_; } }
+      viewer.walk = { x: st[0], z: st[1], yaw: by, pitch: -0.08 };
+      dlg.classList.add('is-walk'); dlg.querySelector('[data-cam="walk"]').textContent = 'Zakończ spacer';
+      dlg.querySelector('.dh__hint').textContent = HINT_WALK; viewer.draw();
+    }
+    function endWalk() {
+      if (!viewer) return; viewer.walk = null; walkGo = null; keys = {};
+      dlg.classList.remove('is-walk'); dlg.querySelector('[data-cam="walk"]').textContent = 'Spacer';
+      dlg.querySelector('.dh__hint').textContent = HINT_ORBIT;
+      viewer.az = -0.62; viewer.el = 1.0; viewer.zoom = 1; viewer.pan = [0, 0]; viewer.draw();
+    }
+    function tickWalk() {
+      if (walkLoop) return;
+      var last = performance.now();
+      (function step(ts) {
+        var w = viewer && viewer.walk; if (!w) { walkLoop = null; return; }
+        var dt = Math.min(0.05, (ts - last) / 1000); last = ts;
+        var f = (keys.w || keys.arrowup ? 1 : 0) - (keys.s || keys.arrowdown ? 1 : 0), sd = (keys.d ? 1 : 0) - (keys.a ? 1 : 0), turn = (keys.arrowright ? 1 : 0) - (keys.arrowleft ? 1 : 0);
+        var moving = f || sd || turn || walkGo;
+        if (turn) w.yaw -= turn * 1.6 * dt;
+        if (f || sd) { walkGo = null; var sp = 1.4 * dt; moveBy((Math.sin(w.yaw) * f - Math.cos(w.yaw) * sd) * sp, (Math.cos(w.yaw) * f + Math.sin(w.yaw) * sd) * sp); }
+        else if (walkGo) {   // przejście do stukniętego miejsca
+          var gx = walkGo[0] - w.x, gz = walkGo[1] - w.z, gl_ = Math.hypot(gx, gz);
+          var ty = Math.atan2(gx, gz), dy_ = Math.atan2(Math.sin(ty - w.yaw), Math.cos(ty - w.yaw)); w.yaw += dy_ * Math.min(1, dt * 6);
+          if (gl_ < 0.05) walkGo = null; else { var st_ = Math.min(gl_, 1.6 * dt), ox = w.x, oz = w.z; moveBy(gx / gl_ * st_, gz / gl_ * st_); if (ox === w.x && oz === w.z) walkGo = null; }
+        }
+        viewer.draw();
+        walkLoop = moving ? requestAnimationFrame(step) : null;
+      })(last);
+    }
+    document.addEventListener('keydown', function (e) {
+      if (!viewer || !viewer.walk || !dlg.classList.contains('is-open')) return;
+      var k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].indexOf(k) < 0) return;
+      e.preventDefault(); keys[k] = true; tickWalk();
+    });
+    document.addEventListener('keyup', function (e) { keys[e.key.toLowerCase()] = false; });
+    window.addEventListener('blur', function () { keys = {}; });
+
     // obrót, przesunięcie i przybliżenie (mysz, dotyk, rysik)
     var drag = null, pts = {}, lastTap = 0;
     var rel = function (x, y) { var r = cv.getBoundingClientRect(); return [x - r.left, y - r.top]; };
@@ -896,10 +1002,10 @@
       cv.setPointerCapture(e.pointerId); pts[e.pointerId] = [e.clientX, e.clientY]; stopSpin(); stopAnim(); base(e);
       // podwójne stuknięcie / kliknięcie: przybliż pokój pod palcem i spójrz z góry
       if (e.pointerType !== 'mouse' && Object.keys(pts).length === 1) {
-        var now = Date.now(); if (now - lastTap < 320) { var q = rel(e.clientX, e.clientY); focusAt(q[0], q[1]); lastTap = 0; } else lastTap = now;
+        var now = Date.now(); if (!viewer.walk && now - lastTap < 320) { var q = rel(e.clientX, e.clientY); focusAt(q[0], q[1]); lastTap = 0; } else lastTap = now;
       }
     });
-    cv.addEventListener('dblclick', function (e) { var q = rel(e.clientX, e.clientY); focusAt(q[0], q[1]); });
+    cv.addEventListener('dblclick', function (e) { if (viewer.walk) return; var q = rel(e.clientX, e.clientY); focusAt(q[0], q[1]); });
     cv.addEventListener('pointermove', function (e) {
       if (!drag || !pts[e.pointerId]) return; pts[e.pointerId] = [e.clientX, e.clientY];
       var k = Object.keys(pts);
@@ -907,6 +1013,11 @@
         var a = pts[k[0]], b = pts[k[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
         viewer.panBy(m[0] - drag.m[0], m[1] - drag.m[1]); drag.m = m;
         var q = rel(m[0], m[1]); viewer.zoomAt(drag.z * d / drag.d, q[0], q[1]);
+      } else if (!drag.two && viewer.walk) {
+        viewer.walk.yaw += (e.clientX - drag.lx) * 0.005;
+        viewer.walk.pitch = Math.max(-1.1, Math.min(0.9, viewer.walk.pitch + (e.clientY - drag.ly) * 0.004));
+        drag.moved = (drag.moved || 0) + Math.abs(e.clientX - drag.lx) + Math.abs(e.clientY - drag.ly);
+        drag.lx = e.clientX; drag.ly = e.clientY;
       } else if (!drag.two) {
         if (drag.pan || e.shiftKey) { viewer.panBy(e.clientX - drag.lx, e.clientY - drag.ly); }
         else {
@@ -917,10 +1028,18 @@
       }
       req();
     });
-    var up = function (e) { delete pts[e.pointerId]; base(e); };
+    var up = function (e) {
+      // spacer: krótkie stuknięcie bez przeciągania = idź do wskazanego miejsca na podłodze
+      if (viewer && viewer.walk && drag && !drag.two && (drag.moved || 0) < 6 && e.type === 'pointerup') {
+        var q = rel(e.clientX, e.clientY), g = viewer.groundAt(q[0], q[1]);
+        if (g && Math.hypot(g[0] - viewer.walk.x, g[1] - viewer.walk.z) < 12) { walkGo = g; tickWalk(); }
+      }
+      delete pts[e.pointerId]; base(e);
+    };
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', function (e) {
       e.preventDefault(); stopSpin(); stopAnim();
+      if (viewer.walk) { var w = viewer.walk, st = Math.max(-0.5, Math.min(0.5, -e.deltaY * 0.004)); moveBy(Math.sin(w.yaw) * st, Math.cos(w.yaw) * st); req(); return; }
       var q = rel(e.clientX, e.clientY);
       if (e.ctrlKey) viewer.zoomAt(viewer.zoom * Math.exp(-e.deltaY * 0.01), q[0], q[1]); // gest szczypania na gładziku
       else viewer.zoomAt(viewer.zoom * Math.exp(-e.deltaY * 0.0012), q[0], q[1]);
@@ -928,6 +1047,8 @@
     }, { passive: false });
     dlg.querySelector('.dh__tools').addEventListener('click', function (e) {
       var b = e.target.closest('[data-cam]'); if (!b) return; stopSpin();
+      if (b.dataset.cam === 'walk') { if (viewer.walk) endWalk(); else startWalk(); return; }
+      if (viewer.walk) endWalk();
       if (b.dataset.cam === 'top') animTo({ el: EL_TOP });
       else animTo({ az: -0.62, el: 1.0, zoom: 1, pan: [0, 0] });
     });
@@ -955,7 +1076,9 @@
   // przybliżenie pomieszczenia pod wskazanym punktem, widok z góry
   function focusAt(px, py) {
     if (!viewer || !viewer.box) return; stopSpin();
-    var g = viewer.groundAt(px, py); if (!g) return;
+    var g = viewer.groundAt(px, py);
+    var bx = viewer.box, inBox = g && g[0] > bx[0] - 0.3 && g[0] < bx[2] + 0.3 && g[1] > bx[1] - 0.3 && g[1] < bx[3] + 0.3;
+    if (!inBox) { animTo({ az: -0.62, el: 1.0, zoom: 1, pan: [0, 0] }); return; }   // dwuklik w puste tło: wyśrodkuj
     var b = viewer.box, cx = (b[0] + b[2]) / 2, cz = (b[1] + b[3]) / 2;
     animTo({ el: EL_TOP, zoom: Math.min(6, Math.max(2.4, viewer.zoom * 1.8)), pan: [g[0] - cx, g[1] - cz] }, 750);
   }
@@ -970,6 +1093,8 @@
   }
   function show(which) {
     var m = model(data, which);
+    viewer.walkData = m.walk;
+    if (viewer.walk && dlg) endWalkExt();
     viewer.set(m.M, m.G, m.box);
   }
   function setLevels() {
@@ -991,11 +1116,12 @@
     var load = dlg.querySelector('.dh__load'); load.hidden = false; load.textContent = 'Ładowanie modelu…';
     if (!viewer) { load.textContent = 'Ta przeglądarka nie obsługuje widoku 3D.'; return; }
     viewer.az = -0.62; viewer.el = 1.0; viewer.zoom = 1; viewer.pan = [0, 0]; stopAnim();
-    fetch(BASE + encodeURIComponent(id) + '.json?v=1797267210').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
+    fetch(BASE + encodeURIComponent(id) + '.json?v=1797268210').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
       data = d; setLevels(); show(0); load.hidden = true; intro();
     }).catch(function () { load.textContent = 'Model 3D tego lokalu jest w przygotowaniu.'; });
     setTimeout(function () { var x = dlg.querySelector('.dh__x'); if (x) x.focus({ preventScroll: true }); }, 50);
   }
-  function close() { if (!dlg) return; stopSpin(); stopAnim(); dlg.classList.remove('is-open'); document.body.classList.remove('dh-open'); }
+  function endWalkExt() { if (viewer) viewer.walk = null; if (dlg) { dlg.classList.remove('is-walk'); var wb = dlg.querySelector('[data-cam="walk"]'); if (wb) wb.textContent = 'Spacer'; var hn = dlg.querySelector('.dh__hint'); if (hn && dlg.dataset.hint) hn.textContent = dlg.dataset.hint; } }
+  function close() { if (!dlg) return; stopSpin(); stopAnim(); endWalkExt(); dlg.classList.remove('is-open'); document.body.classList.remove('dh-open'); }
   window.N75Doll = { open: open, close: close, has: function (id) { return (window.N75_3D || []).indexOf(id) >= 0; }, _model: model, _Viewer: Viewer };
 })();
