@@ -79,8 +79,8 @@
     [/^([\d,.]+ m²) \+ ([\d,.]+ m²) (.+)$/, function (m) { return m[1] + ' + ' + m[2] + ' ' + T(m[3]); }],
     [/^(\d{1,2}) (stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia) (\d{4})$/, function (m) { return m[1] + ' ' + MON_EN[MON.indexOf(m[2])] + ' ' + m[3]; }],
     [/^(I{1,3}|IV) kw\.(?: (\d{4}))?$/, function (m) { return 'Q' + ROMAN[m[1]] + (m[2] ? ' ' + m[2] : ''); }],
-    [/^Apartament (\S+) w N75, Narutowicza 75A, Łódź: (.+?), ([\d,]+ m²), piętro (\d+), ekspozycja (.+)\. Rzut, cena i kontakt w sprawie lokalu\.$/, function (m) {
-      return 'Apartment ' + m[1] + ' at N75, Narutowicza 75A, Łódź: ' + T(m[2]) + ', ' + m[3] + ', floor ' + m[4] + ', facing ' + list(m[5]) + '. Floor plan, price and contact details for the unit.'; }],
+    [/^Apartament (\S+) w N75, Narutowicza 75, Łódź: (.+?), ([\d,]+ m²), piętro (\d+), ekspozycja (.+)\. Rzut, cena i kontakt w sprawie lokalu\.$/, function (m) {
+      return 'Apartment ' + m[1] + ' at N75, Narutowicza 75, Łódź: ' + T(m[2]) + ', ' + m[3] + ', floor ' + m[4] + ', facing ' + list(m[5]) + '. Floor plan, price and contact details for the unit.'; }],
     [/^Dziękujemy! Doradca skontaktuje się w sprawie (.+) w ciągu jednego dnia roboczego\.$/, function (m) { return 'Thank you! An adviser will contact you about ' + m[1] + ' within one working day.'; }],
     [/^Dzień dobry, proszę o informacje o lokalach: (.+)\.$/, function (m) { return 'Hello, please send me information about units: ' + m[1] + '.'; }],
     [/^Hala garażowa z (\d+) stanowiskami Parklift \(G01–G(\d+)\): (\d+) podwójnych \(2 platformy obok siebie\) i (\d+) pojedyncze – razem (\d+) platform dwupoziomowych, czyli (\d+) miejsc \(numeracja 15–58 wg projektu\)\. Razem z (\d+) miejscami na parterze daje to ok\. (\d+) miejsc w budynku\.(.*)$/, function (m) {

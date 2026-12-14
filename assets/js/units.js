@@ -1,4 +1,4 @@
-/* Lokale N75A. Powierzchnie (area) i ceny brutto (price) według cennika z 15.09.2026.
+/* Lokale N75. Powierzchnie (area) i ceny brutto (price) według cennika z 15.09.2026.
    Numery lokali i pomieszczenia (roomsList) z rzutów projektu budowlanego (N75A-PB-AR-102…108, grudzień 2025).
    Wszystkie lokale oznaczone jako wolne. history: [data, cena brutto] – kolejne zmiany cen dopisywać na końcu.
    shape: {piętro: [[x,y],…]} obrys lokalu w pikselach rzutu assets/img/plany/pietro-N.webp (1504×1925); label: punkt podpisu; crop: {piętro: [x,y,w,h]} wycinek rzutu z meblami (assets/img/plany/lokale/ID-piętro.webp, skala 3×). levels: kondygnacje lokalu. */

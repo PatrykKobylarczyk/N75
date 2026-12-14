@@ -156,6 +156,7 @@
       if (!p.dataset.txt) p.dataset.txt = p.innerHTML;
       if (nw && NEWCB[i]) p.textContent = NEWCB[i]; else p.innerHTML = p.dataset.txt;
     });
+    if (FIX && nw) polish();
     var hw = document.querySelector('.k-word'); if (hw) hw.remove();
     if (kam) { var h1 = document.querySelector('.hero__logo'); if (h1) { var d = document.createElement('div'); d.className = 'k-word'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<svg viewBox="0 0 ' + WORD.vb.split(' ')[2] + ' 88"><use href="#n75-word"/></svg>'; h1.after(d); } }
     if (styl) H.setAttribute('data-styl', styl); else H.removeAttribute('data-styl');
@@ -169,6 +170,73 @@
       panel.querySelectorAll('.pg-acc').forEach(function (e) { e.hidden = !!st.kierunek; });
     }
   }
+  /* ---------- /nowa: porządkowanie strony (12.2026) – jednorazowo, tylko pod stałym adresem /nowa i /en ---------- */
+  var polished = false;
+  function polish() {
+    if (polished || !document.body) return; polished = true;
+    var $ = function (s, r) { return (r || document).querySelector(s); }, $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+
+    // zespół w jednym miejscu: UNIQUM pod Małgorzatą Wojdal, osobna sekcja „Za każdym projektem stoją ludzie” znika
+    var kur = $('.kurator'), oldTeam = $('#zespol'), lh = $('.kurator__grid--lh');
+    if (kur && lh && !$('.kurator__grid--uq')) {
+      lh.insertAdjacentHTML('afterend',
+        '<div class="kurator__grid kurator__grid--essay kurator__grid--uq">' +
+          '<figure class="kurator__photo"><img src="assets/img/zespol-uniqum-sm.webp" alt="Zarząd i zespół UNIQUM" width="160" height="200" loading="lazy"><figcaption class="caps">Zespół UNIQUM</figcaption></figure>' +
+          '<div class="kurator__txt kurator__essay"><span class="caps bronze">Inwestor</span><h3 class="kurator__name">UNIQUM</h3>' +
+          '<p class="kurator__role caps">UNIQUM 5 sp. z o.o. · Łódź</p>' +
+          '<p class="kurator__lede">Budujemy z pieczołowitością, stawiając na szlachetne materiały, kunszt wykonania i wartość, która zostaje na lata.</p></div>' +
+        '</div>');
+      if (oldTeam) oldTeam.remove();
+      kur.id = 'zespol';
+      var w = $('.wrap', kur); if (w && !$('.sec-head', kur)) w.insertAdjacentHTML('afterbegin', '<div class="sec-head reveal is-in"><span class="num">03</span><span class="line"></span></div>');
+    }
+
+    // spójna numeracja: menu i nagłówki sekcji mają te same numery i nazwy
+    var ORDER = [['#inwestycja', 'Idea N75'], ['#wnetrza', 'Wnętrza'], ['#zespol', 'Zespół'], ['#architektura', 'Architektura'], ['#udogodnienia', 'Udogodnienia'], ['#mieszkania', 'Mieszkania'], ['#lokalizacja', 'Lokalizacja'], ['#kontakt', 'Kontakt']];
+    var nav = $('.drawer__nav');
+    if (nav) ORDER.forEach(function (o, i) {
+      var a = $('a[href="' + o[0] + '"]', nav); if (!a) return;
+      var n = String(i + 1).padStart(2, '0');
+      $('.num', a).textContent = n; $('.display', a).textContent = o[1];
+      nav.appendChild(a.parentNode);
+      var sec = o[0] === '#inwestycja' ? null : $(o[0]);
+      var sh = sec && $('.sec-head', sec);
+      if (sh) { $('.num', sh).textContent = n; if (!$('.sec-head__t', sh)) $('.num', sh).insertAdjacentHTML('afterend', '<span class="caps sec-head__t">' + o[1] + '</span>'); }
+    });
+
+    // aktywny rozdział w menu
+    if ('IntersectionObserver' in window && nav) {
+      var links = $$('a[href^="#"]', nav), cur = null;
+      var io = new IntersectionObserver(function (en) {
+        en.forEach(function (e) { if (e.isIntersecting) cur = e.target.id; });
+        links.forEach(function (a) { a.classList.toggle('is-current', a.getAttribute('href') === '#' + cur || (cur === 'styl' && a.getAttribute('href') === '#inwestycja')); });
+      }, { rootMargin: '-45% 0px -50% 0px' });
+      ORDER.map(function (o) { return $(o[0]); }).concat([$('#styl')]).forEach(function (s) { if (s) io.observe(s); });
+    }
+
+    // link „Apartamenty” w nagłówku po przewinięciu
+    var hr = $('.header__right'), bg = $('#burger');
+    if (hr && bg && !$('.hdr-apt', hr)) bg.insertAdjacentHTML('beforebegin', '<a href="#mieszkania" class="hdr-apt caps">Apartamenty</a>');
+
+    // cytat w sekcji Idea: poprawne polskie cudzysłowy; pierzeja: jedno zdanie zamiast słów rozrzuconych po rysunku
+    var pz = $('.pierzeja');
+    if (pz && !$('.pierzeja__title', pz)) pz.insertAdjacentHTML('afterbegin', '<p class="wrap display pierzeja__title">Łódzki modernizm pisze nowy rozdział.</p>');
+
+    // ulubione: pływający przycisk do porównania
+    var fab = document.createElement('a'); fab.className = 'cmp-fab caps'; fab.href = 'porownaj.html'; fab.hidden = true;
+    document.body.appendChild(fab);
+    var paintFab = function () {
+      var n = window.N75Fav ? window.N75Fav.list().length : 0;
+      fab.hidden = !n;
+      fab.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.5s-7.5-4.6-9.3-9.2C1.4 8 3.4 4.5 6.9 4.5c2.1 0 3.6 1.2 5.1 3 1.5-1.8 3-3 5.1-3 3.5 0 5.5 3.5 4.2 6.8-1.8 4.6-9.3 9.2-9.3 9.2z"/></svg><span>' + (n > 1 ? 'Porównaj' : 'Ulubione') + '</span><b>' + n + '</b>';
+    };
+    paintFab(); document.addEventListener('n75:fav', paintFab);
+
+    // lokalizacja: przy otwartej kategorii mapa zostaje na ekranie
+    var loc = $('.location'), acc = $('#places-acc');
+    if (loc && acc) $$('.place-cat', acc).forEach(function (d) { d.addEventListener('toggle', function () { loc.classList.toggle('has-cat', !!$('.place-cat[open]', acc)); }); });
+  }
+
   var panel = null;
   function build() {
     panel = document.createElement('aside'); panel.className = 'pg-panel'; panel.setAttribute('aria-label', 'Podgląd koncepcji');
