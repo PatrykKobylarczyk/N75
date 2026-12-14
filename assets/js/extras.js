@@ -144,10 +144,11 @@
   var nums = $$('.sec-head .num');
   if (nums.length && 'IntersectionObserver' in window) {
     nums.forEach(function (n) { n.classList.add('num-in'); });
+    // obserwujemy cały nagłówek sekcji: sam numer jest przed wejściem przycięty (clip-path) i przeglądarka uznaje go za niewidoczny
     var io = new IntersectionObserver(function (en) {
-      en.forEach(function (e) { if (e.isIntersecting) { e.target.classList.add('is-shown'); io.unobserve(e.target); } });
-    }, { threshold: .6 });
-    nums.forEach(function (n) { io.observe(n); });
+      en.forEach(function (e) { if (e.isIntersecting) { var n = e.target.querySelector('.num'); if (n) n.classList.add('is-shown'); io.unobserve(e.target); } });
+    }, { threshold: .5 });
+    nums.forEach(function (n) { io.observe(n.parentNode); });
   }
 
   /* ---------- Kotwice na tej samej stronie: przewijanie bez dopisywania #sekcji do adresu ---------- */

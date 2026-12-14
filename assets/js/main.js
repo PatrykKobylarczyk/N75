@@ -61,7 +61,7 @@
     // zapas, gdy Leaflet się nie wczyta: mapa OSM z wbudowanym znacznikiem (porusza się razem z mapą)
     var la = +mapEl.dataset.lat, ln = +mapEl.dataset.lng, d = .006;
     var fr = document.createElement('iframe');
-    fr.title = 'Mapa: Narutowicza 75A, Łódź'; fr.loading = 'lazy'; fr.referrerPolicy = 'no-referrer';
+    fr.title = 'Mapa: Narutowicza 75, Łódź'; fr.loading = 'lazy'; fr.referrerPolicy = 'no-referrer';
     fr.src = 'https://www.openstreetmap.org/export/embed.html?bbox=' + (ln - d * 1.6) + '%2C' + (la - d) + '%2C' + (ln + d * 1.6) + '%2C' + (la + d) + '&layer=mapnik&marker=' + la + '%2C' + ln;
     mapEl.appendChild(fr);
   }
@@ -105,7 +105,7 @@
     mapEl.appendChild(compass);
     L.marker(pos, {
       icon: L.divIcon({ className: 'map__pin', html: '<span>N75</span><i></i>', iconSize: [72, 60], iconAnchor: [36, 60] }),
-      keyboard: false, title: 'N75 · Narutowicza 75A'
+      keyboard: false, title: 'N75 · Narutowicza 75'
     }).addTo(map);
     // przycisk powrotu do budynku po przesunięciu mapy
     var Home = L.Control.extend({ options: { position: 'topright' }, onAdd: function () {
@@ -509,7 +509,8 @@
   var all = units.concat(uslugi);  // wyszukiwarka: mieszkania i lokale usługowe z parteru
   function isShop(u) { return u.floor === 0; }
   var out = $('#units-out');
-  var state = { rooms: [], area: '', floor: '', budget: '', avail: false, view: 'table', sort: 'id', dir: 1, all: false };
+  // /nowa i /en: domyślnie kafle z miniaturą rzutu, tabela jako opcja
+  var state = { rooms: [], area: '', floor: '', budget: '', avail: false, view: document.documentElement.hasAttribute('data-k3b') ? 'tiles' : 'table', sort: 'id', dir: 1, all: false };
   var PAGE = 14;
   var moreBtn = $('#f-more');
   moreBtn.addEventListener('click', function () { state.all = true; render(); });
@@ -570,7 +571,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1797349000" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1797350000" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
@@ -897,7 +898,7 @@
         '<div class="mk__body"><div class="mk__plan" id="mk-plan"></div>' +
         '<div class="mk__side" id="mk-side" hidden></div></div>' +
         '<div class="mk__foot">' +
-        '<a class="mk__cat caps" href="assets/N75_katalog.pdf?v=1794338643" download="N75_katalog.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>Pobierz katalog inwestycji</span></a></div>';
+        '<a class="mk__cat caps" href="assets/N75_katalog.pdf?v=1794338643" download="N75_katalog.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m-5-5 5 5 5-5M5 20h14"/></svg><span>Pobierz katalog</span></a></div>';
       // jeden kadr dla wszystkich pięter mieszkalnych: rzuty w tej samej skali i położeniu
       if (!FRAME_UP) {
         var bx = [Infinity, Infinity, -Infinity, -Infinity];
