@@ -570,7 +570,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1797348000" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1797349000" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
@@ -606,7 +606,7 @@
         }).join('') + '</tbody></table></div>';
     } else {
       html = '<div class="tiles">' + list.map(function (u) {
-        return '<a class="tile" href="' + unitUrl(u) + '">' +
+        return '<a class="tile" href="' + unitUrl(u) + '" data-id="' + u.id + '">' +
           '<div class="tile__top"><span class="tile__id">' + u.id + '</span><span class="status status--' + u.status + '">' + STATUS[u.status] + '</span>' + (window.N75Fav && !isShop(u) ? window.N75Fav.heart(u.id) : '') + '</div>' +
           '<div class="tile__plan' + (u.levels.length > 1 ? ' tile__plan--two' : '') + '">' + planThumb(u) + '</div>' +
           '<dl><div><dt>Metraż</dt><dd>' + fmtA.format(u.area) + ' m²</dd></div><div><dt>' + (isShop(u) ? 'Rodzaj' : 'Pokoje') + '</dt><dd>' + roomsTxt(u) + '</dd></div>' +
@@ -687,16 +687,66 @@
     var th = e.target.closest('th[data-sort]');
     if (th) { sortBy(th.dataset.sort); return; }
     var row = e.target.closest('tr[data-id]');
-    if (row && !e.target.closest('a')) location.href = urlById(row.dataset.id);
+    if (row && !e.target.closest('a')) { remember(row.dataset.id); location.href = urlById(row.dataset.id); }
   });
   out.addEventListener('keydown', function (e) {
     if (e.key !== 'Enter') return;
     var th = e.target.closest('th[data-sort]');
     if (th) { sortBy(th.dataset.sort); return; }
     var row = e.target.closest('tr[data-id]');
-    if (row) location.href = urlById(row.dataset.id);
+    if (row) { remember(row.dataset.id); location.href = urlById(row.dataset.id); }
   });
   render();
+
+  /* ---------- Powrót z karty mieszkania do tego samego miejsca na liście ----------
+     Przed przejściem do karty zapamiętujemy lokal, filtry, widok i pozycję. Po „wstecz” (także z pamięci Safari)
+     albo po kliknięciu „Apartamenty” na karcie wracamy do tego lokalu na liście i na chwilę go podświetlamy. */
+  var BACK_KEY = 'n75-lista';
+  function pagePath() { return location.pathname.replace(/(index|start)\.html$/, ''); }
+  function remember(id, list) {
+    try { sessionStorage.setItem(BACK_KEY, JSON.stringify({ id: id, list: list !== false, y: window.scrollY, path: pagePath(), t: Date.now(),
+      st: { rooms: state.rooms, area: state.area, floor: state.floor, budget: state.budget, avail: state.avail, view: state.view, sort: state.sort, dir: state.dir, all: state.all } })); } catch (e) {}
+  }
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href*="mieszkanie.html"]'); if (!a) return;
+    var m = a.getAttribute('href').match(/[?&]id=([^&#]+)/); if (m) remember(decodeURIComponent(m[1]), !!a.closest('#units-out'));
+  }, true);
+  function backTarget() {
+    var r; try { r = JSON.parse(sessionStorage.getItem(BACK_KEY) || 'null'); } catch (e) {}
+    if (!r || r.path !== pagePath() || Date.now() - r.t > 3 * 3600e3) return null;
+    return r;
+  }
+  function restoreList(r) {
+    if (!r.list) { var y = r.y || 0, back = function () { window.scrollTo(0, y); }; back(); setTimeout(back, 120); setTimeout(back, 450); window.addEventListener('load', back, { once: true }); return; }
+    var s = r.st || {}, changed = false;
+    ['area', 'floor', 'budget', 'avail', 'view', 'sort', 'dir', 'all'].forEach(function (k) { if (k in s && state[k] !== s[k]) { state[k] = s[k]; changed = true; } });
+    if (Array.isArray(s.rooms) && s.rooms.join() !== state.rooms.join()) { state.rooms = s.rooms.slice(); changed = true; }
+    $$('#f-rooms .chip').forEach(function (c) { c.setAttribute('aria-pressed', String(state.rooms.indexOf(+c.dataset.v) >= 0)); });
+    $('#f-area').value = state.area; fFloor.value = state.floor; $('#f-avail').checked = !!state.avail; if (fBudget) fBudget.value = state.budget;
+    $$('.view button').forEach(function (x) { x.setAttribute('aria-pressed', String(x.dataset.view === state.view)); });
+    var sel = '[data-id="' + String(r.id).replace(/[^\w.]/g, '') + '"]';
+    if (!$(sel, out)) { state.all = true; changed = true; }
+    if (changed) render();
+    var go = function (smooth) {
+      var el = $(sel, out); if (!el) { window.scrollTo(0, r.y || 0); return; }
+      var top = el.getBoundingClientRect().top + window.scrollY - Math.max(120, window.innerHeight * 0.35);
+      window.scrollTo({ top: Math.max(0, top), behavior: smooth ? 'smooth' : 'auto' });
+      return el;
+    };
+    var el = go(false);
+    // obrazy i sekcje nad listą mogą jeszcze zmienić wysokość strony – poprawka po chwili
+    setTimeout(function () { go(false); }, 120); setTimeout(function () { go(false); }, 450);
+    window.addEventListener('load', function () { go(false); }, { once: true });
+    if (el) { el.classList.add('is-back'); setTimeout(function () { el.classList.remove('is-back'); }, 2600); }
+  }
+  (function () {
+    var nav = (performance.getEntriesByType && performance.getEntriesByType('navigation')[0] || {}).type;
+    var fromCard = /mieszkanie\.html/.test(document.referrer) && location.hash === '#mieszkania';
+    var r = backTarget();
+    if (r && (nav === 'back_forward' || fromCard)) restoreList(r);
+    // Safari / iPad: strona wraca z pamięci podręcznej bez ponownego ładowania skryptów
+    window.addEventListener('pageshow', function (e) { if (e.persisted) { var r2 = backTarget(); if (r2) restoreList(r2); } });
+  })();
 
   /* ---------- Makieta budynku: piętro → rzut z lokalami → karta mieszkania ---------- */
   var mkSvg = $('#mk-svg'), mkPanel = $('#mk-panel');
