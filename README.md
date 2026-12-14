@@ -74,6 +74,20 @@ Lokale usługowe z parteru są w osobnej tablicy `window.N75_USLUGI` (ten sam pl
 Statusy: `wolne`, `rezerwacja`, `sprzedane`. Ceny i powierzchnie aktualizuje się z cennika (xls/xlsx z arkuszem „cennik”):
 `python3 zrodla/cennik/aktualizuj_ceny.py cennik_DD.MM.RRRR.xls` (opcja `--sprawdz` pokazuje tylko różnice). Skrypt dopisuje zmiany cen do `history`. Samego cennika nie dodajemy do repo: zawiera rabaty, marże i ceny netto.
 
+## CRM sprzedaży (uniqum-crm)
+
+Połączenie ze wspólnym CRM N75 i Łąkowej 12 (repozytorium `fbojdo/uniqum-crm`) konfiguruje się w jednym pliku: `assets/js/crm.js`.
+
+- **Włączenie**: wpisz adres wdrożonego CRM w `URL` i ustaw `ENABLED: true`. Do tego czasu strona działa jak dotąd.
+  Test bez publikacji: wejdź na stronę z `?crm=test` (zgłoszenia trafią do CRM ze źródłem „(TEST)”), wyłączenie: `?crm=off`.
+- **Formularze** (`assets/js/extras.js`): każde zgłoszenie idzie e-mailem (FormSubmit), a kopia do CRM (`/api/lead`) z UTM, gclid i fbclid
+  z pierwszego wejścia w wizycie. Formularze N75 zbierają tylko zgodę na odpowiedź, więc CRM nie wysyła tych leadów jako konwersji do Meta/Google.
+- **Cennik**: zaraz po `units.js` CRM nadpisuje ceny, statusy (`wolne` / `rezerwacja` / `sprzedane`) i historię cen danymi z zakładki Lokale
+  (`/api/units?p=N75&format=js`). Gdy CRM nie odpowie, zostają ceny z `units.js`.
+- **dane.gov.pl**: na Vercelu tej strony ustaw `N75_PRICES_URL=<adres CRM>/api/public/n75/ceny`, wtedy pliki `/dane-gov/…` powstają z cen i historii z CRM
+  (szczegóły: `docs/dane-gov.md`). Bez tej zmiennej źródłem zostaje `units.js`.
+- **CRM → strona**: w CRM, w zmiennej `ALLOWED_ORIGINS`, musi być domena tej strony (np. `https://n75.vercel.app,https://n75.pl`).
+
 ## Start produkcyjny: pomiar, zgody, domena
 
 - **Google Tag Manager**: wpisz ID kontenera w `assets/js/consent.js` (`var GTM_ID = 'GTM-…'`). GTM ładuje się dopiero po zgodzie

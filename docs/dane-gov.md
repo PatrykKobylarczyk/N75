@@ -33,7 +33,7 @@ Nagłówki kolumn w `api/_lib/dane.js` (tablica `HEAD`) to dokładne „Nazwy p�
 | `N75_PRICES_TOKEN` | opcjonalny token Bearer do `N75_PRICES_URL` |
 
 ## Połączenie z CRM
-CRM (Supabase) wystawia endpoint z listą lokali `GET /api/public/n75/ceny` (moduł „Ceny” w CRM, z historią cen zapisywaną automatycznie przy każdej zmianie). Ustaw `N75_PRICES_URL=https://<crm>/api/public/n75/ceny`:
+CRM (repozytorium `fbojdo/uniqum-crm`, plik `api/prices.js`) wystawia endpoint z listą lokali `GET /api/public/n75/ceny`: historia cen zapisuje się automatycznie w tabeli `price_history` przy każdej zmianie ceny w zakładce Lokale, a data sprzedaży (`sold`) przy zmianie statusu na „sprzedany”. Jeśli w CRM ustawisz `PRICES_TOKEN`, wpisz tę samą wartość tutaj jako `N75_PRICES_TOKEN`. Ustaw `N75_PRICES_URL=https://<crm>/api/public/n75/ceny`:
 ```json
 [{ "id": "M2.03", "area": 80.93, "status": "wolne", "sold": null, "history": [["2026-08-25 00:00:00", 1052090], ["2026-12-01 09:30:00", 1072000]] }]
 ```

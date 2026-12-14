@@ -11,28 +11,20 @@
   var LEAD_MAIL = 'fryderyk@uniqum.pl';
 
   /* CRM sprzedaży (uniqum-crm): kopia każdego zgłoszenia trafia do CRM.
-     UKRYTE: dopóki ENABLED = false, strona działa jak dotąd (tylko e-mail przez FormSubmit).
-     Test bez publikacji: otwórz stronę z ?crm=test (zapamiętuje się w tej przeglądarce), wyłączenie: ?crm=off.
-     Publicznie: wpisz URL wdrożonego CRM i ustaw ENABLED = true. */
-  var CRM = { URL: '', ENABLED: false, PROJECT: 'N75' };
-  var crmTest = false;
-  try {
-    var cq = new URLSearchParams(location.search).get('crm');
-    if (cq === 'test') localStorage.setItem('n75-crm-test', '1');
-    if (cq === 'off') localStorage.removeItem('n75-crm-test');
-    crmTest = localStorage.getItem('n75-crm-test') === '1';
-  } catch (e) {}
+     Adres CRM, włączenie i tryb testowy: assets/js/crm.js (window.N75_CRM). */
   function crmSend(data) {
-    if (!CRM.URL || !(CRM.ENABLED || crmTest)) return;
+    var CRM = window.N75_CRM;
+    if (!CRM || !CRM.active) return;
     var src = {}; try { src = JSON.parse(sessionStorage.getItem('n75-zrodlo') || '{}'); } catch (e) {}
     var c = data['Kontakt'] || '', isMail = /@/.test(c);
     var msg = [data['Wiadomość'], data['Dodatkowo'] ? 'Dodatkowo: ' + data['Dodatkowo'] : '', data['Formularz'] ? 'Formularz: ' + data['Formularz'] : '',
       window.N75Source ? 'Źródło: ' + window.N75Source() : ''].filter(Boolean).join('\n');
+    // formularze N75 zbierają tylko zgodę na odpowiedź na zapytanie, nie zgodę marketingową
     var body = { project: CRM.PROJECT, name: data['Imię'] || '', email: isMail ? c : '', phone: isMail ? '' : c, unit: data['Lokal'] || '', message: msg,
-      consent: true, consent_text: 'Zgoda na przetwarzanie danych w celu odpowiedzi na zapytanie (formularz na stronie N75)', page: location.href, test: crmTest && !CRM.ENABLED };
+      consent_marketing: false, consent_text: 'Zgoda na przetwarzanie danych w celu odpowiedzi na zapytanie (formularz na stronie N75)', page: location.href, test: CRM.test };
     ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid'].forEach(function (k) { if (src[k]) body[k] = src[k]; });
     // osobno od e-maila: błąd CRM nigdy nie blokuje wysyłki formularza
-    try { fetch(CRM.URL.replace(/\/$/, '') + '/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function () {}); } catch (e) {}
+    try { fetch(CRM.base + '/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function () {}); } catch (e) {}
   }
 
   window.N75Send = function (data) {
