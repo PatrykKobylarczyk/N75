@@ -703,3 +703,6 @@ html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__btn .arrow { 
 .fav-link.fav-link--finder:hover, .fav-link.fav-link--finder.has-favs { opacity: 1; }
 .fav-link--finder svg { width: 16px; height: 16px; }
 .fav-link--finder .fav-count { position: static; min-width: 0; height: auto; padding: 0; background: none; color: var(--bronze); font: inherit; }
+/* /nowa: pasek przed filarami – jedno stałe hasło, bez rotacji */
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .claimband__rot .claimband__big:first-child { opacity: 1; transform: none; max-width: 1080px; }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .claimband__rot .claimband__big:not(:first-child) { display: none; }

@@ -151,6 +151,13 @@
       fv.before(ft); ft.appendChild(fv);
     } else if (!nw && ft) { ft.before(fv); ft.remove(); }
     if (window.N75Fav && window.N75Fav.sync) window.N75Fav.sync();
+    // pasek przed filarami: nowe zdania (tylko /nowa)
+    // jedno stałe hasło z dwóch zdań (bez rotacji – drugie zdanie samo nie ma podmiotu)
+    var NEWCB = ['Jedna z\u00a0najbardziej niezwykłych inwestycji mieszkaniowych w\u00a0Łodzi. Dopracowana dla przyszłych mieszkańców jak żadna\u00a0inna.'];
+    document.querySelectorAll('.claimband__rot .claimband__big').forEach(function (p, i) {
+      if (!p.dataset.txt) p.dataset.txt = p.innerHTML;
+      if (nw && NEWCB[i]) p.textContent = NEWCB[i]; else p.innerHTML = p.dataset.txt;
+    });
     var hw = document.querySelector('.k-word'); if (hw) hw.remove();
     if (kam) { var h1 = document.querySelector('.hero__logo'); if (h1) { var d = document.createElement('div'); d.className = 'k-word'; d.setAttribute('aria-hidden', 'true'); d.innerHTML = '<svg viewBox="0 0 ' + WORD.vb.split(' ')[2] + ' 88"><use href="#n75-word"/></svg>'; h1.after(d); } }
     if (styl) H.setAttribute('data-styl', styl); else H.removeAttribute('data-styl');
