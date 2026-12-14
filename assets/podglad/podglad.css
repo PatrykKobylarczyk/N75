@@ -572,7 +572,7 @@ html[data-k6] body { font-family: var(--k6-body); }
 html[data-k6] ::selection { background: #8e3a36; color: #f2e8cc; }
 
 /* logo NARUTOWICZA75 (obłe litery) */
-html[data-k6] .logo-svg { fill: none; }
+html[data-k6] .logo-svg { fill: currentColor; }
 html[data-k6] .header .logo .logo-svg, html[data-k6] .drawer .logo .logo-svg { height: 17px; width: auto; color: var(--bronze); }
 html[data-k6] .footer .logo .logo-svg { height: clamp(26px, 3.4vw, 46px); width: auto; color: var(--k6-cream); }
 @media (max-width: 700px) { html[data-k6] .header .logo .logo-svg { height: 12px; } }
@@ -650,3 +650,12 @@ html[data-k6] .hero__logo .logo-svg { width: 100% !important; max-width: 1240px 
 html[data-k6][data-k3b] .hero__main .hero__logo { width: 100% !important; max-width: 1240px; opacity: 1; margin: 0 !important; }
 @media (max-width: 700px) { html[data-k6][data-k3b] .hero__main .hero__logo { width: 100% !important; } html[data-k6] .hero__logo .logo-svg { height: auto !important; } }
 @media (max-width: 430px) { html[data-k6] .header .btn { font-size: 8.5px; letter-spacing: .06em; padding-left: 10px; padding-right: 10px; } }
+
+/* ---------- /nowa: delikatne elementy Koncepcji 02 (napis NARUTOWICZA75 1:1, obły krój nagłówków, ciut cieplejszy akcent) ---------- */
+.hero__word { display: none; }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__logo .logo-svg { display: none; }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__word { display: block; width: clamp(280px, 46vw, 700px); height: auto; color: #f3ecdf; margin: 0 0 clamp(16px, 1.8vw, 26px); fill: currentColor; filter: drop-shadow(0 2px 18px rgba(20, 12, 8, .28)); }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) :is(.display, h2.h2, .h3, .vw__word, .modern__word, .kurator__name) {
+  font-family: "All Round Gothic", "N75 Round", "Jost", "Century Gothic", sans-serif !important; font-weight: 400 !important; letter-spacing: -.008em; font-synthesis: none; }
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__claim { font-family: "All Round Gothic", "N75 Round", "Jost", sans-serif !important; font-weight: 400 !important; }
+html[data-k3b][data-kierunek="k1"][data-paleta="obecna"]:not([data-k4]):not([data-k5]):not([data-k6]) { --bronze: #96593f; }
