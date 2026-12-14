@@ -1157,9 +1157,9 @@
       draw(); requestAnimationFrame(tick);
     }
     new IntersectionObserver(function (e) { var v = e[0].isIntersecting; if (v && !on) { on = true; last = 0; requestAnimationFrame(tick); } else if (!v) on = false; }, { threshold: .35 }).observe(tr);
-    // pauza: kliknięcie w hasło zatrzymuje (drugie wznawia); etykiety na dole przełączają hasło
+    // pauza: kliknięcie w hasło zatrzymuje (drugie wznawia); etykiety na dole przełączają hasło bez zatrzymywania
     var setP = function (v) { paused = v; tr.classList.toggle('is-paused', v); };
-    nav.forEach(function (s, k) { s.setAttribute('role', 'button'); s.setAttribute('tabindex', '0'); var go = function () { x = Math.floor(x / N) * N + k - .02; if (x < 0) x += N; draw(); setP(true); clearTimeout(resumeT); resumeT = setTimeout(function () { setP(false); }, 15000); }; s.addEventListener('click', go); s.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
+    nav.forEach(function (s, k) { s.setAttribute('role', 'button'); s.setAttribute('tabindex', '0'); var go = function () { x = Math.floor(x / N) * N + k - .02; if (x < 0) x += N; draw(); clearTimeout(resumeT); setP(false); };   // przełącza hasło i animacja leci dalej (bez pauzy) s.addEventListener('click', go); s.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); go(); } }); });
     var stage = tr.querySelector('.values__stage');
     stage.addEventListener('click', function (e) { if (e.target.closest('.vw__to')) return; e.preventDefault(); e.stopPropagation(); clearTimeout(resumeT); setP(!paused); }, true);
     draw();
