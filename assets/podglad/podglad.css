@@ -676,12 +676,10 @@ html.pg-wait .logo-svg { visibility: hidden; }
 .vw__stats { display: none !important; }
 
 /* ---------- /nowa: porządek nagłówka i hero (12.2026) ----------
-   Nagłówek: po lewej NARUTOWICZA 75, po prawej PL / EN · telefon · MENU.
+   Nagłówek: logo (znak n75) dopiero po przewinięciu, po prawej PL / EN · telefon · MENU.
    Bez przycisku „Odkryj apartamenty”, WhatsAppa i serca (serce przeniesione do katalogu apartamentów).
    Hero: napis NARUTOWICZA75 mniejszy o ok. 18%, więcej powietrza między lokalizacją a nazwą, cichsze hasło. */
 html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) :is(.header__cta, .header .fav-link, .hdr-contact__wa) { display: none !important; }
-html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .header__logo { opacity: 1; transform: none; pointer-events: auto; }
-html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .header__logo .logo-svg { height: 14px !important; width: auto !important; fill: currentColor; }
 html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .header__right { gap: clamp(18px, 2.2vw, 32px); }
 html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hdr-contact { margin-right: 0; }
 .lang-switch.lang-switch--txt { width: auto; height: auto; margin-right: 0; padding: 6px 0; gap: 7px; color: inherit; font-size: 11px; letter-spacing: .16em; line-height: 1; cursor: pointer; }
@@ -693,7 +691,6 @@ html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__word { width:
 html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__claim { font-size: clamp(16px, 1.45vw, 21px) !important; letter-spacing: .04em !important; opacity: .78; margin: 0 0 clamp(30px, 3.4vw, 48px) !important; }
 html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__btn .arrow { width: 22px; }
 @media (max-width: 700px) {
-  html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .header__logo .logo-svg { height: 11px !important; }
   html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__word { width: 88%; }
   html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__claim { font-size: 16px !important; }
 }

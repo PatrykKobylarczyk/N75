@@ -138,10 +138,8 @@
       u.setAttribute('href', w ? '#n75-word' : '#n75-logo');
       if (w) svg.setAttribute('viewBox', '0 0 ' + WORD.vb.split(' ')[2] + ' 88');
     });
-    /* /nowa (03b): spokojniejszy nagłówek i hero – napis NARUTOWICZA75 po lewej w nagłówku, CTA „Odkryj rezydencję”, serce przy katalogu */
+    /* /nowa (03b): spokojniejszy nagłówek i hero – CTA „Odkryj rezydencję”, serce przy katalogu */
     var nw = st.kierunek === 'k3b';
-    var hl = document.querySelector('.header__logo svg.logo-svg'), hu = hl && hl.querySelector('use');
-    if (hu && nw) { hu.setAttribute('href', 'assets/img/narutowicza75.svg#w'); hl.setAttribute('viewBox', '0 0 1119 100'); }
     var hb = document.querySelector('.hero__btn');
     if (hb) { if (!hb.dataset.txt) hb.dataset.txt = hb.innerHTML; hb.innerHTML = nw ? 'Odkryj rezydencję <span class="arrow" aria-hidden="true"></span>' : hb.dataset.txt; }
     var fm = document.querySelector('.finder__meta'), fv = fm && fm.querySelector('.view'), ft = fm && fm.querySelector('.finder__tools');
