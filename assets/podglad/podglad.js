@@ -21,7 +21,8 @@
 
   var fl = document.createElement('link'); fl.rel = 'stylesheet';
   fl.href = 'https://fonts.googleapis.com/css2?family=Syne:wght@500;600;700&family=Outfit:wght@300;400;500;600&family=Archivo:wdth,wght@100..125,300..700&family=Instrument+Sans:wght@400;500&family=Major+Mono+Display&family=Josefin+Sans:ital,wght@0,200..600;1,200..500&family=Poiret+One&family=Sacramento&family=Urbanist:wght@300..700&family=Hanken+Grotesk:wght@300..600&display=swap';
-  document.head.appendChild(fl);
+  // /nowa i /en: krój Outfit jest lokalny (podglad.css) i ładowany od razu – Google Fonts tylko w podglądzie kierunków
+  if (!FIX) document.head.appendChild(fl);
 
   /* ---------- logo ---------- */
   // Koncepcja 01: logo z figur geometrycznych (wg przesłanego wzoru)
@@ -203,6 +204,10 @@
       var sh = sec && $('.sec-head', sec);
       if (sh) { $('.num', sh).textContent = n; if (!$('.sec-head__t', sh)) $('.num', sh).insertAdjacentHTML('afterend', '<span class="caps sec-head__t">' + o[1] + '</span>'); }
     });
+
+    // sekcja 01 (Idea N75): taki sam duży numer jak w pozostałych sekcjach zamiast małego dopisku „01 — Idea N75”
+    var ak = $('#styl .arka-kick');
+    if (ak && !$('#styl .sec-head')) ak.insertAdjacentHTML('beforebegin', '<div class="sec-head reveal is-in"><span class="num">01</span><span class="caps sec-head__t">Idea N75</span><span class="line"></span></div>');
 
     // aktywny rozdział w menu
     if ('IntersectionObserver' in window && nav) {

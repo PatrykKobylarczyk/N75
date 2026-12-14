@@ -8,7 +8,7 @@
 
   /* ---------- paleta quiet luxury (sRGB 0–255) ---------- */
   var C = {
-    wall: [237, 231, 219], wallTop: [58, 54, 50], slab: [70, 65, 60],
+    wall: [237, 231, 219], wallTop: [58, 54, 50], slab: [70, 65, 60], ceil: [242, 240, 236],
     oak: [112, 86, 66], tile: [222, 214, 201], stone: [205, 198, 187],
     linen: [236, 230, 220], linen2: [244, 241, 235], boucle: [232, 226, 215], sand: [214, 200, 179], taupe: [176, 160, 141],
     mocha: [134, 108, 88], walnut: [96, 70, 52], door: [78, 52, 36], onyx: [120, 78, 56], oakLight: [204, 182, 150], travertine: [221, 210, 192], brass: [178, 145, 92],
@@ -76,6 +76,12 @@
       this.tri([p[0], y0, p[1]], [q[0], y0, q[1]], [q[0], y1, q[1]], col, mat);
       this.tri([p[0], y0, p[1]], [q[0], y1, q[1]], [p[0], y1, p[1]], col, mat);
     }
+  };
+  // spodnia, skierowana w dół płaszczyzna obrysu (sufit, oczka)
+  Mesh.prototype.under = function (P, y, col, mat) {
+    if (!P || P.length < 3) return;
+    if (area2(P) > 0) P = P.slice().reverse();
+    var self = this; earcut(P).forEach(function (tr) { var a = P[tr[0]], b = P[tr[1]], c = P[tr[2]]; self.tri([a[0], y, a[1]], [b[0], y, b[1]], [c[0], y, c[1]], col, mat); });
   };
   Mesh.prototype.box = function (x0, z0, x1, z1, y0, y1, col, topCol, mat) {
     this.prism([[x0, z0], [x1, z0], [x1, z1], [x0, z1]], y0, y1, col, topCol, mat);
@@ -147,7 +153,20 @@
       var top = wet ? C.tile : out ? C.wpc : C.oak, mat = wet ? 2 : out ? 3 : 1;
       M.prism(X(f.p), dy - 0.22, dy, C.slab, top, 0, mat);
       if (!out) inner.push(X(f.p));
-      if (dy === 0) WALK.floors.push({ p: X(f.p), out: out, n: f.n || '' });
+      if (dy === 0) {
+        WALK.floors.push({ p: X(f.p), out: out, n: f.n || '' });
+        if (!out) {   // sufit nad pomieszczeniem (widoczny tylko w spacerze) + oczka co ok. 1,4 m
+          var FP = X(f.p); WALK.ceil.prism(FP, WALL_H, WALL_H + 0.12, C.ceil, C.ceil, 0); WALK.ceil.under(FP, WALL_H, C.ceil, 0);
+          var xs = FP.map(function (q) { return q[0]; }), zs = FP.map(function (q) { return q[1]; });
+          var ax = Math.min.apply(null, xs), bx = Math.max.apply(null, xs), az = Math.min.apply(null, zs), bz = Math.max.apply(null, zs);
+          var nx = Math.max(1, Math.round((bx - ax) / 1.4)), nz = Math.max(1, Math.round((bz - az) / 1.4));
+          for (var i_ = 0; i_ < nx; i_++) for (var j_ = 0; j_ < nz; j_++) {
+            var lp = [ax + (i_ + 0.5) * (bx - ax) / nx, az + (j_ + 0.5) * (bz - az) / nz]; if (!inside(lp, FP)) continue;
+            var ring = []; for (var a_ = 0; a_ < 16; a_++) ring.push([lp[0] + Math.cos(a_ / 16 * 6.2832) * 0.04, lp[1] + Math.sin(a_ / 16 * 6.2832) * 0.04]);
+            WALK.ceil.under(ring, WALL_H - 0.003, [255, 255, 255], 10); WALK.lights.push(lp[0], WALL_H - 0.05, lp[1]);
+          }
+        }
+      }
     });
     lv.floors.forEach(function (f) { if (f.k === 'out' || /loggia|balkon|taras/i.test(f.n || '')) loggia(M, X(f.p), dy, inner); });
     // drzwi: uchylone skrzydło na zawiasie z rzutu (h – zawias, c – koniec w zamknięciu, sw – kierunek otwierania)
@@ -308,7 +327,7 @@
     disc(0.73, 0.78, 0.07, 0.054, C.sienna);                           // małe słońce
   }
 
-  var WALK = { floors: [], block: [] }, CUR_WALLS = [], TV_SPOTS = [], TV_TAKEN = [], GLASS_M = null, GLASS_CUR = [], PEOPLE = {};
+  var WALK = { floors: [], block: [], ceil: null, lights: [] }, CUR_WALLS = [], TV_SPOTS = [], TV_TAKEN = [], GLASS_M = null, GLASS_CUR = [], PEOPLE = {};
   // równoległe, nakładające się linie szkła w odległości < 50 cm to jedno okno (rama ma kilka linii w DWG)
   function mergeGlass(G) {
     var A = G.map(function (g) { return g.slice(); }), ch = true;
@@ -660,7 +679,7 @@
   /* ---------- WebGL ---------- */
   var VS = '#version 300 es\nlayout(location=0) in vec3 p;layout(location=1) in vec3 n;layout(location=2) in vec3 c;layout(location=3) in float m;' +
     'uniform mat4 uVP,uL;out vec3 vP,vN,vC;out float vM;out vec4 vL;void main(){vP=p;vN=n;vC=c;vM=m;vL=uL*vec4(p,1.);gl_Position=uVP*vec4(p,1.);}';
-  var FS = '#version 300 es\nprecision highp float;in vec3 vP,vN,vC;in float vM;in vec4 vL;uniform sampler2D uS;uniform highp sampler2DArray uK;uniform mat4 uKM[8];uniform vec3 uKD[8];uniform vec3 uSun,uEye;uniform float uA;uniform vec3 uT;uniform vec2 uDh;uniform float uF;uniform int uPass;out vec4 o;' +
+  var FS = '#version 300 es\nprecision highp float;in vec3 vP,vN,vC;in float vM;in vec4 vL;uniform sampler2D uS;uniform highp sampler2DArray uK;uniform mat4 uKM[8];uniform vec3 uKD[8];uniform vec3 uSun,uEye;uniform float uA;uniform vec3 uT;uniform vec2 uDh;uniform float uF;uniform int uPass;uniform float uNight;uniform int uNL;uniform vec3 uLP[24];out vec4 o;' +
     'vec3 lin(vec3 c){return pow(c,vec3(2.2));}' +
     'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
     'float sh(){vec3 q=vL.xyz/vL.w*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 1.;float s=0.;vec2 t=1./vec2(textureSize(uS,0));' +
@@ -670,8 +689,10 @@
     'void main(){vec3 N=normalize(vN);vec3 col=lin(vC);int M=int(vM+.5);' +
     // przenikanie ścian: ściany (materiał 4) między kamerą a oglądanym miejscem robią się półprzezroczyste,
     // dolne 30 cm zostaje pełne, żeby był widoczny obrys pomieszczeń. Przebieg 0 – pełne, przebieg 1 – półprzezroczyste.
-    'float fk=0.;if(M==4&&uF>0.){float sd=dot(vP.xz-uT.xz,uDh);float yw=vP.y-floor(vP.y/3.05)*3.05;fk=uF*smoothstep(.25,1.1,sd)*smoothstep(.26,.5,yw);}' +
+    'float fk=0.;if(M==4&&uF>0.){float sd=dot(vP.xz-uT.xz,uDh);float yw=vP.y-floor(vP.y/3.05)*3.05;float rd=distance(vP,uEye)/max(distance(uT,uEye),.01);fk=uF*smoothstep(.25,1.1,sd)*(1.-smoothstep(.55,.8,rd))*smoothstep(.26,.5,yw);}' +
     'if(uPass==0&&fk>.02)discard;if(uPass==1&&fk<=.02)discard;' +
+    // oczko w suficie: świecące, ciepłe (wieczorem mocniej)
+    'if(M==10){o=vec4(mix(vec3(.93,.92,.9),vec3(1.,.93,.8),uNight),1.);return;}' +
     'if(M==1&&N.y>.5){float cw=.42,bw=.12;float cx=vP.x/cw;float ci=floor(cx);float lx=fract(cx)*cw;float sg=mod(ci,2.)<1.?1.:-1.;' +
     'float u=(vP.z+sg*lx)*.7071;float ri=floor(u/bw);float fu=fract(u/bw);float v=h(vec2(ri,ci));' +
     // klepka: własny odcień każdej deski, słoje biegnące wzdłuż deski, lekkie przebarwienia
@@ -693,7 +714,10 @@
     'vec3 sky=vec3(.86,.9,1.),bounce=vec3(.76,.66,.56);float kv=skyV(N);float kv2=kv*kv*(3.-2.*kv);vec3 amb=mix(bounce*.5,sky*.7,N.y*.5+.5)*mix(.2,1.08,kv2);' +
     'float ao=mix(.7,1.,smoothstep(0.,.6,yl))*mix(.88,1.,smoothstep(0.,.25,yl));if(N.y>.5)ao=1.;' +
     'vec3 sunC=vec3(1.,.9,.76)*1.15;vec3 shC=mix(vec3(.62,.68,.8),vec3(1.),s);' +
-    'vec3 L=col*(amb*ao+sunC*ndl*shC*mix(.18,1.,s));' +
+    // wieczór: słońce gaśnie, niebo przygasa, świecą oczka (stożek w dół, zanik z odległością)
+    'sunC*=1.-uNight;amb*=mix(1.,.1,uNight);vec3 pl=vec3(0.);for(int i=0;i<24;i++){if(i>=uNL)break;vec3 d=uLP[i]-vP;float r2=dot(d,d);vec3 dl=d*inversesqrt(r2);' +
+    'float cone=smoothstep(.15,.75,dl.y);pl+=vec3(1.,.8,.58)*max(dot(N,dl),0.)*cone*1.25/(r2+.35);}' +
+    'vec3 L=col*(amb*ao+sunC*ndl*shC*mix(.18,1.,s)+pl*uNight);' +
     // połysk zależny od materiału: lakierowany parkiet, polerowany marmur, satynowy fornir, reszta matowa
     'float gs=M==1?.35:M==6?.6:M==5?.18:M==2?.25:.04;float pw=M==6?90.:M==1?60.:30.;' +
     'float fr=.04+.96*pow(1.-max(dot(N,V),0.),5.);vec3 Hh=normalize(uSun+V);' +
@@ -703,6 +727,28 @@
   var SVS = '#version 300 es\nlayout(location=0) in vec3 p;uniform mat4 uL;void main(){gl_Position=uL*vec4(p,1.);}';
   var SFS = '#version 300 es\nprecision mediump float;out vec4 o;void main(){o=vec4(1.);}';
 
+  // pełnoekranowy trójkąt (bez buforów)
+  var QVS = '#version 300 es\nout vec2 uv;void main(){vec2 p=vec2(float((gl_VertexID<<1)&2),float(gl_VertexID&2));uv=p;gl_Position=vec4(p*2.-1.,0.,1.);}';
+  // kierunek promienia dla piksela: baza kamery (prawo R, góra U, przód F), tan(fov/2), proporcje
+  var RAY = 'uniform vec3 uR,uU,uFw;uniform float uTan,uAsp;vec3 ray(vec2 uv){vec2 q=uv*2.-1.;return normalize(uFw+uR*q.x*uTan*uAsp+uU*q.y*uTan);}';
+  // niebo i tło miasta za oknami (spacer); wieczorem granat
+  var SKYFS = '#version 300 es\nprecision highp float;in vec2 uv;' + RAY + 'uniform float uNight;out vec4 o;void main(){vec3 d=ray(uv);float h=d.y;' +
+    'vec3 top=mix(vec3(.42,.6,.86),vec3(.05,.07,.14),uNight),hor=mix(vec3(.86,.89,.9),vec3(.2,.18,.22),uNight),gnd=mix(vec3(.46,.47,.44),vec3(.06,.06,.07),uNight);' +
+    'vec3 c=h>0.?mix(hor,top,pow(clamp(h,0.,1.),.55)):mix(hor,gnd,smoothstep(0.,.08,-h));' +
+    // miasto: niska, rozmyta linia zabudowy przy horyzoncie
+    'float a=atan(d.x,d.z);float sk=.03+.025*sin(a*7.)+.02*sin(a*23.+1.)+.012*sin(a*61.);if(h<sk&&h>-.01)c=mix(c,mix(vec3(.62,.64,.66),vec3(.12,.11,.14),uNight),.55);' +
+    'o=vec4(c,1.);}';
+  var ACCFS = '#version 300 es\nprecision highp float;in vec2 uv;uniform sampler2D uT;out vec4 o;void main(){o=texture(uT,uv);}';
+  // postprodukcja: poświata jasnych miejsc, winieta (spacer), ciepła tonacja, lekkie ziarno
+  var POSTFS = '#version 300 es\nprecision highp float;in vec2 uv;uniform sampler2D uT;uniform float uVig,uSeed;uniform vec2 uRes;out vec4 o;' +
+    'float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233)))*43758.5453);}' +
+    'void main(){vec4 c=texture(uT,uv);vec3 b=max(textureLod(uT,uv,3.).rgb-.78,0.)*.9+max(textureLod(uT,uv,5.).rgb-.7,0.)*.8;' +
+    'vec3 col=c.rgb+b*.45;col=mix(col,col*vec3(1.03,1.,.95),.6);col=col*col*(3.-2.*col)*.25+col*.75;' +
+    'float v=smoothstep(.35,1.15,length((uv-.5)*vec2(uRes.x/uRes.y,1.)));col*=mix(1.,.8,v*uVig);' +
+    'col+=(h(uv*uRes+uSeed)-.5)*.014*c.a;o=vec4(col,max(c.a,dot(b,vec3(.33))));}';
+  // panorama 360° (equirectangular z Blendera): środek obrazu = kierunek -Z, prawo = +X
+  var PANOFS = '#version 300 es\nprecision highp float;in vec2 uv;' + RAY + 'uniform sampler2D uP;out vec4 o;void main(){vec3 d=ray(uv);' +
+    'vec2 t=vec2(.5+atan(d.x,-d.z)/6.2831853,.5-asin(clamp(d.y,-1.,1.))/3.1415927);o=vec4(textureGrad(uP,t,dFdx(uv)*.0,dFdy(uv)*.0).rgb,1.);}';
   function mat4() { return new Float32Array(16); }
   function persp(f, a, n, fa) { var m = mat4(), t = 1 / Math.tan(f / 2); m[0] = t / a; m[5] = t; m[10] = (fa + n) / (n - fa); m[11] = -1; m[14] = 2 * fa * n / (n - fa); return m; }
   function ortho(l, r, b, t, n, f) { var m = mat4(); m[0] = 2 / (r - l); m[5] = 2 / (t - b); m[10] = -2 / (f - n); m[12] = -(r + l) / (r - l); m[13] = -(t + b) / (t - b); m[14] = -(f + n) / (f - n); m[15] = 1; return m; }
@@ -726,6 +772,8 @@
       gl.linkProgram(p); return p;
     }
     this.P = prog(VS, FS); this.SP = prog(SVS, SFS);
+    this.prog = prog; this.qvao = gl.createVertexArray();
+    this.night = 0; this.photo = false; this.accN = 0;
     var S = 2048; this.SS = S;
     this.depth = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, this.depth);
     gl.texImage2D(gl.TEXTURE_2D, 0, gl.DEPTH_COMPONENT24, S, S, 0, gl.DEPTH_COMPONENT, gl.UNSIGNED_INT, null);
@@ -831,7 +879,83 @@
     var g1 = g0 ? this.groundAt(px, py) : null;
     if (g0 && g1) { this.pan[0] += g0[0] - g1[0]; this.pan[1] += g0[1] - g1[1]; this.clampPan(); }
   };
+  /* ---------- fotorealizm (lokal próbny): bufory, akumulacja, postprodukcja ---------- */
+  Viewer.prototype.uq = function (P, n) { return this.gl.getUniformLocation(P, n); };
+  Viewer.prototype.quad = function () { var gl = this.gl; gl.bindVertexArray(this.qvao); gl.drawArrays(gl.TRIANGLES, 0, 3); };
+  Viewer.prototype.rayU = function (P, C) {   // baza kamery do shaderów ekranowych
+    var gl = this.gl, f = C.dir.map(function (v) { return -v; }), up = [0, 1, 0];
+    var r = [f[1] * up[2] - f[2] * up[1], f[2] * up[0] - f[0] * up[2], f[0] * up[1] - f[1] * up[0]], rl = Math.hypot(r[0], r[1], r[2]) || 1; r = r.map(function (v) { return v / rl; });
+    var u = [r[1] * f[2] - r[2] * f[1], r[2] * f[0] - r[0] * f[2], r[0] * f[1] - r[1] * f[0]];
+    gl.uniform3fv(this.uq(P, 'uR'), r); gl.uniform3fv(this.uq(P, 'uU'), u); gl.uniform3fv(this.uq(P, 'uFw'), f);
+    gl.uniform1f(this.uq(P, 'uTan'), Math.tan(C.fov / 2)); gl.uniform1f(this.uq(P, 'uAsp'), C.W / C.H);
+  };
+  Viewer.prototype.ensurePost = function (W, H) {
+    var gl = this.gl;
+    if (!this.PP) {
+      this.PP = this.prog(QVS, POSTFS); this.PA = this.prog(QVS, ACCFS); this.PS = this.prog(QVS, SKYFS); this.PN = this.prog(QVS, PANOFS);
+      this.f16 = !!gl.getExtension('EXT_color_buffer_float');
+      this.sfb = gl.createFramebuffer(); this.afb = gl.createFramebuffer(); this.stex = gl.createTexture(); this.atex = gl.createTexture(); this.srb = gl.createRenderbuffer();
+    }
+    if (this.pw === W && this.ph === H) return; this.pw = W; this.ph = H;
+    var t = function (tex, f16, mip) {
+      gl.bindTexture(gl.TEXTURE_2D, tex);
+      gl.texImage2D(gl.TEXTURE_2D, 0, f16 ? gl.RGBA16F : gl.RGBA8, W, H, 0, gl.RGBA, f16 ? gl.HALF_FLOAT : gl.UNSIGNED_BYTE, null);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, mip ? gl.LINEAR_MIPMAP_LINEAR : gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+      gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    };
+    t(this.stex, false, false); t(this.atex, this.f16, true);
+    gl.bindRenderbuffer(gl.RENDERBUFFER, this.srb); gl.renderbufferStorage(gl.RENDERBUFFER, gl.DEPTH_COMPONENT24, W, H);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.sfb);
+    gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.stex, 0);
+    gl.framebufferRenderbuffer(gl.FRAMEBUFFER, gl.DEPTH_ATTACHMENT, gl.RENDERBUFFER, this.srb);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.afb); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, this.atex, 0);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  };
+  // klatka sceny -> średnia z poprzednimi (wygładzanie krawędzi) -> postprodukcja na ekran
+  Viewer.prototype.composite = function (W, H, walk) {
+    var gl = this.gl;
+    gl.disable(gl.DEPTH_TEST); gl.depthMask(false);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.afb); gl.viewport(0, 0, W, H); gl.useProgram(this.PA);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.stex); gl.uniform1i(this.uq(this.PA, 'uT'), 0);
+    if (this.accN > 0) { gl.enable(gl.BLEND); gl.blendColor(0, 0, 0, 1 / (this.accN + 1)); gl.blendFunc(gl.CONSTANT_ALPHA, gl.ONE_MINUS_CONSTANT_ALPHA); }
+    this.quad(); gl.disable(gl.BLEND);
+    gl.bindTexture(gl.TEXTURE_2D, this.atex); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.useProgram(this.PP); gl.uniform1i(this.uq(this.PP, 'uT'), 0);
+    gl.uniform1f(this.uq(this.PP, 'uVig'), walk ? 1 : 0); gl.uniform1f(this.uq(this.PP, 'uSeed'), (this.accN * 17.3) % 97); gl.uniform2f(this.uq(this.PP, 'uRes'), W, H);
+    this.quad(); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+  };
+  // po zatrzymaniu kamery: kolejne klatki z przesunięciem o ułamek piksela, uśredniane (ok. 0,5 s)
+  Viewer.prototype.refineLater = function () {
+    var self = this; clearTimeout(this.rt); if (this.rf) cancelAnimationFrame(this.rf);
+    if (!this.photo) return;
+    this.rt = setTimeout(function () {
+      var hal = function (i, b) { var f = 1, r = 0; while (i > 0) { f /= b; r += f * (i % b); i = Math.floor(i / b); } return r; };
+      (function step() {
+        if (self.accN >= 24 || self.pano) { self.rf = null; return; }
+        self.accN++; self.jit = [hal(self.accN, 2) - 0.5, hal(self.accN, 3) - 0.5];
+        self.drawScene(); self.jit = null; self.rf = requestAnimationFrame(step);
+      })();
+    }, 140);
+  };
+  // panorama 360°: obraz z Blendera rozpięty na sferze, rozglądanie się przeciąganiem
+  Viewer.prototype.drawPano = function () {
+    var gl = this.gl, cv = this.cv, p = this.pano;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
+    if (cv.width !== W || cv.height !== H) { cv.width = W; cv.height = H; }
+    this.ensurePost(W, H);
+    var cp = Math.cos(p.pitch), d = [Math.sin(p.yaw) * cp, Math.sin(p.pitch), Math.cos(p.yaw) * cp];
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.viewport(0, 0, W, H); gl.disable(gl.DEPTH_TEST);
+    gl.useProgram(this.PN); this.rayU(this.PN, { dir: [-d[0], -d[1], -d[2]], fov: p.fov, W: W, H: H });
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, p.tex); gl.uniform1i(this.uq(this.PN, 'uP'), 0);
+    this.quad(); gl.enable(gl.DEPTH_TEST);
+  };
   Viewer.prototype.draw = function () {
+    if (this.pano) return this.drawPano();
+    if (this.photo) { this.accN = 0; this.jit = null; }
+    this.drawScene(); this.refineLater();
+  };
+  Viewer.prototype.drawScene = function () {
     var gl = this.gl, cv = this.cv, b = this.box; if (!b) return;
     if (!this.walk) this.clampPan();
     var dpr = Math.min(window.devicePixelRatio || 1, 2), W = Math.round(cv.clientWidth * dpr), H = Math.round(cv.clientHeight * dpr);
@@ -840,6 +964,8 @@
     // bliska płaszczyzna zależna od odległości – przy mocnym przybliżeniu ściany nie są ucinane
     var VP = C.walk ? mul(persp(fov, W / H, 0.05, 80), look(eye, tgt, [0, 1, 0]))
       : mul(persp(fov, W / H, Math.max(0.04, dist * 0.03), dist * 3 + R * 2), look(eye, tgt, [0, 1, 0]));
+    if (this.jit) { var jx = this.jit[0] * 2 / W, jy = this.jit[1] * 2 / H; for (var ji = 0; ji < 4; ji++) { VP[ji * 4] += jx * VP[ji * 4 + 3]; VP[ji * 4 + 1] += jy * VP[ji * 4 + 3]; } }
+    var ceil = C.walk && this.ce && this.ce.n;
     var sun = [-0.42, 0.82, 0.38], sl = Math.hypot(sun[0], sun[1], sun[2]); sun = sun.map(function (v) { return v / sl; });
     var se = [cx + sun[0] * 30, sun[1] * 30, cz + sun[2] * 30];
     var LM = mul(ortho(-R, R, -R, R, 1, 70), look(se, [cx, 0, cz], [0, 1, 0]));
@@ -848,9 +974,16 @@
     gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.colorMask(false, false, false, false);
     gl.useProgram(this.SP); gl.uniformMatrix4fv(gl.getUniformLocation(this.SP, 'uL'), false, LM);
     gl.bindVertexArray(this.op.vao); gl.drawArrays(gl.TRIANGLES, 0, this.op.n);
-    gl.colorMask(true, true, true, true); gl.bindFramebuffer(gl.FRAMEBUFFER, null);
-    // scena
+    if (ceil) { gl.bindVertexArray(this.ce.vao); gl.drawArrays(gl.TRIANGLES, 0, this.ce.n); }   // w spacerze sufit rzuca cień – słońce wpada tylko przez okna
+    gl.colorMask(true, true, true, true);
+    // scena (lokal próbny: do bufora pośredniego, potem wygładzanie i postprodukcja)
+    if (this.photo) this.ensurePost(W, H);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, this.photo ? this.sfb : null);
     gl.viewport(0, 0, W, H); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    if (C.walk && this.photo) {   // niebo za oknami
+      gl.disable(gl.DEPTH_TEST); gl.depthMask(false); gl.useProgram(this.PS); this.rayU(this.PS, C); gl.uniform1f(this.uq(this.PS, 'uNight'), this.night);
+      this.quad(); gl.enable(gl.DEPTH_TEST); gl.depthMask(true);
+    }
     gl.useProgram(this.P);
     var u = function (n) { return gl.getUniformLocation(this.P, n); }.bind(this);
     gl.uniformMatrix4fv(u('uVP'), false, VP); gl.uniformMatrix4fv(u('uL'), false, LM);
@@ -858,12 +991,15 @@
     gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, this.depth); gl.uniform1i(u('uS'), 0);
     gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D_ARRAY, this.kt); gl.uniform1i(u('uK'), 1);
     gl.uniformMatrix4fv(u('uKM'), false, this.kM); gl.uniform3fv(u('uKD'), this.kD);
+    gl.uniform1f(u('uNight'), this.night); var LP = this.lights || []; gl.uniform1i(u('uNL'), Math.min(24, LP.length / 3)); if (LP.length) gl.uniform3fv(u('uLP[0]'), new Float32Array(LP.slice(0, 72)));
     // przenikanie ścian: siła rośnie przy niskim kącie i przybliżeniu; w widoku z góry ściany nie zasłaniają – brak przenikania
-    var fade = (1 - Math.min(1, Math.max(0, (this.el - 1.2) / 0.25))) * (0.55 + 0.45 * Math.min(1, Math.max(0, this.zoom - 1)));
+    // tylko po przybliżeniu: w widoku ogólnym ściany pełne; przenikają wyłącznie ściany blisko kamery, zasłaniające oglądane miejsce
+    var fade = (1 - Math.min(1, Math.max(0, (this.el - 1.2) / 0.25))) * Math.min(1, Math.max(0, (this.zoom - 1.15) / 1.0));
     var hl = Math.hypot(C.dir[0], C.dir[2]) || 1;
     gl.uniform3fv(u('uT'), tgt); gl.uniform2f(u('uDh'), C.dir[0] / hl, C.dir[2] / hl); gl.uniform1f(u('uF'), this.xray === false || C.walk ? 0 : fade); gl.uniform1i(u('uPass'), 0);
     gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
     gl.bindVertexArray(this.op.vao); gl.drawArrays(gl.TRIANGLES, 0, this.op.n);
+    if (ceil) { gl.bindVertexArray(this.ce.vao); gl.drawArrays(gl.TRIANGLES, 0, this.ce.n); gl.bindVertexArray(this.op.vao); }
     // półprzezroczyste części ścian – po bryłach, bez zapisu głębi, żeby było widać, co jest za nimi
     if (fade > 0.02 && this.xray !== false && !C.walk) {
       gl.uniform1i(u('uPass'), 1); gl.depthMask(false); gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -878,11 +1014,12 @@
     gl.enable(gl.BLEND); gl.blendFuncSeparate(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA, gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.uniform1f(u('uA'), 0.24);
     gl.drawArrays(gl.TRIANGLES, 0, this.gl_.n);
     gl.depthFunc(gl.LESS); gl.depthMask(true); gl.disable(gl.BLEND);
+    if (this.photo) this.composite(W, H, C.walk);
   };
 
   function model(data, which) {
     var M = new Mesh(), G = new Mesh(), lv = data.levels;
-    PEOPLE = {}; WALK = { floors: [], block: [] };
+    PEOPLE = {}; WALK = { floors: [], block: [], ceil: new Mesh(), lights: [] };
     var base = lv[0], box = [Infinity, Infinity, -Infinity, -Infinity, WALL_H];
     lv.forEach(function (l, i) {
       if (which !== undefined && which !== i) return;
@@ -910,13 +1047,47 @@
     dlg = el('div', 'dh', '<div class="dh__in" role="dialog" aria-modal="true" aria-labelledby="dh-t">' +
       '<div class="dh__bar"><div><span class="caps dh__eyebrow">Wersja 3D</span><h3 class="display dh__t" id="dh-t"></h3></div>' +
       '<div class="dh__lv" hidden></div><button type="button" class="dh__x" aria-label="Zamknij">×</button></div>' +
-      '<div class="dh__stage"><canvas class="dh__cv" aria-label="Model 3D mieszkania"></canvas><div class="dh__load caps">Ładowanie modelu…</div><div class="dh__tools"><button type="button" class="chip caps" data-cam="top">Widok z góry</button><button type="button" class="chip caps" data-cam="reset">Wyśrodkuj</button><button type="button" class="chip caps chip--walk" data-cam="walk">Spacer</button></div></div>' +
+      '<div class="dh__stage"><canvas class="dh__cv" aria-label="Model 3D mieszkania"></canvas><div class="dh__load caps">Ładowanie modelu…</div><div class="dh__tools"><button type="button" class="chip caps" data-cam="top">Widok z góry</button><button type="button" class="chip caps" data-cam="reset">Wyśrodkuj</button><button type="button" class="chip caps chip--walk" data-cam="walk">Spacer</button></div>' +
+      '<div class="dh__photo" hidden><button type="button" class="chip caps" data-fx="night" aria-pressed="false">Wieczór</button><span class="dh__pano"></span></div></div>' +
       '<div class="dh__foot"><span class="caps dh__hint">Przeciągnij, aby obrócić · dwa palce lub prawy przycisk myszy, aby przesunąć · szczypnij lub kółko, aby przybliżyć · stuknij dwa razy w pokój, aby go przybliżyć, a w tło, aby wyśrodkować</span><span class="dh__note">Wizualizacja poglądowa na podstawie rzutu architektonicznego. Aranżacja i&nbsp;wyposażenie przykładowe.</span></div></div>');
     document.body.appendChild(dlg);
     var cv = dlg.querySelector('canvas');
     try { viewer = new Viewer(cv); } catch (e) { viewer = null; }
     dlg.addEventListener('click', function (e) { if (e.target === dlg || e.target.closest('.dh__x')) close(); });
     document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && dlg.classList.contains('is-open')) close(); });
+    /* ---------- fotorealizm – lokal próbny: wieczór i zdjęcia 360° z Blendera ---------- */
+    var phBar = dlg.querySelector('.dh__photo'), panoBox = dlg.querySelector('.dh__pano'), panoTex = {};
+    function paintPhoto() {
+      var on = viewer && viewer.photo; phBar.hidden = !on; if (!on) return;
+      var pts = viewer.panos || [];
+      if (viewer.pano) panoBox.innerHTML = '<button type="button" class="chip caps chip--walk" data-fx="back">Wróć do modelu</button>' + pts.map(function (p, i) { return i === viewer.pano.i ? '' : '<button type="button" class="chip caps" data-fx="pano" data-i="' + i + '">360° · ' + p.label + '</button>'; }).join('');
+      else panoBox.innerHTML = pts.map(function (p, i) { return '<button type="button" class="chip caps" data-fx="pano" data-i="' + i + '">360° · ' + p.label + '</button>'; }).join('');
+      dlg.classList.toggle('is-pano', !!viewer.pano);
+    }
+    function openPano(i) {
+      var p = viewer.panos[i]; if (!p) return;
+      var go = function (tex) { stopSpin(); stopAnim(); viewer.pano = { tex: tex, i: i, yaw: viewer.walk ? viewer.walk.yaw : Math.PI, pitch: 0, fov: 1.2 }; dlg.querySelector('.dh__hint').textContent = 'Zdjęcie 360° (wizualizacja) · przeciągnij, aby się rozejrzeć · kółko lub szczypanie: przybliżenie'; paintPhoto(); viewer.draw(); };
+      if (panoTex[p.src]) return go(panoTex[p.src]);
+      var load = dlg.querySelector('.dh__load'); load.hidden = false; load.textContent = 'Ładowanie zdjęcia 360°…';
+      var img = new Image(); img.onload = function () {
+        var gl = viewer.gl, t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+        panoTex[p.src] = t; load.hidden = true; go(t);
+      };
+      img.onerror = function () { load.textContent = 'Nie udało się wczytać zdjęcia 360°.'; };
+      img.src = p.src;
+    }
+    function closePano() { if (!viewer.pano) return; viewer.pano = null; dlg.querySelector('.dh__hint').textContent = viewer.walk ? HINT_WALK : HINT_ORBIT; paintPhoto(); viewer.draw(); }
+    phBar.addEventListener('click', function (e) {
+      var b = e.target.closest('[data-fx]'); if (!b) return;
+      if (b.dataset.fx === 'night') { viewer.night = viewer.night ? 0 : 1; b.setAttribute('aria-pressed', String(!!viewer.night)); viewer.draw(); }
+      else if (b.dataset.fx === 'pano') openPano(+b.dataset.i);
+      else if (b.dataset.fx === 'back') closePano();
+    });
+    dlg.addEventListener('n75:photo', paintPhoto);
+
     /* ---------- spacer po mieszkaniu ---------- */
     var keys = {}, walkLoop = null, walkGo = null;
     var HINT_ORBIT = dlg.querySelector('.dh__hint').textContent;
@@ -978,6 +1149,7 @@
     }
     document.addEventListener('keydown', function (e) {
       if (!viewer || !viewer.walk || !dlg.classList.contains('is-open')) return;
+      if (viewer.pano) return;
       var k = e.key.toLowerCase(); if (['w', 'a', 's', 'd', 'arrowup', 'arrowdown', 'arrowleft', 'arrowright'].indexOf(k) < 0) return;
       e.preventDefault(); keys[k] = true; tickWalk();
     });
@@ -1013,6 +1185,10 @@
         var a = pts[k[0]], b = pts[k[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
         viewer.panBy(m[0] - drag.m[0], m[1] - drag.m[1]); drag.m = m;
         var q = rel(m[0], m[1]); viewer.zoomAt(drag.z * d / drag.d, q[0], q[1]);
+      } else if (!drag.two && viewer.pano) {
+        var pz = viewer.pano, kf = pz.fov / (cv.clientHeight || 600);
+        pz.yaw -= (e.clientX - drag.lx) * kf * 1.0; pz.pitch = Math.max(-1.45, Math.min(1.45, pz.pitch + (e.clientY - drag.ly) * kf));
+        drag.lx = e.clientX; drag.ly = e.clientY;
       } else if (!drag.two && viewer.walk) {
         viewer.walk.yaw += (e.clientX - drag.lx) * 0.005;
         viewer.walk.pitch = Math.max(-1.1, Math.min(0.9, viewer.walk.pitch + (e.clientY - drag.ly) * 0.004));
@@ -1030,7 +1206,7 @@
     });
     var up = function (e) {
       // spacer: krótkie stuknięcie bez przeciągania = idź do wskazanego miejsca na podłodze
-      if (viewer && viewer.walk && drag && !drag.two && (drag.moved || 0) < 6 && e.type === 'pointerup') {
+      if (viewer && viewer.walk && !viewer.pano && drag && !drag.two && (drag.moved || 0) < 6 && e.type === 'pointerup') {
         var q = rel(e.clientX, e.clientY), g = viewer.groundAt(q[0], q[1]);
         if (g && Math.hypot(g[0] - viewer.walk.x, g[1] - viewer.walk.z) < 12) { walkGo = g; tickWalk(); }
       }
@@ -1039,6 +1215,7 @@
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', function (e) {
       e.preventDefault(); stopSpin(); stopAnim();
+      if (viewer.pano) { viewer.pano.fov = Math.max(0.45, Math.min(1.75, viewer.pano.fov * Math.exp(e.deltaY * 0.001))); req(); return; }
       if (viewer.walk) { var w = viewer.walk, st = Math.max(-0.5, Math.min(0.5, -e.deltaY * 0.004)); moveBy(Math.sin(w.yaw) * st, Math.cos(w.yaw) * st); req(); return; }
       var q = rel(e.clientX, e.clientY);
       if (e.ctrlKey) viewer.zoomAt(viewer.zoom * Math.exp(-e.deltaY * 0.01), q[0], q[1]); // gest szczypania na gładziku
@@ -1047,6 +1224,7 @@
     }, { passive: false });
     dlg.querySelector('.dh__tools').addEventListener('click', function (e) {
       var b = e.target.closest('[data-cam]'); if (!b) return; stopSpin();
+      if (viewer.pano) closePano();
       if (b.dataset.cam === 'walk') { if (viewer.walk) endWalk(); else startWalk(); return; }
       if (viewer.walk) endWalk();
       if (b.dataset.cam === 'top') animTo({ el: EL_TOP });
@@ -1094,6 +1272,8 @@
   function show(which) {
     var m = model(data, which);
     viewer.walkData = m.walk;
+    var gl_ = viewer.gl; if (viewer.ce) gl_.deleteVertexArray(viewer.ce.vao);
+    viewer.ce = m.walk.ceil && m.walk.ceil.p.length ? viewer.upload(m.walk.ceil) : null; viewer.lights = m.walk.lights;
     if (viewer.walk && dlg) endWalkExt();
     viewer.set(m.M, m.G, m.box);
   }
@@ -1116,12 +1296,23 @@
     var load = dlg.querySelector('.dh__load'); load.hidden = false; load.textContent = 'Ładowanie modelu…';
     if (!viewer) { load.textContent = 'Ta przeglądarka nie obsługuje widoku 3D.'; return; }
     viewer.az = -0.62; viewer.el = 1.0; viewer.zoom = 1; viewer.pan = [0, 0]; stopAnim();
-    fetch(BASE + encodeURIComponent(id) + '.json?v=1797268210').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
+    // fotorealizm – na razie lokal próbny (lista w PHOTO); zdjęcia 360° z Blendera: assets/img/3d-foto/<ID>/
+    viewer.photo = PHOTO.indexOf(id) >= 0; viewer.night = 0; viewer.pano = null; viewer.panos = [];
+    var nb = dlg.querySelector('[data-fx="night"]'); if (nb) nb.setAttribute('aria-pressed', 'false');
+    if (viewer.photo) fetch(FOTO + encodeURIComponent(id) + '/punkty.json?v=1797269210').then(function (r) { return r.ok ? r.json() : []; }).then(function (pts) {
+      var cnt = {}; pts.forEach(function (p) { cnt[p.n] = (cnt[p.n] || 0) + 1; });
+      var seen = {}; viewer.panos = pts.map(function (p, i) { seen[p.n] = (seen[p.n] || 0) + 1; var lab = /salon/i.test(p.n) ? 'Salon' : p.n + (cnt[p.n] > 1 ? ' ' + seen[p.n] : '');
+        return { label: lab, src: FOTO + encodeURIComponent(id) + '/pano-' + i + '.jpg?v=1797269210', x: p.x, z: p.z }; });
+      dlg.dispatchEvent(new Event('n75:photo'));
+    }).catch(function () {});
+    dlg.dispatchEvent(new Event('n75:photo'));
+    fetch(BASE + encodeURIComponent(id) + '.json?v=1797269210').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
       data = d; setLevels(); show(0); load.hidden = true; intro();
     }).catch(function () { load.textContent = 'Model 3D tego lokalu jest w przygotowaniu.'; });
     setTimeout(function () { var x = dlg.querySelector('.dh__x'); if (x) x.focus({ preventScroll: true }); }, 50);
   }
-  function endWalkExt() { if (viewer) viewer.walk = null; if (dlg) { dlg.classList.remove('is-walk'); var wb = dlg.querySelector('[data-cam="walk"]'); if (wb) wb.textContent = 'Spacer'; var hn = dlg.querySelector('.dh__hint'); if (hn && dlg.dataset.hint) hn.textContent = dlg.dataset.hint; } }
+  var PHOTO = ['M4.03'], FOTO = 'assets/img/3d-foto/';
+  function endWalkExt() { if (viewer) { viewer.walk = null; viewer.pano = null; } if (dlg) { dlg.classList.remove('is-walk'); var wb = dlg.querySelector('[data-cam="walk"]'); if (wb) wb.textContent = 'Spacer'; var hn = dlg.querySelector('.dh__hint'); if (hn && dlg.dataset.hint) hn.textContent = dlg.dataset.hint; } }
   function close() { if (!dlg) return; stopSpin(); stopAnim(); endWalkExt(); dlg.classList.remove('is-open'); document.body.classList.remove('dh-open'); }
   window.N75Doll = { open: open, close: close, has: function (id) { return (window.N75_3D || []).indexOf(id) >= 0; }, _model: model, _Viewer: Viewer };
 })();
