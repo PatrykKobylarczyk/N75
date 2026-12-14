@@ -670,3 +670,7 @@ html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__claim br { di
   html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__word { width: 100%; }
   html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .hero__place { font-size: 10px !important; letter-spacing: .28em !important; }
 }
+/* zanim skrypt podglądu podmieni logo: nie pokazuj starego znaku (bez mignięcia starej wersji) */
+html.pg-wait .logo-svg { visibility: hidden; }
+/* filary: bez wiersza liczb/słów pod opisem (naprzeciwko · ścisłe itd.) */
+.vw__stats { display: none !important; }
