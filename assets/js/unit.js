@@ -18,18 +18,18 @@
   if (!u) {
     root.innerHTML = '<section class="u-hero"><div class="wrap"><nav class="crumbs caps" aria-label="Ścieżka"><a href="index.html">N75</a><span>/</span><a href="index.html#mieszkania">Apartamenty</a></nav>' +
       '<h1 class="display u-title">Nie znaleziono lokalu</h1><p class="lead">Lokal ' + esc(id || '') + ' nie istnieje w&nbsp;ofercie N75.</p>' +
-      '<a class="btn btn--solid caps" href="index.html#mieszkania">Zobacz apartamenty <span class="arrow"></span></a></div></section>';
+      '<a class="btn btn--solid caps" href="index.html#mieszkania">Odkryj apartamenty <span class="arrow"></span></a></div></section>';
     return;
   }
 
   document.title = 'Apartament ' + u.id + ' – ' + u.rooms + ' ' + (u.rooms === 1 ? 'pokój' : u.rooms < 5 ? 'pokoje' : 'pokoi') + ', ' + String(u.area).replace('.', ',') + ' m² · N75 Łódź';
   (function () {
-    var d = 'Apartament ' + u.id + ' w N75, ul. Narutowicza 75A, Łódź: ' + u.rooms + ' ' + (u.rooms === 1 ? 'pokój' : u.rooms < 5 ? 'pokoje' : 'pokoi') + ', ' + String(u.area).replace('.', ',') + ' m², piętro ' + u.floor + (VIEWS[u.id] && VIEWS[u.id].length ? ', widok: ' + VIEWS[u.id][0] : '') + '. Rzut, cena i historia ceny.';
+    var d = 'Apartament ' + u.id + ' w N75, ul. Narutowicza 75, Łódź: ' + u.rooms + ' ' + (u.rooms === 1 ? 'pokój' : u.rooms < 5 ? 'pokoje' : 'pokoi') + ', ' + String(u.area).replace('.', ',') + ' m², piętro ' + u.floor + (VIEWS[u.id] && VIEWS[u.id].length ? ', widok: ' + VIEWS[u.id][0] : '') + '. Rzut, cena i historia ceny.';
     var m = document.querySelector('meta[name=description]'); if (m) m.setAttribute('content', d);
     var c = document.createElement('link'); c.rel = 'canonical'; c.href = 'https://n75.vercel.app/stara/mieszkanie.html?id=' + encodeURIComponent(u.id); document.head.appendChild(c);
     var ld = document.createElement('script'); ld.type = 'application/ld+json';
     ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Apartment', name: 'Apartament ' + u.id + ' – N75', url: c.href, numberOfRooms: u.rooms, floorLevel: String(u.floor),
-      floorSize: { '@type': 'QuantitativeValue', value: u.area, unitCode: 'MTK' }, address: { '@type': 'PostalAddress', streetAddress: 'ul. Narutowicza 75A', postalCode: '90-132', addressLocality: 'Łódź', addressCountry: 'PL' },
+      floorSize: { '@type': 'QuantitativeValue', value: u.area, unitCode: 'MTK' }, address: { '@type': 'PostalAddress', streetAddress: 'ul. Narutowicza 75', postalCode: '90-132', addressLocality: 'Łódź', addressCountry: 'PL' },
       offers: u.status === 'sprzedane' ? undefined : { '@type': 'Offer', price: u.price, priceCurrency: 'PLN', availability: u.status === 'wolne' ? 'https://schema.org/InStock' : 'https://schema.org/LimitedAvailability' } });
     document.head.appendChild(ld);
     if (window.N75Track) window.N75Track('view_unit', { unit_id: u.id, rooms: u.rooms, area: u.area, floor: u.floor, price: u.status === 'sprzedane' ? null : u.price, status: u.status });
@@ -248,7 +248,7 @@
     var roomRows = u.roomsList.map(function (r) { return '<tr><td>' + r[0] + '</td><td>' + esc(r[1]) + '</td><td>' + fmtA.format(r[2]) + ' m²</td></tr>'; }).join('');
     var today = new Date(), dt = ('0' + today.getDate()).slice(-2) + '.' + ('0' + (today.getMonth() + 1)).slice(-2) + '.' + today.getFullYear();
     var logo = '<svg class="pc-logo" viewBox="36 38 1000 518" aria-hidden="true"><use href="#n75-logo"/></svg>';
-    var head = function (n) { return '<header class="pc-head">' + logo + '<span>Apartament ' + u.id + '</span><span>ul. Narutowicza 75A · Łódź</span><span>' + n + ' / 2</span></header>'; };
+    var head = function (n) { return '<header class="pc-head">' + logo + '<span>Apartament ' + u.id + '</span><span>ul. Narutowicza 75 · Łódź</span><span>' + n + ' / 2</span></header>'; };
     var foot = '<footer class="pc-foot"><span>N75 · UNIQUM</span><span>' + TEL_TXT + ' · ' + MAIL + '</span><span>n75.pl</span></footer>';
     var el = document.createElement('div'); el.id = 'pcard'; el.className = 'pcard'; el.setAttribute('aria-hidden', 'true');
     el.innerHTML =
