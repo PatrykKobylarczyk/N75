@@ -156,14 +156,14 @@
       if (dy === 0) {
         WALK.floors.push({ p: X(f.p), out: out, n: f.n || '' });
         if (!out) {   // sufit nad pomieszczeniem (widoczny tylko w spacerze) + oczka co ok. 1,4 m
-          var FP = X(f.p); WALK.ceil.prism(FP, WALL_H, WALL_H + 0.12, C.ceil, C.ceil, 0); WALK.ceil.under(FP, WALL_H, C.ceil, 0);
+          var FP = X(f.p);
           var xs = FP.map(function (q) { return q[0]; }), zs = FP.map(function (q) { return q[1]; });
           var ax = Math.min.apply(null, xs), bx = Math.max.apply(null, xs), az = Math.min.apply(null, zs), bz = Math.max.apply(null, zs);
           var nx = Math.max(1, Math.round((bx - ax) / 1.4)), nz = Math.max(1, Math.round((bz - az) / 1.4));
           for (var i_ = 0; i_ < nx; i_++) for (var j_ = 0; j_ < nz; j_++) {
             var lp = [ax + (i_ + 0.5) * (bx - ax) / nx, az + (j_ + 0.5) * (bz - az) / nz]; if (!inside(lp, FP)) continue;
             var ring = []; for (var a_ = 0; a_ < 16; a_++) ring.push([lp[0] + Math.cos(a_ / 16 * 6.2832) * 0.04, lp[1] + Math.sin(a_ / 16 * 6.2832) * 0.04]);
-            WALK.ceil.under(ring, WALL_H - 0.003, [255, 255, 255], 10); WALK.lights.push(lp[0], WALL_H - 0.05, lp[1]);
+            WALK.ceil.under(ring, WALL_H - 0.006, [255, 255, 255], 10); WALK.lights.push(lp[0], WALL_H - 0.05, lp[1]);
           }
         }
       }
@@ -683,7 +683,7 @@
     'vec3 lin(vec3 c){return pow(c,vec3(2.2));}' +
     'float h(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}' +
     'float sh(){vec3 q=vL.xyz/vL.w*.5+.5;if(q.x<0.||q.x>1.||q.y<0.||q.y>1.)return 1.;float s=0.;vec2 t=1./vec2(textureSize(uS,0));' +
-    'for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++){float d=texture(uS,q.xy+vec2(x,y)*t*4.).r;s+=q.z-.0012>d?0.:1.;}return smoothstep(0.,1.,s/25.);}' +
+    'for(int x=-2;x<=2;x++)for(int y=-2;y<=2;y++){float d=texture(uS,q.xy+vec2(x,y)*t*4.).r;s+=q.z-.0022>d?0.:1.;}return smoothstep(0.,1.,s/25.);}' +
     // światło nieba: 8 map głębokości z różnych kierunków półsfery = miękka okluzja (pod meblami, w narożach, przy ścianach)
     'float skyV(vec3 N){float a=0.,w=0.;vec2 t=1./vec2(textureSize(uK,0).xy);for(int k=0;k<8;k++){float c=dot(N,uKD[k]);if(c<=0.)continue;vec4 l=uKM[k]*vec4(vP+N*.03,1.);vec3 q=l.xyz/l.w*.5+.5;float s=0.;for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){float d=texture(uK,vec3(q.xy+vec2(x,y)*t*2.,float(k))).r;s+=q.z-.002>d?0.:1.;}a+=c*s/9.;w+=c;}return w>0.?a/w:1.;}' +
     'void main(){vec3 N=normalize(vN);vec3 col=lin(vC);int M=int(vM+.5);' +
@@ -735,8 +735,13 @@
   var SKYFS = '#version 300 es\nprecision highp float;in vec2 uv;' + RAY + 'uniform float uNight;out vec4 o;void main(){vec3 d=ray(uv);float h=d.y;' +
     'vec3 top=mix(vec3(.42,.6,.86),vec3(.05,.07,.14),uNight),hor=mix(vec3(.86,.89,.9),vec3(.2,.18,.22),uNight),gnd=mix(vec3(.46,.47,.44),vec3(.06,.06,.07),uNight);' +
     'vec3 c=h>0.?mix(hor,top,pow(clamp(h,0.,1.),.55)):mix(hor,gnd,smoothstep(0.,.08,-h));' +
-    // miasto: niska, rozmyta linia zabudowy przy horyzoncie
-    'float a=atan(d.x,d.z);float sk=.03+.025*sin(a*7.)+.02*sin(a*23.+1.)+.012*sin(a*61.);if(h<sk&&h>-.01)c=mix(c,mix(vec3(.62,.64,.66),vec3(.12,.11,.14),uNight),.55);' +
+    // Łódź z 4 piętra: płaska, niska zabudowa tuż pod linią horyzontu (prostokątne bryły) i korony drzew; bez gór
+    'float a=atan(d.x,d.z)*(36./3.1415927);float id=floor(a),fr=fract(a);float hs=fract(sin(id*91.7)*4375.85);' +
+    'float bt=-.02+.032*hs*hs;float gap=step(.08,fr)*step(fr,.92);' +
+    'float tr=-.03+.012*sin(a*3.1)+.008*sin(a*9.7+1.3);' +
+    'if(h<tr&&h>-.25)c=mix(mix(vec3(.4,.46,.36),hor,.3),vec3(.04,.05,.05),uNight);' +
+    'if(gap>.5&&h<bt&&h>tr-.06){vec3 bc=mix(vec3(.78,.76,.72),vec3(.66,.66,.67),hs);float win=step(.5,fract(h*90.))*step(.3,fract(fr*7.));' +
+    'vec3 nc=mix(vec3(.08,.08,.1),vec3(.9,.72,.45),win*step(.55,fract(sin(id*12.3+floor(h*90.))*999.)));c=mix(bc,nc,uNight);c=mix(c,hor,mix(.55,.25,uNight));}' +
     'o=vec4(c,1.);}';
   var ACCFS = '#version 300 es\nprecision highp float;in vec2 uv;uniform sampler2D uT;out vec4 o;void main(){o=texture(uT,uv);}';
   // postprodukcja: poświata jasnych miejsc, winieta (spacer), ciepła tonacja, lekkie ziarno
@@ -1036,6 +1041,13 @@
       l.walls.forEach(function (w) { ext[0] = Math.min(ext[0], w[0] + dx); ext[1] = Math.min(ext[1], w[1] + dz); ext[2] = Math.max(ext[2], w[2] + dx); ext[3] = Math.max(ext[3], w[3] + dz); });
     });
     if (!isFinite(ext[0])) for (var i = 0; i < M.p.length; i += 3) { ext[0] = Math.min(ext[0], M.p[i]); ext[1] = Math.min(ext[1], M.p[i + 2]); ext[2] = Math.max(ext[2], M.p[i]); ext[3] = Math.max(ext[3], M.p[i + 2]); }
+    // sufit w spacerze: jedna płyta nad całym mieszkaniem łącznie ze ścianami i linią okien (bez szczeliny przy ramach)
+    if (WALK.block.length) {
+      var cb = [Infinity, Infinity, -Infinity, -Infinity];
+      WALK.block.forEach(function (q) { cb[0] = Math.min(cb[0], q[0]); cb[1] = Math.min(cb[1], q[1]); cb[2] = Math.max(cb[2], q[2]); cb[3] = Math.max(cb[3], q[3]); });
+      var CR = [[cb[0] - 0.3, cb[1] - 0.3], [cb[2] + 0.3, cb[1] - 0.3], [cb[2] + 0.3, cb[3] + 0.3], [cb[0] - 0.3, cb[3] + 0.3]];
+      WALK.ceil.prism(CR, WALL_H, WALL_H + 0.25, C.ceil, C.ceil, 0); WALK.ceil.under(CR, WALL_H, C.ceil, 0);
+    }
     return { M: M, G: G, box: [ext[0], ext[1], ext[2], ext[3], box[4]], walk: WALK };
   }
 
@@ -1047,7 +1059,7 @@
     dlg = el('div', 'dh', '<div class="dh__in" role="dialog" aria-modal="true" aria-labelledby="dh-t">' +
       '<div class="dh__bar"><div><span class="caps dh__eyebrow">Wersja 3D</span><h3 class="display dh__t" id="dh-t"></h3></div>' +
       '<div class="dh__lv" hidden></div><button type="button" class="dh__x" aria-label="Zamknij">×</button></div>' +
-      '<div class="dh__stage"><canvas class="dh__cv" aria-label="Model 3D mieszkania"></canvas><div class="dh__load caps">Ładowanie modelu…</div><div class="dh__tools"><button type="button" class="chip caps" data-cam="top">Widok z góry</button><button type="button" class="chip caps" data-cam="reset">Wyśrodkuj</button><button type="button" class="chip caps chip--walk" data-cam="walk">Spacer</button></div>' +
+      '<div class="dh__stage"><canvas class="dh__cv" aria-label="Model 3D mieszkania"></canvas><div class="dh__load caps">Ładowanie modelu…</div><div class="dh__tools"><button type="button" class="chip caps" data-cam="top">Widok z góry</button><button type="button" class="chip caps" data-cam="reset">Wyśrodkuj</button><button type="button" class="chip caps chip--walk" data-cam="walk">Spacer</button><a class="chip caps dh__win" href="#" hidden>Widok z okna</a></div>' +
       '<div class="dh__photo" hidden><button type="button" class="chip caps" data-fx="night" aria-pressed="false">Wieczór</button><span class="dh__pano"></span></div></div>' +
       '<div class="dh__foot"><span class="caps dh__hint">Przeciągnij, aby obrócić · dwa palce lub prawy przycisk myszy, aby przesunąć · szczypnij lub kółko, aby przybliżyć · stuknij dwa razy w pokój, aby go przybliżyć, a w tło, aby wyśrodkować</span><span class="dh__note">Wizualizacja poglądowa na podstawie rzutu architektonicznego. Aranżacja i&nbsp;wyposażenie przykładowe.</span></div></div>');
     document.body.appendChild(dlg);
@@ -1120,11 +1132,13 @@
       for (var y_ = 0; y_ < 6.28; y_ += 0.2) { var d_ = 0; while (d_ < 8 && free(st[0] + Math.sin(y_) * d_, st[1] + Math.cos(y_) * d_)) d_ += 0.1; if (d_ > best) { best = d_; by = y_; } }
       viewer.walk = { x: st[0], z: st[1], yaw: by, pitch: -0.08 };
       dlg.classList.add('is-walk'); dlg.querySelector('[data-cam="walk"]').textContent = 'Zakończ spacer';
+      var wl = dlg.querySelector('.dh__win'); if (wl && CUR_ID) { wl.href = 'makieta.html?okno=' + encodeURIComponent(CUR_ID); wl.hidden = false; }
       dlg.querySelector('.dh__hint').textContent = HINT_WALK; viewer.draw();
     }
     function endWalk() {
       if (!viewer) return; viewer.walk = null; walkGo = null; keys = {};
       dlg.classList.remove('is-walk'); dlg.querySelector('[data-cam="walk"]').textContent = 'Spacer';
+      var wl = dlg.querySelector('.dh__win'); if (wl) wl.hidden = true;
       dlg.querySelector('.dh__hint').textContent = HINT_ORBIT;
       viewer.az = -0.62; viewer.el = 1.0; viewer.zoom = 1; viewer.pan = [0, 0]; viewer.draw();
     }
@@ -1291,7 +1305,7 @@
   }
   function open(id, label) {
     ensure();
-    dlg.querySelector('.dh__t').textContent = label || id;
+    dlg.querySelector('.dh__t').textContent = label || id; CUR_ID = id;
     dlg.classList.add('is-open'); document.body.classList.add('dh-open');
     var load = dlg.querySelector('.dh__load'); load.hidden = false; load.textContent = 'Ładowanie modelu…';
     if (!viewer) { load.textContent = 'Ta przeglądarka nie obsługuje widoku 3D.'; return; }
@@ -1299,20 +1313,20 @@
     // fotorealizm – na razie lokal próbny (lista w PHOTO); zdjęcia 360° z Blendera: assets/img/3d-foto/<ID>/
     viewer.photo = PHOTO.indexOf(id) >= 0; viewer.night = 0; viewer.pano = null; viewer.panos = [];
     var nb = dlg.querySelector('[data-fx="night"]'); if (nb) nb.setAttribute('aria-pressed', 'false');
-    if (viewer.photo) fetch(FOTO + encodeURIComponent(id) + '/punkty.json?v=1797269210').then(function (r) { return r.ok ? r.json() : []; }).then(function (pts) {
+    if (viewer.photo) fetch(FOTO + encodeURIComponent(id) + '/punkty.json?v=1797270210').then(function (r) { return r.ok ? r.json() : []; }).then(function (pts) {
       var cnt = {}; pts.forEach(function (p) { cnt[p.n] = (cnt[p.n] || 0) + 1; });
       var seen = {}; viewer.panos = pts.map(function (p, i) { seen[p.n] = (seen[p.n] || 0) + 1; var lab = /salon/i.test(p.n) ? 'Salon' : p.n + (cnt[p.n] > 1 ? ' ' + seen[p.n] : '');
-        return { label: lab, src: FOTO + encodeURIComponent(id) + '/pano-' + i + '.jpg?v=1797269210', x: p.x, z: p.z }; });
+        return { label: lab, src: FOTO + encodeURIComponent(id) + '/pano-' + i + '.jpg?v=1797270210', x: p.x, z: p.z }; });
       dlg.dispatchEvent(new Event('n75:photo'));
     }).catch(function () {});
     dlg.dispatchEvent(new Event('n75:photo'));
-    fetch(BASE + encodeURIComponent(id) + '.json?v=1797269210').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
+    fetch(BASE + encodeURIComponent(id) + '.json?v=1797270210').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
       data = d; setLevels(); show(0); load.hidden = true; intro();
     }).catch(function () { load.textContent = 'Model 3D tego lokalu jest w przygotowaniu.'; });
     setTimeout(function () { var x = dlg.querySelector('.dh__x'); if (x) x.focus({ preventScroll: true }); }, 50);
   }
-  var PHOTO = ['M4.03'], FOTO = 'assets/img/3d-foto/';
-  function endWalkExt() { if (viewer) { viewer.walk = null; viewer.pano = null; } if (dlg) { dlg.classList.remove('is-walk'); var wb = dlg.querySelector('[data-cam="walk"]'); if (wb) wb.textContent = 'Spacer'; var hn = dlg.querySelector('.dh__hint'); if (hn && dlg.dataset.hint) hn.textContent = dlg.dataset.hint; } }
+  var PHOTO = ['M4.03'], FOTO = 'assets/img/3d-foto/', CUR_ID = null;
+  function endWalkExt() { if (viewer) { viewer.walk = null; viewer.pano = null; } if (dlg) { dlg.classList.remove('is-walk'); var wb = dlg.querySelector('[data-cam="walk"]'); if (wb) wb.textContent = 'Spacer'; var wl2 = dlg.querySelector('.dh__win'); if (wl2) wl2.hidden = true; var hn = dlg.querySelector('.dh__hint'); if (hn && dlg.dataset.hint) hn.textContent = dlg.dataset.hint; } }
   function close() { if (!dlg) return; stopSpin(); stopAnim(); endWalkExt(); dlg.classList.remove('is-open'); document.body.classList.remove('dh-open'); }
   window.N75Doll = { open: open, close: close, has: function (id) { return (window.N75_3D || []).indexOf(id) >= 0; }, _model: model, _Viewer: Viewer };
 })();
