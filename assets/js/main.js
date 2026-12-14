@@ -509,8 +509,8 @@
   var all = units.concat(uslugi);  // wyszukiwarka: mieszkania i lokale usługowe z parteru
   function isShop(u) { return u.floor === 0; }
   var out = $('#units-out');
-  // /nowa i /en: domyślnie kafle z miniaturą rzutu, tabela jako opcja
-  var state = { rooms: [], area: '', floor: '', budget: '', avail: false, view: document.documentElement.hasAttribute('data-k3b') ? 'tiles' : 'table', sort: 'id', dir: 1, all: false };
+  // domyślnie tabela (lista), kafle jako opcja
+  var state = { rooms: [], area: '', floor: '', budget: '', avail: false, view: 'table', sort: 'id', dir: 1, all: false };
   var PAGE = 14;
   var moreBtn = $('#f-more');
   moreBtn.addEventListener('click', function () { state.all = true; render(); });
@@ -571,7 +571,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1797265424" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1797267210" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
