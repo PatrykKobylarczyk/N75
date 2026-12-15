@@ -800,3 +800,14 @@ html[data-k3b] .section--dark .sec-head .sec-head__t { color: rgba(247, 243, 236
 html[data-k3b] .sec-head:has(.sec-head__t) .line { height: 1px; background: currentColor; opacity: .25; }
 html[data-k3b] #styl .arka-kick { display: none; }
 html[data-k3b] #styl .sec-head { margin-bottom: clamp(18px, 2.4vw, 30px); }
+
+/* ---------- /nowa: numery sekcji jak odlewana cyfra z brązu – grube, okrągłe, metaliczne (12.2026) ---------- */
+html[data-k3b]:not([data-k4]):not([data-k5]):not([data-k6]) .sec-head .num {
+  font-family: "Outfit", "Jost", sans-serif !important; font-weight: 700 !important; letter-spacing: .01em !important;
+  font-size: clamp(50px, 5.6vw, 84px) !important;
+  background: linear-gradient(165deg, #d9b08a 0%, #a8714a 22%, #6e4329 45%, #4f2f1d 55%, #8f5e3c 72%, #c08c63 88%, #7a4d31 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent !important; -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 1px 0 rgba(255, 246, 232, .55)) drop-shadow(0 3px 3px rgba(58, 34, 20, .32)); }
+html[data-k3b] .section--dark .sec-head .num {
+  background: linear-gradient(165deg, #f0cfa8 0%, #c8915f 30%, #8f5e3c 55%, #d6a273 80%, #a06d45 100%);
+  -webkit-background-clip: text; background-clip: text; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .45)); }
