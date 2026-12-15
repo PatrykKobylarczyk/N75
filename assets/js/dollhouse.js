@@ -1395,18 +1395,18 @@
     // fotorealizm – na razie lokal próbny (lista w PHOTO); zdjęcia 360° z Blendera: assets/img/3d-foto/<ID>/
     viewer.photo = PHOTO.indexOf(id) >= 0; viewer.night = 0; viewer.pano = null; viewer.panos = [];
     var nb = dlg.querySelector('[data-fx="night"]'); if (nb) nb.setAttribute('aria-pressed', 'false');
-    if (viewer.photo) fetch(FOTO + encodeURIComponent(id) + '/punkty.json?v=1797274210').then(function (r) { return r.ok ? r.json() : []; }).then(function (pts) {
+    if (viewer.photo) fetch(FOTO + encodeURIComponent(id) + '/punkty.json?v=1797274710').then(function (r) { return r.ok ? r.json() : []; }).then(function (pts) {
       // punkty tej samej nazwy leżące blisko siebie = jedno pomieszczenie („Pokój 1”, „Pokój 2”…)
       var grp = pts.map(function (p, i) { return i; }), root = function (i) { while (grp[i] !== i) i = grp[i]; return i; };
       pts.forEach(function (a, i) { pts.forEach(function (b, j) { if (j > i && a.n === b.n && Math.hypot(a.x - b.x, a.z - b.z) < 2.9) grp[root(j)] = root(i); }); });
       var base = function (n) { return /salon/i.test(n) ? 'Salon' : /komunikacja/i.test(n) ? 'Hol' : n; }, nr = {}, cntB = {};
       pts.forEach(function (p, i) { var r = root(i); if (!(r in nr)) { var b = base(p.n); cntB[b] = (cntB[b] || 0) + 1; nr[r] = cntB[b]; } });
       viewer.panos = pts.map(function (p, i) { var b = base(p.n), lab = b + (cntB[b] > 1 ? ' ' + nr[root(i)] : '');
-        return { label: lab, src: FOTO + encodeURIComponent(id) + '/pano-' + i + '.jpg?v=1797274210', x: p.x, z: p.z }; });
+        return { label: lab, src: FOTO + encodeURIComponent(id) + '/pano-' + i + '.jpg?v=1797274710', x: p.x, z: p.z }; });
       dlg.dispatchEvent(new Event('n75:photo'));
     }).catch(function () {});
     dlg.dispatchEvent(new Event('n75:photo'));
-    fetch(BASE + encodeURIComponent(id) + '.json?v=1797274210').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
+    fetch(BASE + encodeURIComponent(id) + '.json?v=1797274710').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
       data = d; setLevels(); show(0); load.hidden = true; intro();
     }).catch(function () { load.textContent = 'Model 3D tego lokalu jest w przygotowaniu.'; });
     setTimeout(function () { var x = dlg.querySelector('.dh__x'); if (x) x.focus({ preventScroll: true }); }, 50);
