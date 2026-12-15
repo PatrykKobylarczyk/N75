@@ -102,6 +102,7 @@ window.N75_EN = Object.assign(window.N75_EN || {}, {
   "Przewiń do opisu inwestycji": "Scroll to the description of the development",
   "Łódź · Narutowicza 75": "Łódź · Narutowicza 75",
   "Nowoczesna klasyka": "Modern classic",
+  "Nowoczesna klasyka na pokolenia": "A modern classic for generations",
   "Architektura inspirowana najlepszymi tradycjami luksusowego modernizmu lat 30. Szlachetne materiały, wysokie przestrzenie i wyjątkowe części wspólne – basen, jacuzzi, siłownia. W samym sercu Łodzi, vis-à-vis parku im. Staszica.": "Architecture inspired by the finest traditions of 1930s luxury modernism. Fine materials, generous ceiling heights and exceptional shared spaces – a pool, a jacuzzi and a gym. In the very heart of Łódź, opposite Staszic Park.",
 
   /* ---------- 01 inwestycja ---------- */
