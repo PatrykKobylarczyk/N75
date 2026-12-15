@@ -43,6 +43,7 @@ window.N75_EN = Object.assign(window.N75_EN || {}, {
   "Prywatna szkoła podstawowa Montessori, ul. Rewolucji 1905 r.": "Private Montessori primary school, Rewolucji 1905 r. Street",
   "Żłobek (Narutowicza 78A) i przedszkole (Wierzbowa 40) przy najbliższym skrzyżowaniu": "Nursery (Narutowicza 78A) and kindergarten (Wierzbowa 40) at the nearest crossroads",
   "Wybór mieszkań": "Choose an apartment",
+  "Szkoła Podstawowa Stowarzyszenia Oświatowego Twoja Szkoła im. Marii Montessori, Rewolucji 1905 r. 67": "Maria Montessori Primary School of the Twoja Szkoła Educational Association, Rewolucji 1905 r. 67",
   "Kultura, restauracje i usługi w zasięgu spaceru – Teatr Wielki, Filharmonia, EC1, ul. Piotrkowska": "Culture, restaurants and services within walking distance – the Grand Theatre, the Philharmonic, EC1, Piotrkowska Street",
   "Lokalizacja – Narutowicza, park Staszica, ciche centrum": "Location – Narutowicza, Staszic Park, the quiet centre",
   "Spacer (wizualizacja) · przeciągnij, aby się rozejrzeć · stuknij krąg na podłodze lub W / strzałka, aby przejść · kółko: przybliżenie": "Walkthrough (visualisation) · drag to look around · tap a floor circle or press W / arrow to move · wheel: zoom",
