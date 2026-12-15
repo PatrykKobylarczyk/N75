@@ -1129,7 +1129,7 @@
             if (k < 1) requestAnimationFrame(step); else { cur.tex = tex; cur.next = null; cur.i = i; cur.hot = null; setMarks(); paintPhoto(); viewer.draw(); } };
           requestAnimationFrame(step); return;
         }
-        viewer.pano = { tex: tex, i: i, yaw: keepYaw != null ? keepYaw : (viewer.walk ? viewer.walk.yaw : Math.PI), pitch: -0.12, fov: 1.25 };
+        viewer.pano = { tex: tex, i: i, yaw: keepYaw != null ? keepYaw : (viewer.walk ? viewer.walk.yaw : Math.PI), pitch: -0.12, fov: cv.clientHeight > cv.clientWidth * 1.1 ? 1.75 : 1.25 };   // pionowy ekran telefonu: szersze pole widzenia
         setMarks(); dlg.querySelector('.dh__hint').textContent = HINT_PANO; paintPhoto(); viewer.draw();
       });
     }
@@ -1265,6 +1265,7 @@
       var k = Object.keys(pts);
       if (drag.two && k.length >= 2) {
         var a = pts[k[0]], b = pts[k[1]], d = Math.hypot(a[0] - b[0], a[1] - b[1]), m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2];
+        if (viewer.pano) { var pz2 = viewer.pano; if (drag.pf == null) { drag.pf = pz2.fov; drag.pd = d; } pz2.fov = Math.max(0.45, Math.min(1.9, drag.pf * drag.pd / d)); drag.pm = 99; req(); return; }   // szczypanie w spacerze 360° = przybliżenie
         viewer.panBy(m[0] - drag.m[0], m[1] - drag.m[1]); drag.m = m;
         var q = rel(m[0], m[1]); viewer.zoomAt(drag.z * d / drag.d, q[0], q[1]);
       } else if (!drag.two && viewer.pano) {
@@ -1304,7 +1305,7 @@
     cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
     cv.addEventListener('wheel', function (e) {
       e.preventDefault(); stopSpin(); stopAnim();
-      if (viewer.pano) { viewer.pano.fov = Math.max(0.45, Math.min(1.75, viewer.pano.fov * Math.exp(e.deltaY * 0.001))); req(); return; }
+      if (viewer.pano) { viewer.pano.fov = Math.max(0.45, Math.min(1.9, viewer.pano.fov * Math.exp(e.deltaY * 0.001))); req(); return; }
       if (viewer.walk) { var w = viewer.walk, st = Math.max(-0.5, Math.min(0.5, -e.deltaY * 0.004)); moveBy(Math.sin(w.yaw) * st, Math.cos(w.yaw) * st); req(); return; }
       var q = rel(e.clientX, e.clientY);
       if (e.ctrlKey) viewer.zoomAt(viewer.zoom * Math.exp(-e.deltaY * 0.01), q[0], q[1]); // gest szczypania na gładziku
@@ -1394,18 +1395,18 @@
     // fotorealizm – na razie lokal próbny (lista w PHOTO); zdjęcia 360° z Blendera: assets/img/3d-foto/<ID>/
     viewer.photo = PHOTO.indexOf(id) >= 0; viewer.night = 0; viewer.pano = null; viewer.panos = [];
     var nb = dlg.querySelector('[data-fx="night"]'); if (nb) nb.setAttribute('aria-pressed', 'false');
-    if (viewer.photo) fetch(FOTO + encodeURIComponent(id) + '/punkty.json?v=1797273210').then(function (r) { return r.ok ? r.json() : []; }).then(function (pts) {
+    if (viewer.photo) fetch(FOTO + encodeURIComponent(id) + '/punkty.json?v=1797274210').then(function (r) { return r.ok ? r.json() : []; }).then(function (pts) {
       // punkty tej samej nazwy leżące blisko siebie = jedno pomieszczenie („Pokój 1”, „Pokój 2”…)
       var grp = pts.map(function (p, i) { return i; }), root = function (i) { while (grp[i] !== i) i = grp[i]; return i; };
       pts.forEach(function (a, i) { pts.forEach(function (b, j) { if (j > i && a.n === b.n && Math.hypot(a.x - b.x, a.z - b.z) < 2.9) grp[root(j)] = root(i); }); });
       var base = function (n) { return /salon/i.test(n) ? 'Salon' : /komunikacja/i.test(n) ? 'Hol' : n; }, nr = {}, cntB = {};
       pts.forEach(function (p, i) { var r = root(i); if (!(r in nr)) { var b = base(p.n); cntB[b] = (cntB[b] || 0) + 1; nr[r] = cntB[b]; } });
       viewer.panos = pts.map(function (p, i) { var b = base(p.n), lab = b + (cntB[b] > 1 ? ' ' + nr[root(i)] : '');
-        return { label: lab, src: FOTO + encodeURIComponent(id) + '/pano-' + i + '.jpg?v=1797273210', x: p.x, z: p.z }; });
+        return { label: lab, src: FOTO + encodeURIComponent(id) + '/pano-' + i + '.jpg?v=1797274210', x: p.x, z: p.z }; });
       dlg.dispatchEvent(new Event('n75:photo'));
     }).catch(function () {});
     dlg.dispatchEvent(new Event('n75:photo'));
-    fetch(BASE + encodeURIComponent(id) + '.json?v=1797273210').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
+    fetch(BASE + encodeURIComponent(id) + '.json?v=1797274210').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
       data = d; setLevels(); show(0); load.hidden = true; intro();
     }).catch(function () { load.textContent = 'Model 3D tego lokalu jest w przygotowaniu.'; });
     setTimeout(function () { var x = dlg.querySelector('.dh__x'); if (x) x.focus({ preventScroll: true }); }, 50);

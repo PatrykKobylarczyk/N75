@@ -2592,3 +2592,31 @@ html[data-bez-cen] .lang-switch { display: none !important; }
 .dh__foot, .dh__foot * { font-size: 10.5px !important; line-height: 1.5 !important; letter-spacing: .06em; }
 .dh__foot { padding: 6px 24px 12px; }
 .dh__hint { text-transform: uppercase; }
+
+/* Model 3D i spacer 360° na telefonie: obraz na cały ekran, przyciski w jednym przewijanym rzędzie */
+@media (max-width: 700px) {
+  .dh__in { width: 100vw; height: 100vh; height: 100dvh; }
+  .dh__bar { padding: 10px 14px 6px; }
+  .dh__eyebrow { display: none; }
+  .dh__t { font-size: 22px; }
+  .dh__x { width: 38px; height: 38px; }
+  .dh__foot { padding: 6px 14px calc(8px + env(safe-area-inset-bottom)); gap: 4px; }
+  .dh__hint { font-size: 9px; line-height: 1.5; }
+  .dh__note { font-size: 9px; }
+  .dh__tools { top: 10px; bottom: auto; right: 10px; max-width: none; flex-wrap: nowrap; gap: 6px; }
+  .dh__tools .chip, .dh__photo .chip { padding: 7px 12px; font-size: 10px; letter-spacing: .12em; }
+  .dh__photo { left: 0; right: 0; bottom: 0; max-width: none; flex-wrap: nowrap; overflow-x: auto; gap: 6px;
+    padding: 18px 12px 10px; scrollbar-width: none; -webkit-overflow-scrolling: touch; overscroll-behavior-x: contain; }
+  .dh__photo::-webkit-scrollbar { display: none; }
+  .dh__photo .chip { flex: 0 0 auto; white-space: nowrap; }
+  /* w spacerze 360°: bez paska nazwy i opisu sterowania – całe miejsce dla zdjęcia */
+  .dh.is-pano .dh__bar { position: absolute; top: 0; left: 0; right: 0; z-index: 3; padding: 10px 12px; background: linear-gradient(rgba(0,0,0,.32), transparent); pointer-events: none; }
+  .dh.is-pano .dh__bar > * { pointer-events: auto; }
+  .dh.is-pano .dh__t { color: #fff; font-size: 18px; text-shadow: 0 1px 6px rgba(0,0,0,.35); }
+  .dh.is-pano .dh__x { background: rgba(247, 243, 236, .9); }
+  .dh.is-pano .dh__in { position: relative; }
+  .dh.is-pano .dh__foot { display: none; }
+  .dh.is-pano .dh__tools { display: none; }
+  .dh.is-pano .dh__photo { background: linear-gradient(transparent, rgba(0,0,0,.35)); padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
+  .dh.is-pano .dh__stage::after { content: "Wizualizacja poglądowa"; position: absolute; top: 58px; left: 14px; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.8); text-shadow: 0 1px 4px rgba(0,0,0,.4); pointer-events: none; }
+}
