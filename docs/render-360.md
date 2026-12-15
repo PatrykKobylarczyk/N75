@@ -26,3 +26,20 @@ Sufit z oczkami, fizyczne niebo (Nishita) i słońce o miękkiej tarczy, teren p
 
 Skany prawdziwych materiałów ze standardu wykończenia (zdjęcia/próbki od dostawców), modele 3D mebli projektantów (glTF),
 panorama z drona za oknami (z wysokości i w kierunku okien lokalu), dekoracje (rośliny, książki, tekstylia).
+
+## Spacer fotograficzny (siatka panoram)
+
+`GRID=1` rozmieszcza punkty mniej więcej co 2 m w całym mieszkaniu (z dala od mebli i ścian) i renderuje panoramę w każdym z nich.
+W lokalach z listy `PHOTO` w `dollhouse.js` przycisk „Spacer” otwiera te zdjęcia zamiast modelu czasu rzeczywistego.
+Przejście do kolejnego punktu: krąg na podłodze, klawisz W / strzałka, przyciski pomieszczeń.
+
+```
+UNIT_JSON=assets/data/3d/M4.03.json ENV_IMG=otoczenie-foto.jpg GRID=1 SUN_EL=13 SUN_E=3.2 EXPO=1.0 SUN_AZ=180 \
+  python3 tools/render3d/build_scene.py M4.03-mesh.json wynik 2048 32
+```
+
+- Wystrój: oświetlenie 2700 K (oczka, lampy wiszące, stojące i nocne), zasłony, rośliny, poduszki, obrazy.
+- `POPRAWKA='8:3.78,9.16'` przesuwa jeden punkt i renderuje tylko jego.
+- Widok za oknem (`ENV_IMG`) pochodzi ze zdjęć z drona: `photos2equi.py` z ustawieniami w `zdjecia-okno.json`, z makietą 3D poniżej horyzontu.
+  Alternatywnie można użyć samej makiety: `env_capture.py` (korzysta z `window.N75MkEnv` w `makieta.js`), a potem `cube2equi.py`.
+- Czas renderu: około 7 min na panoramę na 2 rdzeniach CPU.

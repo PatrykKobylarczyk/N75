@@ -619,14 +619,14 @@
     var tgt = [cam.tx, cam.ty, cam.tz], dd = cam.dist * (W < H ? 1.45 : 1);
     EYE = [tgt[0] + Math.cos(cam.el) * Math.sin(cam.az) * dd, tgt[1] + Math.sin(cam.el) * dd, tgt[2] + Math.cos(cam.el) * Math.cos(cam.az) * dd];
     var fov = W < H ? 0.9 : 0.62, NEAR = 1, FAR = 1600;
-    if (VIEW) { EYE = VIEW.eye.slice(); var yw = VIEW.yaw, pt = VIEW.pitch; tgt = [EYE[0] + Math.cos(pt) * Math.sin(yw) * 10, EYE[1] + Math.sin(pt) * 10, EYE[2] + Math.cos(pt) * Math.cos(yw) * 10]; fov = W < H ? 1.25 : 1.0; NEAR = 0.25; }
-    VP = mul(persp(fov, W / H, NEAR, FAR), look(EYE, tgt, [0, 1, 0]));
+    if (VIEW) { EYE = VIEW.eye.slice(); var yw = VIEW.yaw, pt = VIEW.pitch; tgt = [EYE[0] + Math.cos(pt) * Math.sin(yw) * 10, EYE[1] + Math.sin(pt) * 10, EYE[2] + Math.cos(pt) * Math.cos(yw) * 10]; fov = VIEW.fov || (W < H ? 1.25 : 1.0); NEAR = 0.25; }
+    VP = VIEW && VIEW.dir ? mul(persp(fov, W / H, NEAR, FAR), look(EYE, [EYE[0] + VIEW.dir[0], EYE[1] + VIEW.dir[1], EYE[2] + VIEW.dir[2]], VIEW.up)) : mul(persp(fov, W / H, NEAR, FAR), look(EYE, tgt, [0, 1, 0]));
     var sun = sunDir(), Rs = 95, se = [sun[0] * 200, sun[1] * 200, sun[2] * 200];
     var LM = mul(ortho(-Rs, Rs, -Rs, Rs, 20, 420), look(se, [0, 8, 0], [0, 1, 0]));
     var cutF = VIEW ? -1 : SEL;
-    var list = [SCN.env].concat(SCN.floors.filter(function (o, i) { return cutF < 0 || i < cutF; }).map(function (o) { return o.op; }));
+    var list = [SCN.env].concat(VIEW && VIEW.envOnly ? [] : SCN.floors.filter(function (o, i) { return cutF < 0 || i < cutF; }).map(function (o) { return o.op; }));
     if (cutF >= 0 && SCN.cut) list.push(SCN.cut.op);
-    var glist = SCN.floors.filter(function (o, i) { return cutF < 0 || i < cutF; }).map(function (o) { return o.gl; });
+    var glist = VIEW && VIEW.envOnly ? [] : SCN.floors.filter(function (o, i) { return cutF < 0 || i < cutF; }).map(function (o) { return o.gl; });
     if (cutF >= 0 && SCN.cut) glist.push(SCN.cut.gl, SCN.cut.u);
     // cienie
     gl.bindFramebuffer(gl.FRAMEBUFFER, fb); gl.viewport(0, 0, SS, SS); gl.clear(gl.DEPTH_BUFFER_BIT); gl.enable(gl.DEPTH_TEST); gl.colorMask(false, false, false, false);
@@ -775,6 +775,16 @@
     wv.querySelector('[data-wx]').onclick = function () { VIEW = null; wv.hidden = true; root.classList.remove('is-window'); draw(); };
     draw();
   }
+  // otoczenie widziane z punktu (np. środka mieszkania na jego wysokości): 6 kadrów 90° bez bryły N75 – tło za oknami we wnętrzu 3D
+  window.N75MkEnv = { ready: function () { return !!(D && SCN.env); }, unit: function (id) { return (D.units[id] || []).map(function (L) { return { f: L.f, p: L.p, z0: D.floors[L.f].z0 }; }); },
+    cube: function (eye, size) {
+      var old = { w: cv.style.width, h: cv.style.height, pos: cv.style.position }, keep = VIEW, out = [];
+      cv.style.width = size + 'px'; cv.style.height = size + 'px';
+      var F = [[[1, 0, 0], [0, -1, 0]], [[-1, 0, 0], [0, -1, 0]], [[0, 1, 0], [0, 0, 1]], [[0, -1, 0], [0, 0, -1]], [[0, 0, 1], [0, -1, 0]], [[0, 0, -1], [0, -1, 0]]];
+      F.forEach(function (f) { VIEW = { eye: eye, yaw: 0, pitch: 0, fov: Math.PI / 2, dir: f[0], up: f[1].map(function (v) { return -v; }), envOnly: true }; draw(); out.push(cv.toDataURL('image/jpeg', 0.92)); });
+      VIEW = keep; cv.style.width = old.w; cv.style.height = old.h; draw();
+      return out;
+    } };
   function showCard(id) {
     var u = UNITS[id]; if (!u) return;
     card.innerHTML = '<button class="mk3d__cx" type="button" aria-label="Zamknij">×</button><span class="caps bronze">' + NAMES[u.floor] + '</span><h3 class="display">' + id + '</h3>' +
