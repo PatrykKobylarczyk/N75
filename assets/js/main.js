@@ -571,7 +571,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1797278510" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1797278610" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
@@ -1224,7 +1224,19 @@
     var inView = true;
     v.addEventListener('playing', function () { v.classList.add('is-playing'); });
     if (!v.paused && v.currentTime > 0) v.classList.add('is-playing');
-    var play = function () { if (!inView) return; var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+    var root = document.documentElement, held = root.classList.contains('intro-on');
+    var play = function () { if (!inView || held) return; var p = v.play(); if (p && p.catch) p.catch(function () {}); };
+    // film zawsze od początku: czeka za ekranem powitalnym i rusza od 0 s dopiero po jego zniknięciu
+    var restart = function () { try { v.currentTime = 0; } catch (e) {} play(); };
+    if (held) {
+      v.pause(); try { v.currentTime = 0; } catch (e) {}
+      new MutationObserver(function (m, o) { if (!root.classList.contains('intro-on')) { o.disconnect(); held = false; restart(); } }).observe(root, { attributes: true, attributeFilter: ['class'] });
+      v.addEventListener('play', function () { if (held) v.pause(); });
+    }
+    // ponowne otwarcie strony (przeglądarka w Messengerze/Instagramie, powrót z innej aplikacji, „wstecz”): też od początku
+    window.addEventListener('pageshow', function (e) { if (e.persisted) restart(); });
+    var hiddenAt = 0;
+    document.addEventListener('visibilitychange', function () { if (document.hidden) { hiddenAt = Date.now(); return; } if (hiddenAt && Date.now() - hiddenAt > 15000 && window.scrollY < innerHeight) restart(); });
     play();
     v.addEventListener('loadeddata', play); v.addEventListener('canplay', play);
     ['touchstart', 'touchend', 'pointerdown', 'pointerup', 'click', 'scroll', 'keydown'].forEach(function (ev) {
