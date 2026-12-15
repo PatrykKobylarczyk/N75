@@ -2620,3 +2620,13 @@ html[data-bez-cen] .lang-switch { display: none !important; }
   .dh.is-pano .dh__photo { background: linear-gradient(transparent, rgba(0,0,0,.35)); padding-bottom: calc(12px + env(safe-area-inset-bottom)); }
   .dh.is-pano .dh__stage::after { content: "Wizualizacja poglądowa"; position: absolute; top: 58px; left: 14px; font-size: 9px; letter-spacing: .14em; text-transform: uppercase; color: rgba(255,255,255,.8); text-shadow: 0 1px 4px rgba(0,0,0,.4); pointer-events: none; }
 }
+
+/* cytat „arka”: szkic rysowany czystą linią (ten sam mechanizm co pierzeja) zamiast rastrowego szkicu */
+.arka__bg.draw__stage { opacity: .5; max-height: none; aspect-ratio: 1100 / 880; position: absolute; margin: 0; }
+@media (max-width: 900px) { .arka__bg.draw__stage { position: relative; margin: 18px -6% 0; } }
+.arka__bg.draw__stage .draw__lines path { stroke-width: 1.6; }
+@media (max-width: 760px) { .arka__bg.draw__stage { opacity: .6; } }
+/* pasek filarów: podpis aktywnej zakładki widoczny także po zatrzymaniu (ciemne tło) */
+.values.is-paused .values__nav span.is-on, .values__track.is-paused .values__nav span.is-on { color: #d08a63 !important; }
+/* nagłówek udogodnień „Basen | Sauna | Siłownia” w jednej linii na szerszych ekranach */
+@media (min-width: 901px) { .h2--pipes { white-space: nowrap; font-size: clamp(20px, 2.1vw, 32px) !important; } }

@@ -193,7 +193,7 @@
     }
 
     // spójna numeracja: menu i nagłówki sekcji mają te same numery i nazwy
-    var ORDER = [['#inwestycja', 'Idea N75'], ['#wnetrza', 'Wnętrza'], ['#zespol', 'Zespół'], ['#architektura', 'Architektura'], ['#udogodnienia', 'Udogodnienia'], ['#mieszkania', 'Mieszkania'], ['#lokalizacja', 'Lokalizacja'], ['#kontakt', 'Kontakt']];
+    var ORDER = [['#inwestycja', 'Idea N75'], ['#wnetrza', 'Wnętrza'], ['#zespol', 'Zespół'], ['#architektura', 'Architektura'], ['#udogodnienia', 'Udogodnienia'], ['#mieszkania', 'Wybór mieszkań'], ['#lokalizacja', 'Lokalizacja'], ['#kontakt', 'Kontakt']];
     var nav = $('.drawer__nav');
     if (nav) ORDER.forEach(function (o, i) {
       var a = $('a[href="' + o[0] + '"]', nav); if (!a) return;
@@ -225,7 +225,7 @@
 
     // cytat w sekcji Idea: poprawne polskie cudzysłowy; pierzeja: jedno zdanie zamiast słów rozrzuconych po rysunku
     var pz = $('.pierzeja');
-    if (pz && !$('.pierzeja__title', pz)) pz.insertAdjacentHTML('afterbegin', '<p class="wrap display pierzeja__title">Łódzki modernizm pisze nowy rozdział.</p>');
+    if (pz && !$('.pierzeja__title', pz)) pz.insertAdjacentHTML('afterbegin', '<p class="wrap display pierzeja__title">Piszemy nowy rozdział łódzkiego modernizmu.</p>');
 
     // ulubione: pływający przycisk do porównania
     var fab = document.createElement('a'); fab.className = 'cmp-fab caps'; fab.href = 'porownaj.html'; fab.hidden = true;

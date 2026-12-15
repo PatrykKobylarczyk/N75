@@ -2,7 +2,7 @@
    bez narzędzia (ołówek ukryty); odtwarzane przy każdym wejściu na ekran. Kreski: assets/data/szkic-n75-kreski.json (z samego rysunku). */
 (function () {
   'use strict';
-  var img = document.querySelector('.arka__bg'); if (!img || !window.IntersectionObserver) return;
+  var img = document.querySelector('img.arka__bg'); if (!img || !window.IntersectionObserver) return;
   var host = img.parentElement;
   var view = document.createElement('canvas'); view.className = 'olowek-cv'; view.setAttribute('aria-hidden', 'true');
   var pencil = document.createElement('div'); pencil.className = 'olowek'; pencil.setAttribute('aria-hidden', 'true');
