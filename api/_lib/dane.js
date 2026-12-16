@@ -28,10 +28,10 @@ const HEAD = [].concat(
    'Data i czas, od których obowiązuje cena 1 m2 powierzchni użytkowej ' + LOK,
    'Cena ' + LOK + ' lub ich części będących przedmiotem umowy', 'Data i czas, od których obowiązuje cena ' + LOK + ' lub ich części'],
   ['Rodzaj pomieszczenia przynależnego, ' + OPP, 'Identyfikator pomieszczenia przynależnego, ' + OPP, 'Cena pomieszczenia przynależnego, ' + OPP,
-   'Data i czas, od których obowiązuje cena pomieszczenia przynależnego, ' + OPP, 'Identyfikator ' + LOK],
+   'Data i czas, od których obowiązuje cena pomieszczenia przynależnego, ' + OPP, 'Identyfikator lokalu mieszkalnego albo domu jednorodzinnego dla pomieszczenia przynależnego'],
   ['Wyszczególnienie praw niezbędnych do korzystania z ' + LOK, 'Wartość praw niezbędnych do korzystania z ' + LOK,
-   'Data i czas, od których obowiązuje wartość praw niezbędnych do korzystania z ' + LOK, 'Identyfikator ' + LOK],
-  ['Wyszczególnienie rodzaju ' + SW, 'Wartość ' + SW, 'Data i czas, od których obowiązuje wartość ' + SW, 'Identyfikator ' + LOK]
+   'Data i czas, od których obowiązuje wartość praw niezbędnych do korzystania z ' + LOK, 'Identyfikator lokalu mieszkalnego albo domu jednorodzinnego dla prawa niezbędnego'],
+  ['Wyszczególnienie rodzaju ' + SW, 'Wartość ' + SW, 'Data i czas, od których obowiązuje wartość ' + SW, 'Identyfikator lokalu mieszkalnego albo domu jednorodzinnego dla innego świadczenia']
 );
 if (HEAD.length !== 48) throw new Error('Struktura: ' + HEAD.length + ' kolumn zamiast 48');
 
