@@ -75,7 +75,7 @@
     [/^Kontakt w sprawie apartamentu (.+)$/, function (m) { return 'Enquiry about apartment ' + m[1]; }],
     [/^Rzut apartamentu (\S+)\. Na widoku całego piętra kliknij inny lokal, aby otworzyć jego kartę\.$/, function (m) { return 'Floor plan of apartment ' + m[1] + '. In the whole-floor view, click another unit to open its page.'; }],
     [/^Lokal (\S+) nie istnieje w ofercie N75\.$/, function (m) { return 'Unit ' + m[1] + ' is not part of the N75 offer.'; }],
-    [/^(Loggia|Taras) (.+)$/, function (m) { return (m[1] === 'Taras' ? 'Terrace ' : 'Loggia ') + m[2]; }],
+    [/^(Loggia|Taras zielony na dachu|Taras na dachu|Taras) (.+)$/, function (m) { return m[0].replace(/Taras zielony na dachu/g, 'Green roof terrace').replace(/Taras na dachu/g, 'Roof terrace').replace(/Taras/g, 'Terrace'); }],
     [/^([\d,.]+ m²) \+ ([\d,.]+ m²) (.+)$/, function (m) { return m[1] + ' + ' + m[2] + ' ' + T(m[3]); }],
     [/^(\d{1,2}) (stycznia|lutego|marca|kwietnia|maja|czerwca|lipca|sierpnia|września|października|listopada|grudnia) (\d{4})$/, function (m) { return m[1] + ' ' + MON_EN[MON.indexOf(m[2])] + ' ' + m[3]; }],
     [/^(I{1,3}|IV) kw\.(?: (\d{4}))?$/, function (m) { return 'Q' + ROMAN[m[1]] + (m[2] ? ' ' + m[2] : ''); }],
