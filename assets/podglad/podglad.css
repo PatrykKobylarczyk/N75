@@ -818,3 +818,8 @@ html[data-k3b].js .reveal { transform: translateY(14px); transition-duration: .7
   html *, html *::before, html *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
   .has-px, [data-px] { transform: none !important; }
 }
+
+/* ---------- /nowa: wygodniejsza długość linii (ok. 65–70 znaków) w dłuższych akapitach ---------- */
+html[data-k3b] .arch-intro__p, html[data-k3b] #architektura p:not(.display):not(.caps), html[data-k3b] .loc-p, html[data-k3b] .mk__note { max-width: 34em; }
+html[data-k3b] main .section p.lead { max-width: 30em; }
+html[data-k3b] .legal-note { max-width: 46em; }
