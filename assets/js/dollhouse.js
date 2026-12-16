@@ -1395,23 +1395,23 @@
     // fotorealizm – na razie lokal próbny (lista w PHOTO); zdjęcia 360° z Blendera: assets/img/3d-foto/<ID>/
     viewer.photo = PHOTO.indexOf(id) >= 0; viewer.night = 0; viewer.pano = null; viewer.panos = [];
     var nb = dlg.querySelector('[data-fx="night"]'); if (nb) nb.setAttribute('aria-pressed', 'false');
-    if (viewer.photo) fetch(FOTO + encodeURIComponent(id) + '/punkty.json?v=1797282610').then(function (r) { return r.ok ? r.json() : []; }).then(function (pts) {
+    if (viewer.photo) fetch(FOTO + encodeURIComponent(id) + '/punkty.json?v=1797283610').then(function (r) { return r.ok ? r.json() : []; }).then(function (pts) {
       // punkty tej samej nazwy leżące blisko siebie = jedno pomieszczenie („Pokój 1”, „Pokój 2”…)
       var grp = pts.map(function (p, i) { return i; }), root = function (i) { while (grp[i] !== i) i = grp[i]; return i; };
       pts.forEach(function (a, i) { pts.forEach(function (b, j) { if (j > i && a.n === b.n && (a.r != null ? a.r === b.r : Math.hypot(a.x - b.x, a.z - b.z) < 2.9)) grp[root(j)] = root(i); }); });   // r = numer pomieszczenia z renderu
       var base = function (n) { return /salon/i.test(n) ? 'Salon' : /komunikacja/i.test(n) ? 'Hol' : n; }, nr = {}, cntB = {};
       pts.forEach(function (p, i) { var r = root(i); if (!(r in nr)) { var b = base(p.n); cntB[b] = (cntB[b] || 0) + 1; nr[r] = cntB[b]; } });
       viewer.panos = pts.map(function (p, i) { var b = base(p.n), lab = b + (cntB[b] > 1 ? ' ' + nr[root(i)] : '');
-        return { label: lab, src: FOTO + encodeURIComponent(id) + '/pano-' + i + '.jpg?v=1797282610', x: p.x, z: p.z }; });
+        return { label: lab, src: FOTO + encodeURIComponent(id) + '/pano-' + i + '.jpg?v=1797283610', x: p.x, z: p.z }; });
       dlg.dispatchEvent(new Event('n75:photo'));
     }).catch(function () {});
     dlg.dispatchEvent(new Event('n75:photo'));
-    fetch(BASE + encodeURIComponent(id) + '.json?v=1797282610').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
+    fetch(BASE + encodeURIComponent(id) + '.json?v=1797283610').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
       data = d; setLevels(); show(0); load.hidden = true; intro();
     }).catch(function () { load.textContent = 'Model 3D tego lokalu jest w przygotowaniu.'; });
     setTimeout(function () { var x = dlg.querySelector('.dh__x'); if (x) x.focus({ preventScroll: true }); }, 50);
   }
-  var PHOTO = ['M4.08', 'M4.07', 'M4.06', 'M4.05', 'M4.04', 'M4.02', 'M4.01', 'M4.03'], FOTO = 'assets/img/3d-foto/', CUR_ID = null;
+  var PHOTO = ['M4.09', 'M4.08', 'M4.07', 'M4.06', 'M4.05', 'M4.04', 'M4.02', 'M4.01', 'M4.03'], FOTO = 'assets/img/3d-foto/', CUR_ID = null;
   function endWalkExt() { if (viewer) { viewer.walk = null; viewer.pano = null; } if (dlg) { dlg.classList.remove('is-walk'); var wb = dlg.querySelector('[data-cam="walk"]'); if (wb) wb.textContent = 'Spacer'; var wl2 = dlg.querySelector('.dh__win'); if (wl2) wl2.hidden = true; var hn = dlg.querySelector('.dh__hint'); if (hn && dlg.dataset.hint) hn.textContent = dlg.dataset.hint; } }
   function close() { if (!dlg) return; stopSpin(); stopAnim(); endWalkExt(); dlg.classList.remove('is-open'); document.body.classList.remove('dh-open'); }
   window.N75Doll = { open: open, close: close, has: function (id) { return (window.N75_3D || []).indexOf(id) >= 0; }, _model: model, _Viewer: Viewer };
