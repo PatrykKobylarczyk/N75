@@ -1133,6 +1133,15 @@
         setMarks(); dlg.querySelector('.dh__hint').textContent = HINT_PANO; paintPhoto(); viewer.draw();
       });
     }
+    // kierunek startowy: tam, gdzie najdalej widać (rzut na płasko po ścianach), czyli zwykle w głąb salonu i ku oknom
+    function openYaw(p) {
+      var B = (viewer.walkData && viewer.walkData.block) || [], D = [];
+      for (var k = 0; k < 48; k++) { var a = k / 48 * Math.PI * 2, d = 0.2;
+        for (; d < 12; d += 0.1) { var x = p.x + Math.sin(a) * d, z = p.z + Math.cos(a) * d; if (B.some(function (r) { return x > r[0] && x < r[2] && z > r[1] && z < r[3]; })) break; }
+        D.push(d); }
+      var best = 0, bs = -1; for (k = 0; k < 48; k++) { var sm = 0; for (var j = -5; j <= 5; j++) sm += Math.min(D[(k + j + 48) % 48], 8); if (sm > bs) { bs = sm; best = k; } }
+      return best / 48 * Math.PI * 2;
+    }
     // krok: najbliższy widoczny punkt w kierunku patrzenia (dir 1) lub za plecami (dir -1)
     function stepPano(dir) {
       var pz = viewer.pano; if (!pz || pz.next) return; var a = viewer.panos[pz.i], best = null, bs = 1e9;
@@ -1160,7 +1169,7 @@
     phBar.addEventListener('click', function (e) {
       var b = e.target.closest('[data-fx]'); if (!b) return;
       if (b.dataset.fx === 'night') { viewer.night = viewer.night ? 0 : 1; b.setAttribute('aria-pressed', String(!!viewer.night)); viewer.draw(); }
-      else if (b.dataset.fx === 'pano') openPano(+b.dataset.i);
+      else if (b.dataset.fx === 'pano') { var pi = +b.dataset.i; if (viewer.pano) viewer.pano.yaw = openYaw(viewer.panos[pi]); openPano(pi, openYaw(viewer.panos[pi])); }
       else if (b.dataset.fx === 'back') closePano();
     });
     dlg.addEventListener('n75:photo', paintPhoto);
@@ -1319,7 +1328,7 @@
         // start: punkt salonu najbliżej środka salonu, widok na okna (-Z)
         var S = viewer.panos.filter(function (p) { return p.label === 'Salon'; }), sx = 0, sz = 0; S.forEach(function (p) { sx += p.x / S.length; sz += p.z / S.length; });
         var best = 0, bs = 1e9; viewer.panos.forEach(function (p, i) { if (p.label !== 'Salon') return; var d = Math.hypot(p.x - sx, p.z - sz); if (d < bs) { bs = d; best = i; } });
-        openPano(best, Math.PI); return;
+        openPano(best, openYaw(viewer.panos[best])); return;
       }
       if (b.dataset.cam === 'walk') { if (viewer.walk) endWalk(); else startWalk(); return; }
       if (viewer.walk) endWalk();
@@ -1385,7 +1394,7 @@
       });
     });
   }
-  function open(id, label) {
+  function open(id, label, opts) {
     ensure();
     dlg.querySelector('.dh__t').textContent = label || id; CUR_ID = id;
     dlg.classList.add('is-open'); document.body.classList.add('dh-open');
@@ -1393,26 +1402,28 @@
     if (!viewer) { load.textContent = 'Ta przeglądarka nie obsługuje widoku 3D.'; return; }
     viewer.az = -0.62; viewer.el = 1.0; viewer.zoom = 1; viewer.pan = [0, 0]; stopAnim();
     // fotorealizm – na razie lokal próbny (lista w PHOTO); zdjęcia 360° z Blendera: assets/img/3d-foto/<ID>/
-    viewer.photo = PHOTO.indexOf(id) >= 0; viewer.night = 0; viewer.pano = null; viewer.panos = [];
+    viewer.photo = PHOTO.indexOf(id) >= 0; viewer.night = 0; viewer.pano = null; viewer.panos = []; viewer.autoWalk = !!(opts && opts.walk) && viewer.photo; if (viewer.autoWalk) data = null;
+    // „Spacer 360°” z podstrony lokalu: od razu wejście w spacer, gdy model i zdjęcia są gotowe
+    var tryAuto = function () { if (!viewer.autoWalk || !data || !viewer.panos || viewer.panos.length < 4) return; viewer.autoWalk = false; var wb = dlg.querySelector('[data-cam="walk"]'); if (wb) wb.click(); };
     var nb = dlg.querySelector('[data-fx="night"]'); if (nb) nb.setAttribute('aria-pressed', 'false');
-    if (viewer.photo) fetch(FOTO + encodeURIComponent(id) + '/punkty.json?v=1797284710').then(function (r) { return r.ok ? r.json() : []; }).then(function (pts) {
+    if (viewer.photo) fetch(FOTO + encodeURIComponent(id) + '/punkty.json?v=1797284810').then(function (r) { return r.ok ? r.json() : []; }).then(function (pts) {
       // punkty tej samej nazwy leżące blisko siebie = jedno pomieszczenie („Pokój 1”, „Pokój 2”…)
       var grp = pts.map(function (p, i) { return i; }), root = function (i) { while (grp[i] !== i) i = grp[i]; return i; };
       pts.forEach(function (a, i) { pts.forEach(function (b, j) { if (j > i && a.n === b.n && (a.r != null ? a.r === b.r : Math.hypot(a.x - b.x, a.z - b.z) < 2.9)) grp[root(j)] = root(i); }); });   // r = numer pomieszczenia z renderu
       var base = function (n) { return /salon/i.test(n) ? 'Salon' : /komunikacja/i.test(n) ? 'Hol' : n; }, nr = {}, cntB = {};
       pts.forEach(function (p, i) { var r = root(i); if (!(r in nr)) { var b = base(p.n); cntB[b] = (cntB[b] || 0) + 1; nr[r] = cntB[b]; } });
       viewer.panos = pts.map(function (p, i) { var b = base(p.n), lab = b + (cntB[b] > 1 ? ' ' + nr[root(i)] : '');
-        return { label: lab, src: FOTO + encodeURIComponent(id) + '/pano-' + i + '.jpg?v=1797284710', x: p.x, z: p.z }; });
-      dlg.dispatchEvent(new Event('n75:photo'));
+        return { label: lab, src: FOTO + encodeURIComponent(id) + '/pano-' + i + '.jpg?v=1797284810', x: p.x, z: p.z }; });
+      dlg.dispatchEvent(new Event('n75:photo')); tryAuto();
     }).catch(function () {});
     dlg.dispatchEvent(new Event('n75:photo'));
-    fetch(BASE + encodeURIComponent(id) + '.json?v=1797284710').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
-      data = d; setLevels(); show(0); load.hidden = true; intro();
+    fetch(BASE + encodeURIComponent(id) + '.json?v=1797284810').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
+      data = d; setLevels(); show(0); load.hidden = true; intro(); setTimeout(tryAuto, 50);
     }).catch(function () { load.textContent = 'Model 3D tego lokalu jest w przygotowaniu.'; });
     setTimeout(function () { var x = dlg.querySelector('.dh__x'); if (x) x.focus({ preventScroll: true }); }, 50);
   }
-  var PHOTO = ['M4.10', 'M4.09', 'M4.08', 'M4.07', 'M4.06', 'M4.05', 'M4.04', 'M4.02', 'M4.01', 'M4.03'], FOTO = 'assets/img/3d-foto/', CUR_ID = null;
+  var PHOTO = window.N75_360 || ['M4.10', 'M4.09', 'M4.08', 'M4.07', 'M4.06', 'M4.05', 'M4.04', 'M4.02', 'M4.01', 'M4.03'], FOTO = 'assets/img/3d-foto/', CUR_ID = null;
   function endWalkExt() { if (viewer) { viewer.walk = null; viewer.pano = null; } if (dlg) { dlg.classList.remove('is-walk'); var wb = dlg.querySelector('[data-cam="walk"]'); if (wb) wb.textContent = 'Spacer'; var wl2 = dlg.querySelector('.dh__win'); if (wl2) wl2.hidden = true; var hn = dlg.querySelector('.dh__hint'); if (hn && dlg.dataset.hint) hn.textContent = dlg.dataset.hint; } }
   function close() { if (!dlg) return; stopSpin(); stopAnim(); endWalkExt(); dlg.classList.remove('is-open'); document.body.classList.remove('dh-open'); }
-  window.N75Doll = { open: open, close: close, has: function (id) { return (window.N75_3D || []).indexOf(id) >= 0; }, _model: model, _Viewer: Viewer };
+  window.N75Doll = { has360: function (id) { return PHOTO.indexOf(id) >= 0; }, open: open, close: close, has: function (id) { return (window.N75_3D || []).indexOf(id) >= 0; }, _model: model, _Viewer: Viewer };
 })();

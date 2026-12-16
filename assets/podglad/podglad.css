@@ -800,3 +800,21 @@ html[data-k3b] .section--dark .sec-head .sec-head__t { color: rgba(247, 243, 236
 html[data-k3b] .sec-head:has(.sec-head__t) .line { height: 1px; background: currentColor; opacity: .25; }
 html[data-k3b] #styl .arka-kick { display: none; }
 html[data-k3b] #styl .sec-head { margin-bottom: clamp(18px, 2.4vw, 30px); }
+
+/* ---------- /nowa: czytelność (kontrast min. ~4,5:1) i spokojniejszy rytm teł (12.2026) ---------- */
+html[data-k3b] .pierzeja__cap { color: #7a7268 !important; }
+html[data-k3b] .values .vw__sub, html[data-k3b] .values .values__nav span.is-on { color: #d99a72 !important; }
+html[data-k3b] .section--dark .sec-head .sec-head__t, html[data-k3b] .section--dark .sec-head .caps { color: #b8ad9e !important; }
+html[data-k3b] #mieszkania .caps-long { color: #6d6a66; }
+html[data-k3b] .muted { color: #675f56; }
+html[data-k3b] .section--dark .muted { color: #c2b7a8; }
+/* rytm teł: jasne i beżowe sekcje na zmianę zamiast kilku beżowych pod rząd */
+html[data-k3b] #wnetrza, html[data-k3b] #harmonogram { background: #f7f3ec; }
+
+/* ---------- /nowa: mniej ruchu – krótsze pojawianie się treści; przy „ogranicz ruch” bez animacji ---------- */
+html[data-k3b].js .reveal { transform: translateY(14px); transition-duration: .7s; }
+@media (prefers-reduced-motion: reduce) {
+  html.js .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
+  html *, html *::before, html *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
+  .has-px, [data-px] { transform: none !important; }
+}
