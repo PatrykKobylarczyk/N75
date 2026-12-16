@@ -20,7 +20,7 @@
   var dimH = function (u) { return Math.max.apply(null, u.levels.map(function (l) { return cropH(u, l); })); };
   var K = 1;
   function thumb(u) {
-    return u.levels.map(function (l) { return '<img style="width:' + (cropW(u, l) * K).toFixed(2) + '%" src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1797284710" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">'; }).join('');
+    return u.levels.map(function (l) { return '<img style="width:' + (cropW(u, l) * K).toFixed(2) + '%" src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1797284810" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">'; }).join('');
   }
   function roomArea(u, re) { return u.roomsList.filter(function (r) { return re.test(r[1]); }).reduce(function (s, r) { return s + r[2]; }, 0); }
 
@@ -87,9 +87,29 @@
     var ask = sel.length ? '<div class="cmp-foot"><a class="btn btn--solid caps" href="index.html?lokal=' + encodeURIComponent(sel[0].id) + '&porownanie=' + encodeURIComponent(picked.join(',')) + '#kontakt">Zapytaj o te lokale <span class="arrow"></span></a>' +
       '<p class="legal-note">Ceny brutto według cennika. Ceny i&nbsp;statusy mają charakter informacyjny i&nbsp;nie stanowią oferty w&nbsp;rozumieniu Kodeksu cywilnego.</p></div>' : '';
 
-    root.innerHTML = chips + table + ask;
+    // „Wyślij mi tę listę”: e-mail z ulubionymi lokalami (autoodpowiedź) + zgłoszenie do biura sprzedaży
+    var mailBox = list.length ? '<form class="cmp-mail" id="cmp-mail" novalidate><div class="cmp-mail__txt"><span class="caps bronze">Wyślij mi tę listę</span><p class="muted">Dostaniesz e-mail z&nbsp;ulubionymi lokalami (' + list.length + ') i&nbsp;linkami do ich kart – łatwo wrócić albo przesłać rodzinie.</p></div>' +
+      '<label class="cmp-mail__in"><span class="sr-only">Adres e-mail</span><input type="email" name="email" placeholder="Twój adres e-mail" autocomplete="email" required></label>' +
+      '<button type="submit" class="btn btn--solid caps">Wyślij</button>' +
+      '<label class="u-chk cmp-mail__ok"><input type="checkbox" name="ok" required><span>Zgoda na przetwarzanie danych w&nbsp;celu wysłania listy i&nbsp;kontaktu w&nbsp;sprawie lokali, zgodnie z&nbsp;<a href="polityka-prywatnosci.html" target="_blank">polityką prywatności</a>.</span></label>' +
+      '<p class="form__msg" aria-live="polite"></p></form>' : '';
+    root.innerHTML = chips + table + ask + mailBox;
   }
 
+  root.addEventListener('submit', function (e) {
+    var f = e.target.closest('#cmp-mail'); if (!f) return; e.preventDefault();
+    var m = f.querySelector('.form__msg'), mail = f.elements.email.value.trim();
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) { m.textContent = 'Podaj poprawny adres e-mail.'; return; }
+    if (!f.elements.ok.checked) { m.textContent = 'Zaznacz zgodę na przetwarzanie danych.'; return; }
+    var base = location.origin + location.pathname.replace(/[^/]*$/, ''), fmtA = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    var lines = favs().map(function (id) { var u = byId[id]; return id + ' · ' + u.rooms + ' pok. · ' + fmtA.format(u.area) + ' m² · piętro ' + u.levels.join('–') + ' – ' + base + card(id); });
+    var btn = f.querySelector('button'); btn.disabled = true; m.textContent = 'Wysyłanie…';
+    window.N75Send({ 'Formularz': 'Lista ulubionych', 'Kontakt': mail, 'email': mail, 'Lokale': lines.join('\n'),
+      '_autoresponse': 'Dziękujemy za zainteresowanie N75 – Narutowicza 75 w Łodzi. Twoje ulubione lokale:\n\n' + lines.join('\n') + '\n\nPorównanie: ' + base + 'porownaj.html\nChętnie pokażemy je na miejscu – odpowiedz na tę wiadomość albo zadzwoń: +48 799 278 344.' })
+      .then(function () { m.textContent = 'Wysłane! Sprawdź skrzynkę – lista powinna dotrzeć w ciągu kilku minut.'; f.reset(); })
+      .catch(function () { m.textContent = 'Nie udało się wysłać. Spróbuj ponownie albo zadzwoń: +48 799 278 344.'; })
+      .then(function () { btn.disabled = false; });
+  });
   root.addEventListener('click', function (e) {
     var b = e.target.closest('[data-pick]'); if (!b) return;
     var id = b.dataset.pick, i = picked.indexOf(id);

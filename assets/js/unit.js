@@ -80,10 +80,31 @@
   var park = views.some(function (v) { return /park/i.test(v); });
   var light = DIRS.filter(function (d) { return ori.indexOf(d[0]) >= 0; }).map(function (d) { return '<li><span class="caps bronze">' + d[0] + '</span><span>' + d[3] + '</span></li>'; }).join('');
   var vlTxt = ori.length + (ori.length === 1 ? ' strona świata' : ' strony świata');
+  // kadry wnętrz z renderu (assets/img/kadry/<ID>/kadr-N.webp) – lista nazw kadrów
+  var KADRY = window.N75_KADRY || {};
+  var nK = KADRY[u.id] ? KADRY[u.id].length : 0;
+  var N2 = function (k) { k += nK ? 1 : 0; return (k < 10 ? '0' : '') + k; };
+  var has360 = (window.N75_360 || []).indexOf(u.id) >= 0;
+  // kalkulator: cena z miejscem postojowym i komórką + orientacyjna rata
+  var calcBlock = (NOP || u.status === 'sprzedane') ? '' : '<section class="u-section u-calc"><div class="wrap">' +
+    '<div class="sec-head"><span class="num">' + N2(2) + '</span><span class="line"></span><span class="caps">Kalkulator</span></div>' +
+    '<div class="u-calc__grid"><form class="u-calc__in" id="u-calc" onsubmit="return false">' +
+      '<label><span class="caps">Miejsce postojowe</span><select name="park"><option value="0">bez miejsca</option><option value="70000">w hali na parterze · 70 000 zł</option><option value="35000">na platformie w garażu · 35 000 zł</option><option value="10000">dla motocykla · 10 000 zł</option></select></label>' +
+      '<label><span class="caps">Komórka lokatorska</span><select name="stor"><option value="0">bez komórki</option><option value="2">2 m² · 10 000 zł</option><option value="3">3 m² · 15 000 zł</option><option value="4">4 m² · 20 000 zł</option><option value="5">5 m² · 25 000 zł</option></select></label>' +
+      '<label><span class="caps">Wkład własny <output name="ownO">20%</output></span><input type="range" name="own" min="10" max="80" step="5" value="20"></label>' +
+      '<label><span class="caps">Okres kredytu <output name="yrsO">25 lat</output></span><input type="range" name="yrs" min="5" max="35" step="1" value="25"></label>' +
+      '<label><span class="caps">Oprocentowanie <output name="rateO">7,0%</output></span><input type="range" name="rate" min="3" max="10" step="0.1" value="7"></label>' +
+    '</form><div class="u-calc__out" aria-live="polite">' +
+      '<div><small class="caps">Razem</small><b id="u-calc-total">—</b><span id="u-calc-parts"></span></div>' +
+      '<div><small class="caps">Kredyt</small><b id="u-calc-loan">—</b><span id="u-calc-own"></span></div>' +
+      '<div class="u-calc__rate"><small class="caps">Orientacyjna rata</small><b id="u-calc-rate">—</b><span>miesięcznie, raty równe</span></div>' +
+      '<p class="u-note">Wyliczenie orientacyjne, nie stanowi oferty kredytowej. Ostateczne warunki zależą od banku – chętnie polecimy sprawdzonego doradcę.</p>' +
+    '</div></div></div></section>';
   var viewBlock = '<section class="u-section u-light"><div class="wrap">' +
-    '<div class="sec-head"><span class="num">01</span><span class="line"></span><span class="caps">Widok i światło</span></div>' +
+    '<div class="sec-head"><span class="num">' + N2(1) + '</span><span class="line"></span><span class="caps">Widok i światło</span></div>' +
     '<div class="u-light__grid">' +
       '<div class="u-light__compass">' + compass + '<p class="caps muted">Ekspozycja: ' + vlTxt + '</p></div>' +
+      '<a class="u-okno" href="makieta.html?okno=' + encodeURIComponent(u.id) + '"><img src="assets/img/okno/' + encodeURIComponent(u.id) + '.webp?v=1797284810" alt="Widok z okna apartamentu ' + u.id + ' w makiecie 3D" loading="lazy" onerror="this.parentNode.remove()"><span class="caps">Widok z okna · makieta 3D →</span></a>' +
       '<div class="u-light__txt">' +
         '<p class="u-light__view">' + (views.length ? 'Z okien: ' + esc(views.join(' · ')) : 'Widok z okien do potwierdzenia') + '</p>' +
         (park ? '<p class="u-light__park">Park im. Staszica po drugiej stronie ulicy – zieleń w oknach przez cały rok.</p>' : '') +
@@ -118,6 +139,11 @@
           '<div class="u-key u-key--st"><small class="caps">Dostępność</small><span class="u-pill u-pill--' + u.status + '"><i></i>' + (u.status === 'wolne' ? 'Dostępny' : STATUS[u.status]) + '</span></div>' +
         '</div>' +
       '</div>' +
+      '<div class="u-actions" role="group" aria-label="Zobacz apartament">' +
+        (has360 ? '<button type="button" class="btn btn--solid caps" id="u-360"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><span>Spacer 360°</span></button>' : '') +
+        '<button type="button" class="btn btn--line caps mk-3d" id="u-3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Zm0 0v9m0 9v-9m9-4.5L12 12 3 7.5"/></svg><span>Model 3D</span></button>' +
+        '<a class="btn btn--line caps" id="u-pdf" href="assets/karty/N75_Mieszkanie_' + encodeURIComponent(u.id) + '.pdf" download="N75_Mieszkanie_' + u.id + '.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></svg><span>Karta PDF</span></a>' +
+      '</div>' +
       '<ul class="u-facts">' +
         '<li><small class="caps">Piętro</small>' + (two ? u.levels.join(' i ') + ' · dwa poziomy' : (u.floor === 0 ? 'parter' : u.floor)) + '</li>' +
         '<li><small class="caps">Pokoje</small>' + u.rooms + '</li>' +
@@ -143,11 +169,6 @@
             spec('Komórka lokatorska', NOP ? 'opcjonalnie' : 'opcjonalnie: 5 000 zł za m² komórki', 'u-spec__txt') +
             spec('Widok z okien', (views.length ? esc(views.join(', ')) : '—') + ' <a class="u-link caps" href="makieta.html?okno=' + encodeURIComponent(u.id) + '">Zobacz widok z okna w 3D →</a>', 'u-spec__txt u-spec__wide') +
           '</dl>' +
-          '<div class="u-cta">' +
-            '<button type="button" class="btn btn--line caps mk-3d" id="u-3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Zm0 0v9m0 9v-9m9-4.5L12 12 3 7.5"/></svg><span>Wnętrze 3D</span></button>' +
-            '<a class="btn btn--line caps" href="makieta.html?okno=' + encodeURIComponent(u.id) + '">Widok z okna</a>' +
-            '<a class="btn btn--line caps" id="u-pdf" href="assets/karty/N75_Mieszkanie_' + encodeURIComponent(u.id) + '.pdf" download="N75_Mieszkanie_' + u.id + '.pdf">Pobierz kartę PDF</a>' +
-          '</div>' +
         '</div>' +
         '<aside class="u-contact" id="u-contact" aria-label="Kontakt w sprawie apartamentu ' + u.id + '">' +
           '<span class="caps bronze">Prywatna prezentacja</span>' +
@@ -176,20 +197,27 @@
       '</div>' +
     '</div></section>' +
 
-    viewBlock +
+    (nK ? '<section class="u-section u-kadry"><div class="wrap">' +
+      '<div class="sec-head"><span class="num">01</span><span class="line"></span><span class="caps">Wnętrza ' + u.id + '</span></div>' +
+      '<div class="u-kadry__grid" style="--n:' + Math.max(1, nK - 1) + '">' + KADRY[u.id].map(function (k, i) {
+        var src = 'assets/img/kadry/' + encodeURIComponent(u.id) + '/kadr-' + i + '.webp?v=1797284810';
+        return '<figure class="u-kadr' + (i === 0 ? ' u-kadr--big' : '') + '"><img src="' + src + '" alt="' + esc(k) + ' – wizualizacja apartamentu ' + u.id + '" loading="lazy" data-lightbox="' + esc(k) + ' · ' + u.id + '"><figcaption class="caps">' + esc(k) + '</figcaption></figure>'; }).join('') + '</div>' +
+      '<p class="u-note">Wizualizacje poglądowe z&nbsp;przykładową aranżacją – układ ścian i&nbsp;okien według projektu, meble i&nbsp;dodatki przykładowe.</p>' +
+    '</div></section>' : '') +
+    viewBlock + calcBlock +
     '<section class="u-section"><div class="wrap u-two">' +
-      '<div><div class="sec-head"><span class="num">02</span><span class="line"></span><span class="caps">Pomieszczenia</span></div>' +
+      '<div><div class="sec-head"><span class="num">' + N2(calcBlock ? 3 : 2) + '</span><span class="line"></span><span class="caps">Pomieszczenia</span></div>' +
         '<table class="u-table"><thead><tr><th>Pomieszczenie</th><th>Powierzchnia</th></tr></thead><tbody>' + rooms + '</tbody>' +
         '<tfoot><tr><td>Powierzchnia użytkowa' + (NOP ? '' : ' wg cennika') + '</td><td>' + fmtA.format(u.area) + ' m²</td></tr></tfoot></table></div>' +
-      (NOP ? '' : '<div><div class="sec-head"><span class="num">03</span><span class="line"></span><span class="caps">Historia ceny</span></div>' +
+      (NOP ? '' : '<div><div class="sec-head"><span class="num">' + N2(calcBlock ? 4 : 3) + '</span><span class="line"></span><span class="caps">Historia ceny</span></div>' +
         (sold ? '<p class="muted">Lokal sprzedany.</p>' :
         '<table class="u-table"><thead><tr><th>Data zmiany</th><th>Cena za m²</th><th>Cena</th></tr></thead><tbody>' + hist + '</tbody></table>') +
         '<p class="u-note">Ceny brutto. Ceny i&nbsp;statusy lokali mają charakter informacyjny i&nbsp;nie stanowią oferty w&nbsp;rozumieniu Kodeksu cywilnego. Powierzchnie i&nbsp;ceny według cennika z&nbsp;15.09.2026; powierzchnie pomieszczeń według projektu budowlanego.</p></div>') +
     '</div></section>' +
 
-    '<section class="u-section"><div class="wrap">' +
+    (nK ? '' : '<section class="u-section"><div class="wrap">' +
       '<figure class="u-viz"><img src="' + viz[0] + '" alt="' + viz[1] + '" loading="lazy" data-lightbox="' + viz[2] + '"><figcaption>' + viz[2] + '</figcaption></figure>' +
-    '</div></section>' +
+    '</div></section>') +
 
     '<section class="u-section"><div class="wrap u-pager">' +
       (prev ? '<a href="' + card(prev) + '"><span class="caps muted">← Poprzedni</span><strong>' + prev.id + '</strong><span class="muted">' + fmtA.format(prev.area) + ' m²</span></a>' : '<span></span>') +
@@ -239,6 +267,23 @@
   });
   // „Pobierz kartę PDF”: okno druku przeglądarki z gotowym układem karty; tytuł = nazwa pliku PDF
   document.getElementById('u-3d').addEventListener('click', function () { if (window.N75Doll) window.N75Doll.open(u.id, 'Apartament ' + u.id); });
+  var b360 = document.getElementById('u-360');
+  if (b360) b360.addEventListener('click', function () { if (window.N75Doll) window.N75Doll.open(u.id, 'Apartament ' + u.id, { walk: true }); if (window.N75Track) window.N75Track('walk360', { unit_id: u.id }); });
+  var cf = document.getElementById('u-calc');
+  if (cf) {
+    var calc = function () {
+      var park = +cf.elements.park.value, stor = +cf.elements.stor.value * 5000, own = +cf.elements.own.value, yrs = +cf.elements.yrs.value, rate = +cf.elements.rate.value;
+      cf.elements.ownO.value = own + '%'; cf.elements.yrsO.value = yrs + (yrs % 10 >= 2 && yrs % 10 <= 4 && (yrs < 10 || yrs > 20) ? ' lata' : ' lat'); cf.elements.rateO.value = String(rate.toFixed(1)).replace('.', ',') + '%';
+      var tot = u.price + park + stor, loan = Math.round(tot * (1 - own / 100)), r = rate / 1200, n = yrs * 12;
+      var inst = r ? loan * r / (1 - Math.pow(1 + r, -n)) : loan / n;
+      document.getElementById('u-calc-total').textContent = fmt.format(tot) + ' zł';
+      document.getElementById('u-calc-parts').textContent = 'apartament ' + fmt.format(u.price) + ' zł' + (park ? ' + miejsce ' + fmt.format(park) + ' zł' : '') + (stor ? ' + komórka ' + fmt.format(stor) + ' zł' : '');
+      document.getElementById('u-calc-loan').textContent = fmt.format(loan) + ' zł';
+      document.getElementById('u-calc-own').textContent = 'wkład własny ' + fmt.format(tot - loan) + ' zł';
+      document.getElementById('u-calc-rate').textContent = fmt.format(Math.round(inst)) + ' zł';
+    };
+    cf.addEventListener('input', calc); calc();
+  }
   /* ---------- karta PDF: osobny, elegancki układ A4 (2 strony) – drukowany zamiast strony ---------- */
   function buildPrintCard() {
     var old = document.getElementById('pcard'); if (old) old.remove();

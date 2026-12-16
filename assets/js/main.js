@@ -481,8 +481,10 @@
 
   /* ---------- Lightbox ---------- */
   var lb = $('#lightbox'), lbImg = $('#lb-img'), lbCap = $('#lb-cap');
-  var gallery = $$('img[data-lightbox]');
+  var allLb = $$('img[data-lightbox]'), gallery = allLb;
   var lbIdx = 0, lastFocus = null;
+  // galeria tylko w obrębie jednej grupy (np. zdjęcia okolicy), a nie wszystkie obrazy strony
+  var lbGroup = function (img) { return img.closest('[data-lb-group], [data-slider], .gallery, section') || document.body; };
   function showLb(i) {
     lbIdx = (i + gallery.length) % gallery.length;
     var g = gallery[lbIdx];
@@ -492,11 +494,12 @@
   }
   function openLb(i) { lastFocus = document.activeElement; showLb(i); lb.classList.add('is-open'); lb.setAttribute('aria-hidden', 'false'); body.style.overflow = 'hidden'; $('.lb-close', lb).focus(); }
   function closeLb() { lb.classList.remove('is-open'); lb.setAttribute('aria-hidden', 'true'); body.style.overflow = ''; if (lastFocus) lastFocus.focus(); }
-  gallery.forEach(function (img, i) {
+  allLb.forEach(function (img) {
     img.style.cursor = 'zoom-in';
     img.tabIndex = 0;
-    img.addEventListener('click', function () { openLb(i); });
-    img.addEventListener('keydown', function (e) { if (e.key === 'Enter') openLb(i); });
+    var go = function () { var g = lbGroup(img); gallery = allLb.filter(function (x) { return lbGroup(x) === g; }); openLb(gallery.indexOf(img)); };
+    img.addEventListener('click', go);
+    img.addEventListener('keydown', function (e) { if (e.key === 'Enter') go(); });
   });
   $('.lb-prev', lb).addEventListener('click', function () { showLb(lbIdx - 1); });
   $('.lb-next', lb).addEventListener('click', function () { showLb(lbIdx + 1); });
@@ -571,7 +574,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1797284710" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1797284810" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
@@ -909,7 +912,10 @@
       var zones = (window.N75_STREFY || []).filter(function (z) { return z.floor === f; });
       plan = window.N75Plan.create($('#mk-plan'), {
         floor: f, units: list.concat(zones), frame: g0 ? [70, 100, 1424, 1720] : FRAME_UP, href: function (u) { return u.kind ? ({ foyer: '#wnetrza', wellness: '#udogodnienia' }[u.kind] || '#' + u.id.toLowerCase()) : g0 ? '?lokal=' + encodeURIComponent(u.id) + '#kontakt' : cardUrl(u.id); },
-        onPick: function (u, ev) { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault(); showUnit(u); }
+        onPick: function (u, ev) { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault();
+          // drugie kliknięcie w zaznaczony lokal = przejście na jego podstronę
+          if (shownId === u.id && !u.kind && u.floor !== 0) { location.href = 'mieszkanie.html?id=' + encodeURIComponent(u.id); return; }
+          showUnit(u); }
       });
       if (user && window.matchMedia('(max-width: 900px)').matches) mkPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -946,7 +952,9 @@
         side.innerHTML = ''; side.hidden = true; side.parentNode.classList.remove('has-detail');
       });
     }
+    var shownId = null;
     function showUnit(u) {
+      shownId = u.id;
       if (u.kind) { showZone(u); return; }
       var side = $('#mk-side');
       side.hidden = false; side.parentNode.classList.add('has-detail');
@@ -984,7 +992,7 @@
       var back = $('[data-back]', side); back.focus({ preventScroll: true });
       back.addEventListener('click', function () {
         plan.zoomOut();
-        side.innerHTML = ''; side.hidden = true; side.parentNode.classList.remove('has-detail');
+        side.innerHTML = ''; side.hidden = true; side.parentNode.classList.remove('has-detail'); shownId = null;
       });
       $('[data-ask]', side).addEventListener('click', function (e) {
         e.preventDefault(); cUnit.value = u.id; $('#kontakt').scrollIntoView({ behavior: 'smooth' });
