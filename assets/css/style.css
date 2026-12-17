@@ -2665,6 +2665,13 @@ html .u-actions svg { width: 20px; height: 20px; stroke-width: 1.6; }
 .u-calc__in output { color: #2b2420; letter-spacing: .04em; }
 .u-calc__in select { font: inherit; padding: 11px 12px; border: 1px solid rgba(43, 36, 32, .2); background: transparent; border-radius: 0; color: inherit; }
 .u-calc__in input[type=range] { width: 100%; accent-color: #9f4f30; }
+.u-calc__zal { margin: 26px 0 0; padding-top: 18px; border-top: 1px solid rgba(43, 36, 32, .14); display: grid; gap: 7px; font-size: 14px; }
+.u-calc__zal > p.caps { font-size: 11px; letter-spacing: .14em; color: #6d6a66; margin: 0 0 6px; }
+.u-calc__zal div { display: flex; justify-content: space-between; gap: 16px; }
+.u-calc__zal dt { color: #6d6a66; }
+.u-calc__zal dd { margin: 0; text-align: right; color: #2b2420; }
+.u-calc__zal small { color: #8c8478; font-size: 12px; }
+.u-calc__src { font-size: 12px; color: #8c8478; margin: 8px 0 0; line-height: 1.5; }
 .u-calc__out { display: grid; gap: 18px; padding: clamp(20px, 3vw, 34px); background: rgba(159, 79, 48, .06); }
 .u-calc__out > div { display: grid; gap: 4px; }
 .u-calc__out small { font-size: 10px; letter-spacing: .16em; color: #6d6a66; }
@@ -2687,3 +2694,7 @@ html .u-actions svg { width: 20px; height: 20px; stroke-width: 1.6; }
 .pieszo li span { font-size: 15px; }
 .pieszo__note { grid-column: 1 / -1; margin: 0; font-size: 12px; color: #6d6a66; }
 @media (max-width: 760px) { .pieszo { grid-template-columns: 1fr; } }
+
+/* rzut lokalu w lightboxie: jeden obraz, bez strzałek; kursor lupy na bieżącym lokalu */
+.lightbox.is-single .lb-prev, .lightbox.is-single .lb-next { display: none; }
+#u-plan .pl-unit.is-current { cursor: zoom-in; }
