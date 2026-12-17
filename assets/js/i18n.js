@@ -51,6 +51,7 @@
     [/^(\d+) MIEJSC(?:A|E)?$/, function (m) { return pl(m[1], 'SPACE', 'SPACES'); }],
     [/^(\d+) komórek$/, function (m) { return m[1] + ' storage rooms'; }],
     [/^ok\. (\d+) min pieszo$/, function (m) { return 'approx. ' + m[1] + ' min walk'; }],
+    [/^(M\d\.\d\d) · kliknij ponownie, aby otworzyć kartę$/, function (m) { return m[1] + ' · click again to open the apartment page'; }],
     [/^wolne: (\d+)$/, function (m) { return 'available: ' + m[1]; }],
     [/^(\d+) z (\d+) mieszkań$/, function (m) { return m[1] + ' of ' + m[2] + ' apartments'; }],
     [/^(\d+) z (\d+) lokali usługowych$/, function (m) { return m[1] + ' of ' + m[2] + ' commercial units'; }],

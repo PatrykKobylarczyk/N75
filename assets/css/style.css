@@ -2635,6 +2635,13 @@ html[data-bez-cen] .lang-switch { display: none !important; }
 .u-actions { display: flex; flex-wrap: wrap; gap: 10px; margin: 26px 0 6px; }
 .u-actions .btn { display: inline-flex; align-items: center; gap: 10px; }
 .u-actions svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+/* przyciski na stronie lokalu – wyraźne, wypełnione */
+html .u-actions { gap: 12px; margin: 30px 0 10px; }
+html .u-actions .btn, html[data-k3b] .u-actions .btn { min-height: 58px; padding: 16px 32px; font-size: 13px; letter-spacing: .14em; font-weight: 600; border-width: 1px; background: var(--dark, #1f1b17); border-color: var(--dark, #1f1b17); color: var(--paper, #f6f1ea); box-shadow: 0 6px 18px rgba(31, 27, 23, .14); }
+html .u-actions .btn:first-child, html[data-k3b] .u-actions .btn:first-child { background: var(--bronze, #8a5a3c); border-color: var(--bronze, #8a5a3c); }
+html .u-actions .btn:hover, html .u-actions .btn:focus-visible { background: var(--bronze, #8a5a3c); border-color: var(--bronze, #8a5a3c); color: var(--paper, #f6f1ea); transform: translateY(-1px); }
+html .u-actions .btn:first-child:hover, html .u-actions .btn:first-child:focus-visible { background: var(--dark, #1f1b17); border-color: var(--dark, #1f1b17); }
+html .u-actions svg { width: 20px; height: 20px; stroke-width: 1.6; }
 @media (max-width: 640px) { .u-actions { display: grid; grid-template-columns: 1fr 1fr; } .u-actions .btn { justify-content: center; } .u-actions .btn:first-child:nth-last-child(3) { grid-column: 1 / -1; } }
 @media print { .u-actions, .u-calc, .u-kadry, .u-okno { display: none !important; } }
 .u-kadry__grid { display: grid; grid-template-columns: repeat(var(--n, 2), 1fr); gap: 12px; margin-top: 30px; }
