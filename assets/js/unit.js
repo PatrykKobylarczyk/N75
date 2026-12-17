@@ -107,7 +107,7 @@
     '<div class="sec-head"><span class="num">' + N2(1) + '</span><span class="line"></span><span class="caps">Widok i światło</span></div>' +
     '<div class="u-light__grid">' +
       '<div class="u-light__compass">' + compass + '<p class="caps muted">Ekspozycja: ' + vlTxt + '</p></div>' +
-      '<a class="u-okno" href="makieta.html?okno=' + encodeURIComponent(u.id) + '"><img src="assets/img/okno/' + encodeURIComponent(u.id) + '.webp?v=1797285410" alt="Widok z okna apartamentu ' + u.id + ' w makiecie 3D" loading="lazy" onerror="this.parentNode.remove()"><span class="caps">Widok z okna · makieta 3D →</span></a>' +
+      '<a class="u-okno" href="makieta.html?okno=' + encodeURIComponent(u.id) + '"><img src="assets/img/okno/' + encodeURIComponent(u.id) + '.webp?v=1797286410" alt="Widok z okna apartamentu ' + u.id + ' w makiecie 3D" loading="lazy" onerror="this.parentNode.remove()"><span class="caps">Widok z okna · makieta 3D →</span></a>' +
       '<div class="u-light__txt">' +
         '<p class="u-light__view">' + (views.length ? 'Z okien: ' + esc(views.join(' · ')) : 'Widok z okien do potwierdzenia') + '</p>' +
         (park ? '<p class="u-light__park">Park im. Staszica po drugiej stronie ulicy – zieleń w oknach przez cały rok.</p>' : '') +
@@ -203,7 +203,7 @@
     (nK ? '<section class="u-section u-kadry"><div class="wrap">' +
       '<div class="sec-head"><span class="num">01</span><span class="line"></span><span class="caps">Wnętrza ' + u.id + '</span></div>' +
       '<div class="u-kadry__grid" style="--n:' + Math.max(1, nK - 1) + '">' + KADRY[u.id].map(function (k, i) {
-        var src = 'assets/img/kadry/' + encodeURIComponent(u.id) + '/kadr-' + i + '.webp?v=1797285410';
+        var src = 'assets/img/kadry/' + encodeURIComponent(u.id) + '/kadr-' + i + '.webp?v=1797286410';
         return '<figure class="u-kadr' + (i === 0 ? ' u-kadr--big' : '') + '"><img src="' + src + '" alt="' + esc(k) + ' – wizualizacja apartamentu ' + u.id + '" loading="lazy" data-lightbox="' + esc(k) + ' · ' + u.id + '"><figcaption class="caps">' + esc(k) + '</figcaption></figure>'; }).join('') + '</div>' +
       '<p class="u-note">Wizualizacje poglądowe z&nbsp;przykładową aranżacją – układ ścian i&nbsp;okien według projektu, meble i&nbsp;dodatki przykładowe.</p>' +
     '</div></section>' : '') +
