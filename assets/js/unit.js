@@ -93,18 +93,21 @@
       '<label><span class="caps">Komórka lokatorska</span><select name="stor"><option value="0">bez komórki</option><option value="2">2 m² · 10 000 zł</option><option value="3">3 m² · 15 000 zł</option><option value="4">4 m² · 20 000 zł</option><option value="5">5 m² · 25 000 zł</option></select></label>' +
       '<label><span class="caps">Wkład własny <output name="ownO">20%</output></span><input type="range" name="own" min="10" max="80" step="5" value="20"></label>' +
       '<label><span class="caps">Okres kredytu <output name="yrsO">25 lat</output></span><input type="range" name="yrs" min="5" max="35" step="1" value="25"></label>' +
-      '<label><span class="caps">Oprocentowanie <output name="rateO">7,0%</output></span><input type="range" name="rate" min="3" max="10" step="0.1" value="7"></label>' +
+      '<label><span class="caps">Stopa bazowa <output name="baseO">3,88%</output></span><input type="range" name="base" min="1" max="8" step="0.01" value="3.88"></label>' +
+      '<label><span class="caps">Marża banku <output name="marO">2,00%</output></span><input type="range" name="mar" min="0.8" max="4" step="0.05" value="2"></label>' +
+      '<label><span class="caps">Rodzaj rat</span><select name="typ"><option value="r">raty równe</option><option value="m">raty malejące</option></select></label>' +
     '</form><div class="u-calc__out" aria-live="polite">' +
       '<div><small class="caps">Razem</small><b id="u-calc-total">—</b><span id="u-calc-parts"></span></div>' +
       '<div><small class="caps">Kredyt</small><b id="u-calc-loan">—</b><span id="u-calc-own"></span></div>' +
-      '<div class="u-calc__rate"><small class="caps">Orientacyjna rata</small><b id="u-calc-rate">—</b><span>miesięcznie, raty równe</span></div>' +
+      '<div class="u-calc__rate"><small class="caps">Orientacyjna rata</small><b id="u-calc-rate">—</b><span id="u-calc-rtyp">miesięcznie, raty równe</span></div>' +
+      '<dl class="u-calc__zal" id="u-calc-zal"></dl>' +
       '<p class="u-note">Wyliczenie orientacyjne, nie stanowi oferty kredytowej. Ostateczne warunki zależą od banku – chętnie polecimy sprawdzonego doradcę.</p>' +
     '</div></div></div></section>';
   var viewBlock = '<section class="u-section u-light"><div class="wrap">' +
     '<div class="sec-head"><span class="num">' + N2(1) + '</span><span class="line"></span><span class="caps">Widok i światło</span></div>' +
     '<div class="u-light__grid">' +
       '<div class="u-light__compass">' + compass + '<p class="caps muted">Ekspozycja: ' + vlTxt + '</p></div>' +
-      '<a class="u-okno" href="makieta.html?okno=' + encodeURIComponent(u.id) + '"><img src="assets/img/okno/' + encodeURIComponent(u.id) + '.webp?v=1797285210" alt="Widok z okna apartamentu ' + u.id + ' w makiecie 3D" loading="lazy" onerror="this.parentNode.remove()"><span class="caps">Widok z okna · makieta 3D →</span></a>' +
+      '<a class="u-okno" href="makieta.html?okno=' + encodeURIComponent(u.id) + '"><img src="assets/img/okno/' + encodeURIComponent(u.id) + '.webp?v=1797285310" alt="Widok z okna apartamentu ' + u.id + ' w makiecie 3D" loading="lazy" onerror="this.parentNode.remove()"><span class="caps">Widok z okna · makieta 3D →</span></a>' +
       '<div class="u-light__txt">' +
         '<p class="u-light__view">' + (views.length ? 'Z okien: ' + esc(views.join(' · ')) : 'Widok z okien do potwierdzenia') + '</p>' +
         (park ? '<p class="u-light__park">Park im. Staszica po drugiej stronie ulicy – zieleń w oknach przez cały rok.</p>' : '') +
@@ -200,7 +203,7 @@
     (nK ? '<section class="u-section u-kadry"><div class="wrap">' +
       '<div class="sec-head"><span class="num">01</span><span class="line"></span><span class="caps">Wnętrza ' + u.id + '</span></div>' +
       '<div class="u-kadry__grid" style="--n:' + Math.max(1, nK - 1) + '">' + KADRY[u.id].map(function (k, i) {
-        var src = 'assets/img/kadry/' + encodeURIComponent(u.id) + '/kadr-' + i + '.webp?v=1797285210';
+        var src = 'assets/img/kadry/' + encodeURIComponent(u.id) + '/kadr-' + i + '.webp?v=1797285310';
         return '<figure class="u-kadr' + (i === 0 ? ' u-kadr--big' : '') + '"><img src="' + src + '" alt="' + esc(k) + ' – wizualizacja apartamentu ' + u.id + '" loading="lazy" data-lightbox="' + esc(k) + ' · ' + u.id + '"><figcaption class="caps">' + esc(k) + '</figcaption></figure>'; }).join('') + '</div>' +
       '<p class="u-note">Wizualizacje poglądowe z&nbsp;przykładową aranżacją – układ ścian i&nbsp;okien według projektu, meble i&nbsp;dodatki przykładowe.</p>' +
     '</div></section>' : '') +
@@ -229,10 +232,27 @@
   function showLevel(l) {
     plan.innerHTML = '';
     var others = units.filter(function (x) { return x.levels.indexOf(l) >= 0; });
-    planApi = window.N75Plan.create(plan, { floor: l, units: others, href: card, current: u.id });
+    planApi = window.N75Plan.create(plan, { floor: l, units: others, href: card, current: u.id, onPick: function (x, ev) {
+      if (x.id !== u.id) return;            // inny lokal: przejście do jego karty
+      ev.preventDefault();                  // ten lokal: bez przeładowania strony – przybliżenie rzutu
+      if (planApi.zoomed() !== u.id) { planApi.zoomTo(u.id); wholeFloor = false; tog.setAttribute('aria-pressed', 'false'); tog.textContent = 'Pokaż całe piętro'; return; }
+      openPlanLb(l);
+    } });
     if (!wholeFloor) planApi.zoomTo(u.id, 0);
     plan.dataset.level = l;
     Array.prototype.forEach.call(document.querySelectorAll('.u-tabs button[data-level]'), function (b) { b.setAttribute('aria-pressed', String(+b.dataset.level === l)); });
+  }
+  // rzut lokalu w powiększeniu (lightbox strony)
+  function openPlanLb(l) {
+    var lb = document.getElementById('lightbox'), im = document.getElementById('lb-img'), cap = document.getElementById('lb-cap');
+    var src = 'assets/img/plany/lokale/' + u.id + '-' + l + '.webp';
+    if (!lb || !im) { window.open(src, '_blank'); return; }
+    im.src = src; im.alt = 'Rzut apartamentu ' + u.id;
+    if (cap) cap.textContent = 'Rzut apartamentu ' + u.id + (u.levels.length > 1 ? ' · poziom ' + l : '') + '  ·  ' + String(u.area).replace('.', ',') + ' m²';
+    lb.classList.add('is-open', 'is-single'); lb.setAttribute('aria-hidden', 'false'); document.body.style.overflow = 'hidden';
+    var c = lb.querySelector('.lb-close'); if (c) c.focus();
+    var off = function () { if (!lb.classList.contains('is-open')) { lb.classList.remove('is-single'); obs.disconnect(); } };
+    var obs = new MutationObserver(off); obs.observe(lb, { attributes: true, attributeFilter: ['class'] });
   }
   showLevel(u.levels[0]);
   Array.prototype.forEach.call(document.querySelectorAll('.u-tabs button[data-level]'), function (b) {
@@ -272,17 +292,35 @@
   var cf = document.getElementById('u-calc');
   if (cf) {
     var calc = function () {
-      var park = +cf.elements.park.value, stor = +cf.elements.stor.value * 5000, own = +cf.elements.own.value, yrs = +cf.elements.yrs.value, rate = +cf.elements.rate.value;
-      cf.elements.ownO.value = own + '%'; cf.elements.yrsO.value = yrs + (yrs % 10 >= 2 && yrs % 10 <= 4 && (yrs < 10 || yrs > 20) ? ' lata' : ' lat'); cf.elements.rateO.value = String(rate.toFixed(1)).replace('.', ',') + '%';
+      var EN = document.documentElement.lang === 'en', E = cf.elements;
+      var pc = function (v) { return EN ? v.toFixed(2) + '%' : v.toFixed(2).replace('.', ',') + '%'; };
+      var zl = function (v) { return fmt.format(Math.round(v)) + ' zł'; };   // i18n zamienia na PLN 1,234
+      var park = +E.park.value, stor = +E.stor.value * 5000, own = +E.own.value, yrs = +E.yrs.value, base = +E.base.value, mar = +E.mar.value, dec = E.typ.value === 'm';
+      var rate = base + mar, yl = EN ? (yrs === 1 ? ' year' : ' years') : (yrs % 10 >= 2 && yrs % 10 <= 4 && (yrs < 10 || yrs > 20) ? ' lata' : ' lat');
+      E.ownO.value = own + '%'; E.yrsO.value = yrs + yl; E.baseO.value = pc(base); E.marO.value = pc(mar);
       var tot = u.price + park + stor, loan = Math.round(tot * (1 - own / 100)), r = rate / 1200, n = yrs * 12;
-      var inst = r ? loan * r / (1 - Math.pow(1 + r, -n)) : loan / n;
-      document.getElementById('u-calc-total').textContent = fmt.format(tot) + ' zł';
-      document.getElementById('u-calc-parts').textContent = 'apartament ' + fmt.format(u.price) + ' zł' + (park ? ' + miejsce ' + fmt.format(park) + ' zł' : '') + (stor ? ' + komórka ' + fmt.format(stor) + ' zł' : '');
-      document.getElementById('u-calc-loan').textContent = fmt.format(loan) + ' zł';
-      document.getElementById('u-calc-own').textContent = 'wkład własny ' + fmt.format(tot - loan) + ' zł';
-      document.getElementById('u-calc-rate').textContent = fmt.format(Math.round(inst)) + ' zł';
+      var inst = dec ? loan / n + loan * r : (r ? loan * r / (1 - Math.pow(1 + r, -n)) : loan / n);
+      var last = dec ? loan / n * (1 + r) : inst, sum = dec ? loan + loan * r * (n + 1) / 2 : inst * n;
+      document.getElementById('u-calc-total').textContent = zl(tot);
+      document.getElementById('u-calc-parts').textContent = (EN ? 'apartment ' : 'apartament ') + zl(u.price) + (park ? (EN ? ' + parking ' : ' + miejsce ') + zl(park) : '') + (stor ? (EN ? ' + storage ' : ' + komórka ') + zl(stor) : '');
+      document.getElementById('u-calc-loan').textContent = zl(loan);
+      document.getElementById('u-calc-own').textContent = (EN ? 'down payment ' : 'wkład własny ') + zl(tot - loan);
+      document.getElementById('u-calc-rate').textContent = zl(inst);
+      document.getElementById('u-calc-rtyp').textContent = dec ? (EN ? 'first instalment, decreasing to ' : 'pierwsza rata, maleje do ') + zl(last) : (EN ? 'per month, equal instalments' : 'miesięcznie, raty równe');
+      var row = function (k, v) { return '<div><dt>' + k + '</dt><dd>' + v + '</dd></div>'; };
+      document.getElementById('u-calc-zal').innerHTML = '<p class="caps">' + (EN ? 'Assumptions' : 'Przyjęte założenia') + '</p>' +
+        row(EN ? 'Interest rate' : 'Oprocentowanie', pc(rate) + ' <small>(' + (EN ? 'base rate ' : 'stopa bazowa ') + pc(base) + ' + ' + (EN ? 'margin ' : 'marża ') + pc(mar) + ')</small>') +
+        row(EN ? 'Rate type' : 'Rodzaj oprocentowania', EN ? 'variable (WIBOR 3M, from 2027 POLSTR)' : 'zmienne (WIBOR 3M, od 2027 POLSTR)') +
+        row(EN ? 'Down payment' : 'Wkład własny', own + '% · ' + zl(tot - loan)) +
+        row(EN ? 'Loan amount' : 'Kwota kredytu', zl(loan)) +
+        row(EN ? 'Loan term' : 'Okres', yrs + yl + ' · ' + n + (EN ? ' instalments' : ' rat')) +
+        row(EN ? 'Instalments' : 'Raty', dec ? (EN ? 'decreasing' : 'malejące') : (EN ? 'equal' : 'równe')) +
+        row(EN ? 'Total repaid' : 'Łącznie do spłaty', zl(sum) + ' <small>(' + (EN ? 'interest ' : 'odsetki ') + zl(sum - loan) + ')</small>') +
+        '<p class="u-calc__src">' + (EN ? 'Base rate: WIBOR 3M 3.88% (GPW Benchmark, 1 Dec 2026). Excludes bank fees, insurance and commission; APR (RRSO) will be higher.' : 'Stopa bazowa: WIBOR 3M 3,88% (GPW Benchmark, 1.12.2026). Bez prowizji, ubezpieczeń i opłat banku – RRSO będzie wyższe.') + '</p>';
     };
     cf.addEventListener('input', calc); calc();
+    new MutationObserver(calc).observe(document.documentElement, { attributes: true, attributeFilter: ['lang'] });
+    window.addEventListener('load', calc);
   }
   /* ---------- karta PDF: osobny, elegancki układ A4 (2 strony) – drukowany zamiast strony ---------- */
   function buildPrintCard() {
