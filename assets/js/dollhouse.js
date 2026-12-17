@@ -133,7 +133,7 @@
     [-1, 1].forEach(function (k, i) {
       var u = k * cu; if (!ok(u, v0)) return;
       var F = [Fv[0] * Math.cos(ang) - Su[0] * k * Math.sin(ang), Fv[1] * Math.cos(ang) - Su[1] * k * Math.sin(ang)];
-      lounger(M, at(u, v0), F, dy, i === 0 && !PEOPLE.loggia);
+      lounger(M, at(u, v0), F, dy, false);
     });
     PEOPLE.loggia = true;
     M.cyl(t[0], t[1], Math.min(0.22, cu - 0.38), dy + 0.42, dy + 0.46, C.travertine, 24); M.cyl(t[0], t[1], 0.05, dy, dy + 0.42, C.bronze, 10);
@@ -525,7 +525,7 @@
             else { M.prism(P(r), Y(LEG), Y(0.3), C.raksa2, C.raksa2, 7, 7); cushions(shrinkL(r.b, 1), r.w >= r.d, 0.3, 0.43, C.raksa, 1.2); }
           }
         });
-        if (!PEOPLE.sofa) { try { reader(); PEOPLE.sofa = true; } catch (e) {} }
+        PEOPLE.sofa = true;   // bez figur ludzi (wyglądały sztucznie)
         function reader() {                                                    // leżąca osoba z książką na siedzisku
           var seats = part.filter(function (r) { return Math.min(r.w, r.d) >= 28; }); if (!seats.length) return;
           var sS = bbox([].concat.apply([], seats.map(function (r) { return [[r.b[0], r.b[1]], [r.b[2], r.b[3]]]; })));
@@ -592,8 +592,25 @@
       }
       case 'island': {
         var i0 = big[0]; if (!i0) return;
-        M.prism(P(i0), Y(0.05), Y(0.88), C.veneer, C.veneer, 5); M.prism(P(i0), Y(0), Y(0.05), C.black); M.prism(P(i0), Y(0.88), Y(0.92), C.marble, C.marble, 6);
-        regs.forEach(function (r) { if (r !== i0 && r.A < 0.2) { var c = cen(r.P), cc = L(c[0], c[1]); M.cyl(cc[0], cc[1], 0.18, Y(0.62), Y(0.68), C.mocha, 16); M.cyl(cc[0], cc[1], 0.025, Y(0), Y(0.62), C.brass, 8); } });
+        // wyspa = prostokąt (obrys bez wcięć po hokerach z rysunku), blat marmurowy z nawisem 25 cm od strony hokerów
+        var ib = i0.b, st = regs.filter(function (r) { return r !== i0 && r.A < 0.2; }).map(function (r) { return cen(r.P); });
+        var side = -1, sd = [0, 0, 0, 0];   // 0: y-min, 1: y-max, 2: x-min, 3: x-max – po której stronie są hokery
+        st.forEach(function (c) { var d = [c[1] - ib[1], ib[3] - c[1], c[0] - ib[0], ib[2] - c[0]]; sd[d.indexOf(Math.min.apply(null, d))]++; });
+        if (st.length) side = sd.indexOf(Math.max.apply(null, sd));
+        var body = ib.slice(), OV = 25;
+        if (side === 0) body[1] += OV; if (side === 1) body[3] -= OV; if (side === 2) body[0] += OV; if (side === 3) body[2] -= OV;
+        M.prism(R([body[0] + 2, body[1] + 2, body[2] - 2, body[3] - 2]), Y(0), Y(0.06), C.black);
+        M.prism(R(body), Y(0.06), Y(0.88), C.veneer, C.veneer, 5);
+        M.prism(R([ib[0] - 1, ib[1] - 1, ib[2] + 1, ib[3] + 1]), Y(0.88), Y(0.92), C.marble, C.marble, 6);
+        st.forEach(function (c) {                                             // hoker: okrągłe siedzisko 65 cm, mosiężna kolumna, stopka
+          var x = c[0], y = c[1];
+          if (side === 0) y = ib[1] + 6; if (side === 1) y = ib[3] - 6; if (side === 2) x = ib[0] + 6; if (side === 3) x = ib[2] - 6;
+          if (side === 0) y -= 18; if (side === 1) y += 18; if (side === 2) x -= 18; if (side === 3) x += 18;
+          var cc = L(x, y);
+          M.cyl(cc[0], cc[1], 0.2, Y(0), Y(0.015), C.brass, 20);
+          M.cyl(cc[0], cc[1], 0.025, Y(0.015), Y(0.6), C.brass, 8);
+          M.cyl(cc[0], cc[1], 0.19, Y(0.6), Y(0.66), C.mocha, 24);
+        });
         break;
       }
       case 'counter': case 'appl': case 'sink': case 'hob': {
@@ -634,7 +651,6 @@
       case 'tv': {
         M.prism(q, Y(0.05), Y(0.42), C.walnut);
         var ty = sgn > 0 ? lb[1] : lb[3] - 4; M.prism(R([lb[0] + 8, Math.min(ty, ty + 4), lb[2] - 8, Math.max(ty, ty + 4)]), Y(0.9), Y(1.5), C.black);   // środek ekranu 120 cm
-        var tc = L((lb[0] + lb[2]) / 2, ty + 2); M.cyl(tc[0], tc[1], 0.025, Y(0.42), Y(0.92), C.black, 8);   // stopka ekranu
         break;
       }
       case 'bath': {
@@ -1406,18 +1422,18 @@
     // „Spacer 360°” z podstrony lokalu: od razu wejście w spacer, gdy model i zdjęcia są gotowe
     var tryAuto = function () { if (!viewer.autoWalk || !data || !viewer.panos || viewer.panos.length < 4) return; viewer.autoWalk = false; var wb = dlg.querySelector('[data-cam="walk"]'); if (wb) wb.click(); };
     var nb = dlg.querySelector('[data-fx="night"]'); if (nb) nb.setAttribute('aria-pressed', 'false');
-    if (viewer.photo) fetch(FOTO + encodeURIComponent(id) + '/punkty.json?v=1797285310').then(function (r) { return r.ok ? r.json() : []; }).then(function (pts) {
+    if (viewer.photo) fetch(FOTO + encodeURIComponent(id) + '/punkty.json?v=1797285410').then(function (r) { return r.ok ? r.json() : []; }).then(function (pts) {
       // punkty tej samej nazwy leżące blisko siebie = jedno pomieszczenie („Pokój 1”, „Pokój 2”…)
       var grp = pts.map(function (p, i) { return i; }), root = function (i) { while (grp[i] !== i) i = grp[i]; return i; };
       pts.forEach(function (a, i) { pts.forEach(function (b, j) { if (j > i && a.n === b.n && (a.r != null ? a.r === b.r : Math.hypot(a.x - b.x, a.z - b.z) < 2.9)) grp[root(j)] = root(i); }); });   // r = numer pomieszczenia z renderu
       var base = function (n) { return /salon/i.test(n) ? 'Salon' : /komunikacja/i.test(n) ? 'Hol' : n; }, nr = {}, cntB = {};
       pts.forEach(function (p, i) { var r = root(i); if (!(r in nr)) { var b = base(p.n); cntB[b] = (cntB[b] || 0) + 1; nr[r] = cntB[b]; } });
       viewer.panos = pts.map(function (p, i) { var b = base(p.n), lab = b + (cntB[b] > 1 ? ' ' + nr[root(i)] : '');
-        return { label: lab, src: FOTO + encodeURIComponent(id) + '/pano-' + i + '.jpg?v=1797285310', x: p.x, z: p.z }; });
+        return { label: lab, src: FOTO + encodeURIComponent(id) + '/pano-' + i + '.jpg?v=1797285410', x: p.x, z: p.z }; });
       dlg.dispatchEvent(new Event('n75:photo')); tryAuto();
     }).catch(function () {});
     dlg.dispatchEvent(new Event('n75:photo'));
-    fetch(BASE + encodeURIComponent(id) + '.json?v=1797285310').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
+    fetch(BASE + encodeURIComponent(id) + '.json?v=1797285410').then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (d) {
       data = d; setLevels(); show(0); load.hidden = true; intro(); setTimeout(tryAuto, 50);
     }).catch(function () { load.textContent = 'Model 3D tego lokalu jest w przygotowaniu.'; });
     setTimeout(function () { var x = dlg.querySelector('.dh__x'); if (x) x.focus({ preventScroll: true }); }, 50);
