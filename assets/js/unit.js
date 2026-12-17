@@ -77,7 +77,7 @@
     DIRS.filter(function (d) { return ori.indexOf(d[0]) >= 0; }).map(function (d) { return arc(d[1]); }).join('') + '</g>' +
     '<path d="M60 26L66 60L60 94L54 60Z" class="u-compass__needle"/><path d="M60 26L66 60H54Z" class="u-compass__n"/>' +
     DIRS.map(function (d) { var t = (d[1] - 90) * Math.PI / 180; return '<text x="' + (60 + 57 * Math.cos(t)).toFixed(1) + '" y="' + (60 + 57 * Math.sin(t) + 3.5).toFixed(1) + '" text-anchor="middle">' + ({ N: 'N', E: 'E', S: 'S', W: 'W' })[d[2]] + '</text>'; }).join('') + '</svg>';
-  var park = views.some(function (v) { return /park/i.test(v); });
+  var park = views.some(function (v) { return /park/i.test(v); }), skwer = views.some(function (v) { return /skwer/i.test(v); });
   var light = DIRS.filter(function (d) { return ori.indexOf(d[0]) >= 0; }).map(function (d) { return '<li><span class="caps bronze">' + d[0] + '</span><span>' + d[3] + '</span></li>'; }).join('');
   var vlTxt = ori.length + (ori.length === 1 ? ' strona świata' : ' strony świata');
   // kadry wnętrz z renderu (assets/img/kadry/<ID>/kadr-N.webp) – lista nazw kadrów
@@ -107,10 +107,11 @@
     '<div class="sec-head"><span class="num">' + N2(1) + '</span><span class="line"></span><span class="caps">Widok i światło</span></div>' +
     '<div class="u-light__grid">' +
       '<div class="u-light__compass">' + compass + '<p class="caps muted">Ekspozycja: ' + vlTxt + '</p></div>' +
-      '<a class="u-okno" href="makieta.html?okno=' + encodeURIComponent(u.id) + '"><img src="assets/img/okno/' + encodeURIComponent(u.id) + '.webp?v=1797288410" alt="Widok z okna apartamentu ' + u.id + ' w makiecie 3D" loading="lazy" onerror="this.parentNode.remove()"><span class="caps">Widok z okna · makieta 3D →</span></a>' +
+      '<a class="u-okno" href="makieta.html?okno=' + encodeURIComponent(u.id) + '"><img src="assets/img/okno/' + encodeURIComponent(u.id) + '.webp?v=1797288510" alt="Widok z okna apartamentu ' + u.id + ' w makiecie 3D" loading="lazy" onerror="this.parentNode.remove()"><span class="caps">Widok z okna · makieta 3D →</span></a>' +
       '<div class="u-light__txt">' +
         '<p class="u-light__view">' + (views.length ? 'Z okien: ' + esc(views.join(' · ')) : 'Widok z okien do potwierdzenia') + '</p>' +
         (park ? '<p class="u-light__park">Park im. Staszica po drugiej stronie ulicy – zieleń w oknach przez cały rok.</p>' : '') +
+        (skwer ? '<p class="u-light__park">Od południa planowany skwer – Miasto przygotowuje zieleń na terenie dawnej zajezdni MPK, a jej fragment wykona inwestor N75.</p>' : '') +
         '<ul class="u-light__list">' + light + '</ul>' +
         '<div class="u-light__cta"><a class="btn btn--solid caps" href="makieta.html?okno=' + encodeURIComponent(u.id) + '">Zobacz widok z okna w 3D <span class="arrow"></span></a>' +
         '<a class="btn btn--line caps" href="#u-form">Umów prezentację na miejscu</a></div>' +
@@ -203,7 +204,7 @@
     (nK ? '<section class="u-section u-kadry"><div class="wrap">' +
       '<div class="sec-head"><span class="num">01</span><span class="line"></span><span class="caps">Wnętrza ' + u.id + '</span></div>' +
       '<div class="u-kadry__grid" style="--n:' + Math.max(1, nK - 1) + '">' + KADRY[u.id].map(function (k, i) {
-        var src = 'assets/img/kadry/' + encodeURIComponent(u.id) + '/kadr-' + i + '.webp?v=1797288410';
+        var src = 'assets/img/kadry/' + encodeURIComponent(u.id) + '/kadr-' + i + '.webp?v=1797288510';
         return '<figure class="u-kadr' + (i === 0 ? ' u-kadr--big' : '') + '"><img src="' + src + '" alt="' + esc(k) + ' – wizualizacja apartamentu ' + u.id + '" loading="lazy" data-lightbox="' + esc(k) + ' · ' + u.id + '"><figcaption class="caps">' + esc(k) + '</figcaption></figure>'; }).join('') + '</div>' +
       '<p class="u-note">Wizualizacje poglądowe z&nbsp;przykładową aranżacją – układ ścian i&nbsp;okien według projektu, meble i&nbsp;dodatki przykładowe.</p>' +
     '</div></section>' : '') +
@@ -347,7 +348,7 @@
         foot + '</section>' +
       '<section class="pc-page">' + head(2) +
         '<div class="pc-cols pc-cols--2">' +
-          '<div><h2 class="pc-h">Widok i światło</h2><div class="pc-light">' + compass + '<div><p>' + (views.length ? 'Z okien: ' + esc(views.join(' · ')) : 'Widok z okien do potwierdzenia') + '</p>' + (park ? '<p>Park im. Staszica po drugiej stronie ulicy – zieleń w oknach przez cały rok.</p>' : '') + '<ul>' + light + '</ul></div></div></div>' +
+          '<div><h2 class="pc-h">Widok i światło</h2><div class="pc-light">' + compass + '<div><p>' + (views.length ? 'Z okien: ' + esc(views.join(' · ')) : 'Widok z okien do potwierdzenia') + '</p>' + (park ? '<p>Park im. Staszica po drugiej stronie ulicy – zieleń w oknach przez cały rok.</p>' : '') + (skwer ? '<p>Od południa planowany skwer – Miasto przygotowuje zieleń na terenie dawnej zajezdni MPK, a jej fragment wykona inwestor N75.</p>' : '') + '<ul>' + light + '</ul></div></div></div>' +
           (NOP ? '' : '<div><h2 class="pc-h">Historia ceny</h2><table class="pc-t pc-hist"><thead><tr><th>Data</th><th>Cena</th><th>Za m²</th></tr></thead>' + histRows + '</table></div>') +
         '</div>' +
         '<h2 class="pc-h">Do lokalu można dokupić</h2><table class="pc-t pc-extra">' + row('Miejsce postojowe w hali na parterze', NOP ? 'tak' : '70 000 zł') + row('Miejsce na platformie w garażu podziemnym', NOP ? 'tak' : '35 000 zł') + row('Miejsce dla motocykla', NOP ? 'tak' : '10 000 zł') + row('Komórka lokatorska', NOP ? 'tak' : '5 000 zł za m²') + '</table>' +
