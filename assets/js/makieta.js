@@ -822,19 +822,22 @@
   cv.addEventListener('wheel', function (e) { if (!ACTIVE || VIEW) return; e.preventDefault(); cam.dist = Math.min(300, Math.max(28, cam.dist * Math.exp(e.deltaY * 0.0012))); req(); }, { passive: false });
   function hover(x, y) {
     if (!VP || !D || VIEW) { tip.hidden = true; return; }
-    if (SEL >= 1) { var id = pickUnit(x, y); if (id !== HOVER) { HOVER = id; refreshUnits(); req(); } cv.style.cursor = id ? 'pointer' : 'grab'; tipAt(id ? id + ' · ' + (UNITS[id] ? String(UNITS[id].area).replace('.', ',') + ' m² · ' + UNITS[id].status : '') : '', x, y); return; }
+    if (SEL >= 1) { var id = pickUnit(x, y); if (id !== HOVER) { HOVER = id; refreshUnits(); req(); } cv.style.cursor = id ? 'pointer' : 'grab'; tipAt(id && id === CARD && !card.hidden ? id + ' · kliknij ponownie, aby otworzyć kartę' : id ? id + ' · ' + (UNITS[id] ? String(UNITS[id].area).replace('.', ',') + ' m² · ' + UNITS[id].status : '') : '', x, y); return; }
     var f = pickFloor(x, y); cv.style.cursor = f !== null ? 'pointer' : 'grab'; tipAt(f !== null ? NAMES[f] + (avail(f) ? ' · wolne: ' + avail(f) : '') : '', x, y);
   }
   function tipAt(t, x, y) { if (!t) { tip.hidden = true; return; } var r = root.getBoundingClientRect(); tip.textContent = t; tip.hidden = false; tip.style.left = (x - r.left + 14) + 'px'; tip.style.top = (y - r.top + 14) + 'px'; }
   function click(x, y) {
     if (!VP || !D) return;
-    if (SEL >= 1) { var id = pickUnit(x, y); if (id) { HOVER = id; refreshUnits(); req(); showCard(id); return; } }
+    if (SEL >= 1) { var id = pickUnit(x, y); if (id) { if (id === CARD && !card.hidden) { goUnit(id); return; } HOVER = id; refreshUnits(); req(); showCard(id); CARD = id; return; } }
     if (SEL >= 0) {   // klik w płytę wybranego piętra (np. korytarz) nie zmienia piętra
       var R = ray(x, y), yy = D.floors[SEL].z0, t = (yy - R.o[1]) / R.d[1];
       if (t > 0 && D.floors[SEL].slab.some(function (P) { return inside([R.o[0] + R.d[0] * t, R.o[2] + R.d[2] * t], P); })) return;
     }
     var f = pickFloor(x, y); if (f !== null && f !== SEL) { select(f); tip.hidden = true; }
   }
+  // drugie kliknięcie w to samo (wybrane) mieszkanie otwiera jego podstronę
+  var CARD = null;
+  function goUnit(id) { var url = 'mieszkanie.html?id=' + encodeURIComponent(id); try { (window.top || window).location.href = new URL(url, location.href).href; } catch (e) { location.href = url; } }
   function avail(f) { return (window.N75_UNITS || []).filter(function (u) { return (u.levels || [u.floor])[0] === f && u.status === 'wolne'; }).length; }
 
   function buildPanel() {
