@@ -2698,3 +2698,6 @@ html .u-actions svg { width: 20px; height: 20px; stroke-width: 1.6; }
 /* rzut lokalu w lightboxie: jeden obraz, bez strzałek; kursor lupy na bieżącym lokalu */
 .lightbox.is-single .lb-prev, .lightbox.is-single .lb-next { display: none; }
 #u-plan .pl-unit.is-current { cursor: zoom-in; }
+
+/* sekcja 04: nagłówek „Strefa regeneracji” + podpis z listą */
+.wl-pipes { margin: 18px 0 0; font-size: clamp(12px, 1vw, 14px); letter-spacing: .22em; color: var(--brass, #b08a5a); white-space: nowrap; }
