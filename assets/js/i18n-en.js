@@ -35,6 +35,7 @@ window.N75_EN = Object.assign(window.N75_EN || {}, {
   "Piszemy nowy rozdział łódzkiego modernizmu.": "We are writing a new chapter of Łódź modernism.",
   "Przepis od stu lat ten sam: proporcja – w bryle i w podziałach, rytm – na elewacji i na posadzkach, szlachetne materiały i detal, który się nie starzeje.": "The recipe has stayed the same for a hundred years: proportion – in the massing and in the divisions; rhythm – on the façade and in the floors; fine materials and detail that does not age.",
   "Basen | Sauna | Siłownia": "Pool | Sauna | Gym",
+  "Strefa regeneracji": "Wellness and recovery",
   "Pływanie bez wychodzenia z domu": "A swim without leaving home",
   "Atrakcyjny adres": "An attractive address",
   "Kultura, restauracje i usługi": "Culture, restaurants and services",
