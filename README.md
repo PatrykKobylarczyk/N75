@@ -101,3 +101,8 @@ Połączenie ze wspólnym CRM N75 i Łąkowej 12 (repozytorium `fbojdo/uniqum-cr
 - **Domena**: `python3 zrodla/narzedzia/ustaw_domene.py https://n75.pl/` przepina canonical, OG, dane strukturalne, sitemap i robots.
 - **Nagłówki** (`vercel.json`): HSTS, X-Frame-Options, Referrer-Policy, Permissions-Policy; `noindex` dla `/nowa/`, `/podglad/`, `/zrodla/`.
 - **Film w hero**: na ekranach do 900 px `n75-hero-film-720.mp4` (4 MB), na większych `n75-hero-film-hq6.mp4` (16 MB).
+
+## Katalog i karty PDF
+
+- **Karty mieszkań**: po zmianie danych lub rzutów `node tools/karty-pdf.js http://localhost:8000` (serwer lokalny w katalogu repo).
+- **Katalog**: `python3 zrodla/katalog/aktualizuj_katalog.py` odświeża strony 2, 28 i 30–35 w `assets/N75_katalog.pdf` z `units.js` i rzutów.

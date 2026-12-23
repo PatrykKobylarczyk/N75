@@ -29,7 +29,7 @@ for fl in range(1,8):
         for r in tr:
             q=r['p'].intersection(vis)
             if q.area<9000:continue
-            c=pick(q.buffer(-6));nm={'LOGGIA':'Loggia','TARAS':'Taras'}.get(r['n'],'Taras zielony');cv.text(c.x,c.y,nm,10,INK);cv.text(c.x,c.y-10.5/K,('%.2f'%r['a']).replace('.',',')+' m²',9,(.33,.27,.2))
+            c=pick(q.buffer(-6));nm={'LOGGIA':'Loggia','TARAS':'Taras'}.get(r['n'],'Taras zielony');cv.text(c.x,c.y,nm,10,INK);cv.text(c.x,c.y-10.5/K,('%.2f'%{61.9:61.89,39.92:39.91}.get(round(r['a'],2),round(r['a'],2))).replace('.',',')+' m²',9,(.33,.27,.2))
         a=save(cv.s,f"{D}/lokale/{u['id']}-{fl}.webp",90)
         cv2.imwrite(f"{D}/lokale/{u['id']}-{fl}-sm.webp",cv2.resize(a,(int(round(a.shape[1]/5)),int(round(a.shape[0]/5))),interpolation=cv2.INTER_AREA),[cv2.IMWRITE_WEBP_QUALITY,88])
         sal=max([r for r in rs],key=lambda r:r['a']);c=pick(sal['p'])
