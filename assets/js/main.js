@@ -574,7 +574,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1798019400" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1798019500" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
@@ -1070,8 +1070,12 @@
     if (form.elements._honey && form.elements._honey.value) return;
     var btn = form.querySelector('button[type=submit]'); btn.disabled = true; msg.textContent = 'Wysyłanie…';
     window.N75Send({ 'Imię': name, 'Kontakt': contact, 'Lokal': cUnit.value || '', 'Wiadomość': $('#c-msg').value.trim(), 'Formularz': 'Strona główna – Porozmawiajmy' }).then(function () {
-      msg.textContent = 'Dziękujemy! Twój osobisty doradca skontaktuje się w ciągu jednego dnia roboczego, by ustalić termin prywatnej prezentacji.';
-      form.reset();
+      var EN = document.documentElement.lang === 'en', ok = document.createElement('div');
+      ok.className = 'form__ok'; ok.setAttribute('role', 'status');
+      ok.innerHTML = '<p class="display h3">' + (EN ? 'Thank you, ' : 'Dziękujemy, ') + name.replace(/[<>&"]/g, '') + '!</p><p>' +
+        (EN ? 'We have your enquiry. Your advisor will call you back within 1 working day (9:00–18:00) to arrange a private presentation.' : 'Mamy Twoje zgłoszenie. Doradca oddzwoni w ciągu 1 dnia roboczego (9:00–18:00), żeby umówić prywatną prezentację.') +
+        '</p><p class="form__ok-alt">' + (EN ? 'In a hurry? Call ' : 'Pilna sprawa? Zadzwoń: ') + '<a href="tel:+48799278344">+48 799 278 344</a></p>';
+      form.reset(); msg.textContent = ''; form.classList.add('is-sent'); form.appendChild(ok); ok.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }).catch(function () {
       msg.innerHTML = 'Nie udało się wysłać formularza. Zadzwoń: <a href="tel:+48799278344">+48 799 278 344</a> lub napisz: <a href="mailto:sprzedaz@n75.pl">sprzedaz@n75.pl</a>.';
     }).then(function () { btn.disabled = false; });
