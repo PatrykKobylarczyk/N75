@@ -823,3 +823,23 @@ html[data-k3b].js .reveal { transform: translateY(14px); transition-duration: .7
 html[data-k3b] .arch-intro__p, html[data-k3b] #architektura p:not(.display):not(.caps), html[data-k3b] .loc-p, html[data-k3b] .mk__note { max-width: 34em; }
 html[data-k3b] main .section p.lead { max-width: 30em; }
 html[data-k3b] .legal-note { max-width: 46em; }
+
+/* czytelność: większy tekst opisów, podpisów i przypisów (nowa strona) */
+html[data-k3b] :is(.kurator__txt, .wellness__txt, .arch-intro, .mk__panel, .loc) p:not(.caps):not(.display):not(.lead):not([class*="h2"]):not([class*="h3"]) { font-size: 16px; line-height: 1.65; }
+html[data-k3b] .material p:not(.caps) { font-size: 15.5px; line-height: 1.6; }
+html[data-k3b] :is(.u-facts li, .u-light p, .u-contact p, .u-calc__zal, .u-rooms td) { font-size: 16px; }
+html[data-k3b] :is(.legal-note, .u-note, .u-plan-cap, .pieszo__note, .u-calc__src, .consent) { font-size: 14px; line-height: 1.6; }
+html[data-k3b] :is(.material__where, .wellness__sub, .kurator__role) { font-size: 12px !important; }
+
+/* formularz kontaktowy: krótszy, z terminem oddzwonienia i wyraźnym potwierdzeniem */
+.form__more { margin: 0; }
+.form__more summary { cursor: pointer; list-style: none; padding: 10px 0; color: #d9cfc1; font-size: 11px; letter-spacing: .18em; font-size: 12px; }
+.form__more summary::-webkit-details-marker { display: none; }
+.form__more[open] summary { color: var(--bronze, #b08a5a); }
+.form__when { grid-column: 1 / -1; margin: 6px 0 0; font-size: 14px; color: #d9cfc1; }
+.form.is-sent > :not(.form__ok) { display: none !important; }
+.form__ok { grid-column: 1 / -1; padding: clamp(24px, 3vw, 40px); border: 1px solid rgba(217, 207, 193, .35); background: rgba(247, 243, 236, .05); }
+.form__ok .h3 { margin: 0 0 12px; color: #f7f3ec; font-size: clamp(24px, 2.4vw, 32px) !important; text-transform: none !important; letter-spacing: 0 !important; }
+.form__ok p { margin: 0; color: #d9cfc1; font-size: 16px; line-height: 1.6; }
+.form__ok .form__ok-alt { margin-top: 14px; font-size: 14px; }
+.form__ok a { color: inherit; }
