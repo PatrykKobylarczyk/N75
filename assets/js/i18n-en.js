@@ -138,7 +138,7 @@ window.N75_EN = Object.assign(window.N75_EN || {}, {
   "Wersja angielska": "English version",
   "Wersja polska": "Polish version",
   "Kliknij, aby pominąć": "Click to skip",
-  "Ceny brutto. Ceny i statusy lokali mają charakter informacyjny i nie stanowią oferty w rozumieniu Kodeksu cywilnego. Powierzchnie i ceny według cennika z 15.09.2026; powierzchnie pomieszczeń według projektu technicznego.": "Gross prices. Prices and statuses are for information only and do not constitute an offer within the meaning of the Polish Civil Code. Areas and prices according to the price list of 15.09.2026; room areas according to the building design.",
+  "Ceny brutto. Ceny i statusy lokali mają charakter informacyjny i nie stanowią oferty w rozumieniu Kodeksu cywilnego. Powierzchnie lokalu i pomieszczeń według projektu technicznego z 21.12.2026; ceny według cennika z 15.09.2026 przeliczone do tych powierzchni przy tej samej cenie za m².": "Gross prices. Prices and statuses are for information only and do not constitute an offer within the meaning of the Polish Civil Code. Unit and room areas according to the technical design of 21.12.2026; prices from the price list of 15.09.2026, recalculated to these areas at the same price per m².",
   "Ceny brutto według cennika. Ceny i statusy mają charakter informacyjny i nie stanowią oferty w rozumieniu Kodeksu cywilnego.": "Gross prices according to the price list. Prices and statuses are for information only and do not constitute an offer within the meaning of the Polish Civil Code.",
   "Dawne i nowe: kamienica i biurowiec": "Old and new: a tenement and an office building",
   "Porównaj (maks.": "Compare (max.",
@@ -409,7 +409,7 @@ window.N75_EN = Object.assign(window.N75_EN || {}, {
   "Status": "Status", "Ulubione": "Favourites", "Wolne": "Available", "Rezerwacja": "Reserved", "Sprzedane": "Sold",
   "Zapytaj": "Enquire", "Karta": "Details",
   "Brak lokali spełniających kryteria.": "No units match the criteria.", "Wyczyść filtry": "Clear filters",
-  "Powierzchnie i ceny brutto lokali według cennika z 15.09.2026. Ceny i statusy lokali mają charakter informacyjny i nie stanowią oferty w rozumieniu Kodeksu cywilnego. Historia zmian cen każdego lokalu jest dostępna w jego karcie.": "Unit areas and gross prices according to the price list of 15.09.2026. Prices and statuses are for information only and do not constitute an offer within the meaning of the Polish Civil Code. The price history of each unit is available on its page.",
+  "Powierzchnie lokali według projektu technicznego z 21.12.2026, ceny brutto według cennika z 15.09.2026 przeliczone do tych powierzchni przy tej samej cenie za m². Ceny i statusy lokali mają charakter informacyjny i nie stanowią oferty w rozumieniu Kodeksu cywilnego. Historia zmian cen każdego lokalu jest dostępna w jego karcie.": "Unit areas according to the technical design of 21.12.2026; gross prices from the price list of 15.09.2026, recalculated to these areas at the same price per m². Prices and statuses are for information only and do not constitute an offer within the meaning of the Polish Civil Code. The price history of each unit is available on its page.",
   "Poprzednie zdjęcie": "Previous photo",
 
   /* ---------- 06 lokalizacja ---------- */
