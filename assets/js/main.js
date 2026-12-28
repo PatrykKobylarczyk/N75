@@ -73,26 +73,25 @@
     mapEl.addEventListener('wheel', function (e) { if (e.ctrlKey && !map.scrollWheelZoom.enabled()) { e.preventDefault(); var z = map.getZoom() - e.deltaY * .02; map.setZoomAround(map.mouseEventToContainerPoint(e), Math.max(map.getMinZoom(), Math.min(map.getMaxZoom(), z)), { animate: false }); } }, { passive: false });
     map.on('click focus', function () { map.scrollWheelZoom.enable(); mapEl.classList.add('is-wheel'); });
     mapEl.addEventListener('mouseleave', function () { map.scrollWheelZoom.disable(); mapEl.classList.remove('is-wheel'); });
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    var tiles = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
       maxZoom: 19.5, maxNativeZoom: 19, subdomains: 'abc',
       attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'
-    }).addTo(map);
+    });
     // ilustrowana mapa okolicy (akwarela z danych OSM) na wyciszonym podkładzie
     var ART = [[51.7632, 19.4625], [51.7812, 19.4915]];          // akwarela: ok. 1 km wokół N75
     mapEl.classList.add('map--art');
     // akwarela (duży plik) dociągana dopiero, gdy mapa zbliża się do ekranu – szybsze pierwsze wczytanie strony
-    var artDone = false, artOn = function () { if (artDone) return; artDone = true; L.imageOverlay('assets/img/mapa-okolica' + (window.innerWidth < 700 ? '-1200' : '') + '.webp?v=4', ART, { className: 'map__art', interactive: false }).addTo(map).bringToBack(); };
+    var artDone = false, artOn = function () { if (artDone) return; artDone = true; tiles.addTo(map); labels(); L.imageOverlay('assets/img/mapa-okolica' + (window.innerWidth < 700 ? '-1200' : '') + '.webp?v=4', ART, { className: 'map__art', interactive: false }).addTo(map).bringToBack(); };
     if ('IntersectionObserver' in window) { var artIO = new IntersectionObserver(function (en) { if (en.some(function (e) { return e.isIntersecting; })) { artIO.disconnect(); artOn(); } }, { rootMargin: '800px 0px' }); artIO.observe(mapEl); }
-    var artLater = function () { setTimeout(artOn, 2500); };
-    if (document.readyState === 'complete') artLater(); else window.addEventListener('load', artLater);
-    fetch('assets/img/mapa-okolica-opisy.svg?v=5').then(function (r) { return r.text(); }).then(function (t) {
+    else artOn();
+    function labels() { fetch('assets/img/mapa-okolica-opisy.svg?v=5').then(function (r) { return r.text(); }).then(function (t) {
       var box = document.createElement('div'); box.innerHTML = t; var sv = box.querySelector('svg');
       L.svgOverlay(sv, ART, { className: 'map__labels', interactive: false }).addTo(map);
       // opisy ulic w stałej, czytelnej wielkości na ekranie (niezależnie od powiększenia mapy)
       var vbW = sv.viewBox && sv.viewBox.baseVal ? sv.viewBox.baseVal.width : 5000;
       var fit = function () { var w = sv.getBoundingClientRect().width; if (w) sv.style.setProperty('--k', (vbW / w).toFixed(3)); };
       map.on('zoomend resize viewreset', fit); setTimeout(fit, 0); setTimeout(fit, 600);
-    }).catch(function () {});
+    }).catch(function () {}); }
     // kadr „cover”: ilustracja wypełnia całe okno mapy; mapy nie da się oddalić ani przesunąć poza akwarelę
     var artBounds = L.latLngBounds(ART);
     map.setMaxBounds(artBounds); map.options.maxBoundsViscosity = 1;
@@ -298,6 +297,8 @@
         if (el < total) requestAnimationFrame(step); else { finish(); if (opts.follow) opts.follow.end(); }
       })(performance.now());
     }
+    // rysunek (duży plik SVG) dociągany dopiero, gdy sekcja zbliża się do ekranu
+    var loaded = false, load = function () { if (loaded) return; loaded = true;
     fetch(lines.dataset.src).then(function (r) { return r.ok ? r.text() : Promise.reject(); }).then(function (svg) {
       lines.innerHTML = svg;
       var root = $('svg', lines);
@@ -321,7 +322,8 @@
         w.t = ends.length ? ends[Math.floor(ends.length * .55)] : 0;
       });
       ready = true; host.classList.add('is-drawing'); play();
-    }).catch(function () { host.classList.add('is-drawn'); });
+    }).catch(function () { host.classList.add('is-drawn'); }); };
+    if ('IntersectionObserver' in window) { var lio = new IntersectionObserver(function (en) { if (en.some(function (e) { return e.isIntersecting; })) { lio.disconnect(); load(); } }, { rootMargin: '1200px 0px' }); lio.observe(stage); } else load();
     if ('IntersectionObserver' in window) {
       var timer = null;
       var io = new IntersectionObserver(function (en) {
@@ -536,7 +538,7 @@
   // z porównywarki: index.html?porownanie=M1.01,M2.03#kontakt
   var cmp = (new URLSearchParams(location.search).get('porownanie') || '').replace(/[^\w.,]/g, '');
   if (cmp) { var msg = $('#c-msg'); if (msg && !msg.value) msg.value = 'Dzień dobry, proszę o informacje o lokalach: ' + cmp.split(',').join(', ') + '.'; }
-  function cardUrl(id) { return 'mieszkanie.html?id=' + encodeURIComponent(id); }
+  function cardUrl(id) { return 'm/' + encodeURIComponent(id) + '.html'; }
   // lokale usługowe nie mają karty: prowadzą do formularza z wybranym lokalem
   function unitUrl(u) { return isShop(u) ? '?lokal=' + encodeURIComponent(u.id) + '#kontakt' : cardUrl(u.id); }
   function urlById(id) { return unitUrl(all.filter(function (u) { return u.id === id; })[0]); }
@@ -574,7 +576,7 @@
   // miniatura prawdziwego rzutu lokalu (z meblami); dwupoziomowe: obie kondygnacje obok siebie
   function planThumb(u) {
     return u.levels.map(function (l) {
-      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1798019700" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
+      return '<img src="assets/img/plany/lokale/' + u.id + '-' + l + '-sm.webp?v=1798019800" alt="Rzut lokalu ' + u.id + (u.levels.length > 1 ? ', piętro ' + l : '') + '" loading="lazy">';
     }).join('');
   }
 
@@ -914,7 +916,7 @@
         floor: f, units: list.concat(zones), frame: g0 ? [70, 100, 1424, 1720] : FRAME_UP, href: function (u) { return u.kind ? ({ foyer: '#wnetrza', wellness: '#udogodnienia' }[u.kind] || '#' + u.id.toLowerCase()) : g0 ? '?lokal=' + encodeURIComponent(u.id) + '#kontakt' : cardUrl(u.id); },
         onPick: function (u, ev) { if (ev.metaKey || ev.ctrlKey || ev.shiftKey) return; ev.preventDefault();
           // drugie kliknięcie w zaznaczony lokal = przejście na jego podstronę
-          if (shownId === u.id && !u.kind && u.floor !== 0) { location.href = 'mieszkanie.html?id=' + encodeURIComponent(u.id); return; }
+          if (shownId === u.id && !u.kind && u.floor !== 0) { location.href = 'm/' + encodeURIComponent(u.id) + '.html'; return; }
           showUnit(u); }
       });
       if (user && window.matchMedia('(max-width: 900px)').matches) mkPanel.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1061,6 +1063,7 @@
 
   /* ---------- Formularz (bez backendu; do podpięcia) ---------- */
   var form = $('#form'), msg = $('#form-msg');
+  form.addEventListener('input', function once() { form.removeEventListener('input', once); if (window.N75Track) window.N75Track('form_start', { form_name: 'Strona główna – Porozmawiajmy' }); });
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var name = $('#c-name').value.trim(), contact = $('#c-contact').value.trim();
@@ -1232,6 +1235,8 @@
   /* ---------- Hero: film startuje sam (wyciszony), gdy przeglądarka wstrzyma autoodtwarzanie – rusza przy pierwszym dotyku/przewinięciu; poza ekranem pauza ---------- */
   (function () {
     var v = $('.hero__video'); if (!v) return;
+    // oszczędzanie danych / wolne łącze komórkowe: zamiast filmu (ok. 3 MB) sam kadr startowy
+    var cn = navigator.connection; if (cn && (cn.saveData || /(^|-)2g|3g/.test(cn.effectiveType || ''))) { v.removeAttribute('autoplay'); v.preload = 'none'; $$('source', v).forEach(function (s) { s.remove(); }); v.load(); return; }
     v.muted = true; v.defaultMuted = true; v.setAttribute('muted', ''); v.playsInline = true;
     var inView = true;
     v.addEventListener('playing', function () { v.classList.add('is-playing'); });

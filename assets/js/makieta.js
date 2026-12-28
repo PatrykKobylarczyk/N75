@@ -789,7 +789,7 @@
     var u = UNITS[id]; if (!u) return;
     card.innerHTML = '<button class="mk3d__cx" type="button" aria-label="Zamknij">×</button><span class="caps bronze">' + NAMES[u.floor] + '</span><h3 class="display">' + id + '</h3>' +
       '<dl><div><dt class="caps">Pokoje</dt><dd>' + u.rooms + '</dd></div><div><dt class="caps">Metraż</dt><dd>' + String(u.area).replace('.', ',') + '&nbsp;m²</dd></div>' + (document.documentElement.hasAttribute('data-bez-cen') ? '' : '<div><dt class="caps">Cena</dt><dd>' + (window.N75PH && u.status !== 'sprzedane' ? N75PH.wrap(u.id, FMT(u.price) + '&nbsp;zł') : FMT(u.price) + '&nbsp;zł') + '</dd></div>') + '</dl>' +
-      '<p class="status status--' + u.status + '">' + u.status + '</p><div class="mk3d__ca"><a class="btn caps" target="_top" href="mieszkanie.html?id=' + encodeURIComponent(id) + '">Karta mieszkania</a>' +
+      '<p class="status status--' + u.status + '">' + u.status + '</p><div class="mk3d__ca"><a class="btn caps" target="_top" href="m/' + encodeURIComponent(id) + '.html">Karta mieszkania</a>' +
       (window.N75Doll && D.units[id] ? '<button type="button" class="btn btn--ghost caps" data-doll="' + id + '">Wnętrze 3D</button>' : '') +
       (D.units[id] && windows(id).length ? '<button type="button" class="btn btn--ghost caps" data-win="' + id + '">Widok z okna</button>' : '') + '</div>';
     card.hidden = false;
@@ -837,7 +837,7 @@
   }
   // drugie kliknięcie w to samo (wybrane) mieszkanie otwiera jego podstronę
   var CARD = null;
-  function goUnit(id) { var url = 'mieszkanie.html?id=' + encodeURIComponent(id); try { (window.top || window).location.href = new URL(url, location.href).href; } catch (e) { location.href = url; } }
+  function goUnit(id) { var url = 'm/' + encodeURIComponent(id) + '.html'; try { (window.top || window).location.href = new URL(url, location.href).href; } catch (e) { location.href = url; } }
   function avail(f) { return (window.N75_UNITS || []).filter(function (u) { return (u.levels || [u.floor])[0] === f && u.status === 'wolne'; }).length; }
 
   function buildPanel() {

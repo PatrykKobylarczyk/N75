@@ -14,13 +14,15 @@
      download_katalog  pobranie katalogu PDF
      view_unit         otwarcie karty mieszkania (unit_id, rooms, area, floor, price) – assets/js/unit.js
      add_favorite      dodanie lokalu do ulubionych (unit_id)
+     form_start        pierwsze wpisanie czegoś w formularz (form_name) – porównanie z generate_lead pokazuje porzucenia
      n75_consent       zapis wyboru w banerze (analytics, marketing)
    Źródło wejścia (utm_*, gclid, fbclid, strona odsyłająca, strona wejścia) jest zapamiętywane na czas wizyty
    (sessionStorage) i dołączane do zgłoszenia z formularza, żeby handlowiec wiedział, skąd przyszedł klient. */
 (function () {
   'use strict';
   var GTM_ID = '';                       // ← np. 'GTM-ABC1234'
-  var CLARITY_ID = '';                   // ← Microsoft Clarity (mapy kliknięć, nagrania sesji), np. 'abcd1234ef'; ładuje się po zgodzie na analitykę
+  var CLARITY_ID = '';
+  var GA4_ID = '';                       // ← Google Analytics 4 bez GTM, np. 'G-ABC123XYZ'; ładuje się po zgodzie na analitykę                   // ← Microsoft Clarity (mapy kliknięć, nagrania sesji), np. 'abcd1234ef'; ładuje się po zgodzie na analitykę
   var KEY = 'n75-zgody', VERSION = 1, MAX_AGE = 365 * 864e5;
   var w = window, d = document;
 
@@ -62,6 +64,13 @@
     w.clarity = w.clarity || function () { (w.clarity.q = w.clarity.q || []).push(arguments); };
     var s = d.createElement('script'); s.async = true; s.src = 'https://www.clarity.ms/tag/' + CLARITY_ID; d.head.appendChild(s);
   }
+  var ga4Loaded = false;
+  function loadGa4() {
+    if (ga4Loaded || !/^G-[A-Z0-9]+$/.test(GA4_ID)) return;
+    ga4Loaded = true;
+    var s = d.createElement('script'); s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + GA4_ID; d.head.appendChild(s);
+    gtag('js', new Date()); gtag('config', GA4_ID, { anonymize_ip: true });
+  }
   function apply(c, fromUser) {
     gtag('consent', 'update', {
       analytics_storage: c.a ? 'granted' : 'denied',
@@ -69,7 +78,7 @@
     });
     if (fromUser) w.dataLayer.push({ event: 'n75_consent', analytics: c.a, marketing: c.m });
     if (c.a || c.m) loadGtm();
-    if (c.a) loadClarity();
+    if (c.a) { loadClarity(); loadGa4(); }
   }
   var saved = read();
   if (saved) apply(saved, false);
@@ -78,6 +87,7 @@
   w.N75Track = function (event, params) {
     var o = { event: event }; for (var k in params) if (params[k] != null && params[k] !== '') o[k] = params[k];
     w.dataLayer.push(o);
+    if (ga4Loaded) { var g = {}; for (var j in o) if (j !== 'event') g[j] = o[j]; gtag('event', event, g); }   // GA4 bez GTM: te same zdarzenia
   };
 
   // źródło wejścia: pierwsze w danej wizycie
