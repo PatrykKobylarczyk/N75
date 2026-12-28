@@ -4,13 +4,14 @@
   var NOP = document.documentElement.hasAttribute('data-bez-cen');   // wersja bez cennika
   var root = document.getElementById('unit-root');
   var units = window.N75_UNITS || [];
-  var id = new URLSearchParams(location.search).get('id');
+  var um = document.querySelector('meta[name=n75-unit]');   // strona m/<ID>.html (dla wyszukiwarek) albo mieszkanie.html?id=<ID>
+  var id = new URLSearchParams(location.search).get('id') || (um && um.content);
   var u = units.filter(function (x) { return x.id === id; })[0];
   var fmt = new Intl.NumberFormat('pl-PL');
   var fmtA = new Intl.NumberFormat('pl-PL', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   var STATUS = { wolne: 'Wolne', rezerwacja: 'Rezerwacja', sprzedane: 'Sprzedane' };
   var esc = function (t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
-  var card = function (x) { return 'mieszkanie.html?id=' + encodeURIComponent(x.id); };
+  var card = function (x) { return 'm/' + encodeURIComponent(x.id) + '.html'; };
   // widok z okien: kierunek okien z modelu 3D (północ – park, wnętrze kwartału – patio, południe – planowany skwer)
   var VIEWS = {"M1.01": ["park im. Staszica"], "M1.02": ["park im. Staszica"], "M1.03": ["park im. Staszica", "zabudowa miejska od zachodu"], "M1.04": ["zabudowa miejska od zachodu"], "M1.05": ["zabudowa miejska od zachodu"], "M1.06": ["planowany skwer", "zabudowa miejska od zachodu"], "M1.07": ["planowany skwer"], "M1.08": ["planowany skwer"], "M2.01": ["park im. Staszica", "zielone patio"], "M2.02": ["park im. Staszica"], "M2.03": ["park im. Staszica", "zabudowa miejska od zachodu"], "M2.04": ["zabudowa miejska od zachodu"], "M2.05": ["zabudowa miejska od zachodu"], "M2.06": ["planowany skwer", "zabudowa miejska od zachodu"], "M2.07": ["planowany skwer"], "M2.08": ["planowany skwer", "zabudowa miejska od wschodu"], "M2.09": ["zielone patio"], "M2.10": ["zielone patio"], "M2.11": ["zielone patio"], "M3.01": ["park im. Staszica", "zielone patio"], "M3.02": ["park im. Staszica"], "M3.03": ["park im. Staszica", "zabudowa miejska od zachodu"], "M3.04": ["zabudowa miejska od zachodu"], "M3.05": ["zabudowa miejska od zachodu"], "M3.06": ["planowany skwer", "zabudowa miejska od zachodu"], "M3.07": ["planowany skwer"], "M3.08": ["zielone patio", "planowany skwer"], "M3.09": ["zielone patio"], "M3.10": ["zielone patio"], "M4.01": ["park im. Staszica", "zielone patio"], "M4.02": ["park im. Staszica"], "M4.03": ["park im. Staszica", "zabudowa miejska od zachodu"], "M4.04": ["zabudowa miejska od zachodu"], "M4.05": ["zabudowa miejska od zachodu"], "M4.06": ["planowany skwer", "zabudowa miejska od zachodu"], "M4.07": ["planowany skwer"], "M4.08": ["zielone patio", "planowany skwer"], "M4.09": ["zielone patio"], "M4.10": ["zielone patio"], "M5.01": ["park im. Staszica", "zielone patio"], "M5.02": ["park im. Staszica", "zabudowa miejska od zachodu"], "M5.03": ["zabudowa miejska od zachodu"], "M5.04": ["planowany skwer", "zabudowa miejska od zachodu"], "M5.05": ["planowany skwer", "zabudowa miejska od wschodu"], "M5.06": ["zielone patio"], "M5.07": ["zielone patio"], "M6.01": ["park im. Staszica", "zielone patio"], "M6.02": ["park im. Staszica", "zielone patio"], "M6.03": ["planowany skwer", "zielone patio"], "M6.04": ["planowany skwer", "zielone patio"]};
   var TEL = '+48799278344', TEL_TXT = '+48 799 278 344', MAIL = 'sprzedaz@n75.pl';
@@ -26,12 +27,14 @@
   (function () {
     var d = 'Apartament ' + u.id + ' w N75, ul. Narutowicza 75, Łódź: ' + u.rooms + ' ' + (u.rooms === 1 ? 'pokój' : u.rooms < 5 ? 'pokoje' : 'pokoi') + ', ' + String(u.area).replace('.', ',') + ' m², piętro ' + u.floor + (VIEWS[u.id] && VIEWS[u.id].length ? ', widok: ' + VIEWS[u.id][0] : '') + '. Rzut, cena i historia ceny.';
     var m = document.querySelector('meta[name=description]'); if (m) m.setAttribute('content', d);
-    var c = document.createElement('link'); c.rel = 'canonical'; c.href = 'https://n75.vercel.app/stara/mieszkanie.html?id=' + encodeURIComponent(u.id); document.head.appendChild(c);
+    var c = document.querySelector('link[rel=canonical]'); if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.appendChild(c); }
+    c.href = 'https://n75.vercel.app/stara/m/' + encodeURIComponent(u.id) + '.html';
+    if (!document.querySelector('script[type="application/ld+json"]')) {
     var ld = document.createElement('script'); ld.type = 'application/ld+json';
     ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Apartment', name: 'Apartament ' + u.id + ' – N75', url: c.href, numberOfRooms: u.rooms, floorLevel: String(u.floor),
       floorSize: { '@type': 'QuantitativeValue', value: u.area, unitCode: 'MTK' }, address: { '@type': 'PostalAddress', streetAddress: 'ul. Narutowicza 75', postalCode: '90-132', addressLocality: 'Łódź', addressCountry: 'PL' },
       offers: u.status === 'sprzedane' ? undefined : { '@type': 'Offer', price: u.price, priceCurrency: 'PLN', availability: u.status === 'wolne' ? 'https://schema.org/InStock' : 'https://schema.org/LimitedAvailability' } });
-    document.head.appendChild(ld);
+    document.head.appendChild(ld); }
     if (window.N75Track) window.N75Track('view_unit', { unit_id: u.id, rooms: u.rooms, area: u.area, floor: u.floor, price: u.status === 'sprzedane' ? null : u.price, status: u.status });
   })();
   var sold = u.status === 'sprzedane';
@@ -107,7 +110,7 @@
     '<div class="sec-head"><span class="num">' + N2(1) + '</span><span class="line"></span><span class="caps">Widok i światło</span></div>' +
     '<div class="u-light__grid">' +
       '<div class="u-light__compass">' + compass + '<p class="caps muted">Ekspozycja: ' + vlTxt + '</p></div>' +
-      '<a class="u-okno" href="makieta.html?okno=' + encodeURIComponent(u.id) + '"><img src="assets/img/okno/' + encodeURIComponent(u.id) + '.webp?v=1798019700" alt="Widok z okna apartamentu ' + u.id + ' w makiecie 3D" loading="lazy" onerror="this.parentNode.remove()"><span class="caps">Widok z okna · makieta 3D →</span></a>' +
+      '<a class="u-okno" href="makieta.html?okno=' + encodeURIComponent(u.id) + '"><img src="assets/img/okno/' + encodeURIComponent(u.id) + '.webp?v=1798019800" alt="Widok z okna apartamentu ' + u.id + ' w makiecie 3D" loading="lazy" onerror="this.parentNode.remove()"><span class="caps">Widok z okna · makieta 3D →</span></a>' +
       '<div class="u-light__txt">' +
         '<p class="u-light__view">' + (views.length ? 'Z okien: ' + esc(views.join(' · ')) : 'Widok z okien do potwierdzenia') + '</p>' +
         (park ? '<p class="u-light__park">Park im. Staszica po drugiej stronie ulicy – zieleń w oknach przez cały rok.</p>' : '') +
@@ -146,7 +149,7 @@
       '<div class="u-actions" role="group" aria-label="Zobacz apartament">' +
         (has360 ? '<button type="button" class="btn btn--solid caps" id="u-360"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><span>Spacer 360°</span></button>' : '') +
         '<button type="button" class="btn btn--line caps mk-3d" id="u-3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Zm0 0v9m0 9v-9m9-4.5L12 12 3 7.5"/></svg><span>Model 3D</span></button>' +
-        '<a class="btn btn--line caps" id="u-pdf" href="assets/karty/N75_Mieszkanie_' + encodeURIComponent(u.id) + '.pdf?v=1798019700" download="N75_Mieszkanie_' + u.id + '.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></svg><span>Karta PDF</span></a>' +
+        '<a class="btn btn--line caps" id="u-pdf" href="assets/karty/N75_Mieszkanie_' + encodeURIComponent(u.id) + '.pdf?v=1798019800" download="N75_Mieszkanie_' + u.id + '.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></svg><span>Karta PDF</span></a>' +
       '</div>' +
       '<ul class="u-facts">' +
         '<li><small class="caps">Piętro</small>' + (two ? u.levels.join(' i ') + ' · dwa poziomy' : (u.floor === 0 ? 'parter' : u.floor)) + '</li>' +
@@ -204,7 +207,7 @@
     (nK ? '<section class="u-section u-kadry"><div class="wrap">' +
       '<div class="sec-head"><span class="num">01</span><span class="line"></span><span class="caps">Wnętrza ' + u.id + '</span></div>' +
       '<div class="u-kadry__grid" style="--n:' + Math.max(1, nK - 1) + '">' + KADRY[u.id].map(function (k, i) {
-        var src = 'assets/img/kadry/' + encodeURIComponent(u.id) + '/kadr-' + i + '.webp?v=1798019700';
+        var src = 'assets/img/kadry/' + encodeURIComponent(u.id) + '/kadr-' + i + '.webp?v=1798019800';
         return '<figure class="u-kadr' + (i === 0 ? ' u-kadr--big' : '') + '"><img src="' + src + '" alt="' + esc(k) + ' – wizualizacja apartamentu ' + u.id + '" loading="lazy" data-lightbox="' + esc(k) + ' · ' + u.id + '"><figcaption class="caps">' + esc(k) + '</figcaption></figure>'; }).join('') + '</div>' +
       '<p class="u-note">Wizualizacje poglądowe z&nbsp;przykładową aranżacją – układ ścian i&nbsp;okien według projektu, meble i&nbsp;dodatki przykładowe.</p>' +
     '</div></section>' : '') +
@@ -268,6 +271,7 @@
   });
   var ask = document.querySelector('.mbar__ask'); if (ask) { ask.href = '#u-contact'; var sp = ask.querySelector('span'); if (sp) sp.textContent = 'Zapytaj o ' + u.id; }
   var uf = document.getElementById('u-form'), um = document.getElementById('u-msg');
+  if (uf) uf.addEventListener('input', function once() { uf.removeEventListener('input', once); if (window.N75Track) window.N75Track('form_start', { form_name: 'Karta lokalu', unit_id: u.id }); });
   uf.addEventListener('submit', function (e) {
     e.preventDefault();
     var n = document.getElementById('u-name').value.trim(), c = document.getElementById('u-contactf').value.trim();

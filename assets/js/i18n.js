@@ -183,7 +183,7 @@
     var host = document.querySelector('.header__right') || document.querySelector('.header__in');
     if (!host || host.querySelector('.lang-switch')) return;
     btn = document.createElement('button'); btn.type = 'button'; btn.className = 'lang-switch';
-    btn.addEventListener('click', function () { var l = lang === 'en' ? 'pl' : 'en'; if (EN_PATH || NOWA_PATH) { store(l); location.href = swapPath(l); return; } set(l); });
+    btn.addEventListener('click', function () { var l = lang === 'en' ? 'pl' : 'en'; if (EN_PATH || NOWA_PATH) { store(l); location.href = swapPath(l); return; } if (l === 'en' && !window.N75_EN) { store(l); location.reload(); return; } set(l); });
     host.insertBefore(btn, host.firstChild); paintBtn();
   }
   function set(l, fromStorage) {
