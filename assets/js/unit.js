@@ -121,10 +121,18 @@
       '</div>' +
     '</div></div></section>';
   // najbliższe dni robocze (pon.–sob.) do wyboru terminu prezentacji
+  // bez świąt, Wigilii i 31 grudnia – ta sama lista co w kalendarzu CRM (uniqum-crm, api/_swieta.js)
+  var closed = function (iso) {
+    if (['01-01', '01-06', '05-01', '05-03', '08-15', '11-01', '11-11', '12-24', '12-25', '12-26', '12-31'].indexOf(iso.slice(5)) >= 0) return true;
+    var y = +iso.slice(0, 4), a = y % 19, b = Math.floor(y / 100), c = y % 100, d = b >> 2, e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3),
+      h = (19 * a + b - d - g + 15) % 30, k = c % 4, l = (32 + 2 * e + 2 * (c >> 2) - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), n = h + l - 7 * m + 114,
+      easter = Date.UTC(y, Math.floor(n / 31) - 1, n % 31 + 1);
+    return [0, 1, 49, 60].some(function (x) { return new Date(easter + x * 864e5).toISOString().slice(0, 10) === iso; });   // Wielkanoc, poniedziałek, Zielone Świątki, Boże Ciało
+  };
   var slotDays = function () {
     var DN = ['nd', 'pn', 'wt', 'śr', 'cz', 'pt', 'sb'], out = [], t = new Date(); t.setHours(12, 0, 0, 0);
-    for (var i = 1; out.length < 6 && i < 14; i++) { var x = new Date(t.getTime() + i * 864e5); if (x.getDay() === 0) continue;
-      var iso = x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2);
+    for (var i = 1; out.length < 6 && i < 21; i++) { var x = new Date(t.getTime() + i * 864e5); if (x.getDay() === 0) continue;
+      var iso = x.getFullYear() + '-' + ('0' + (x.getMonth() + 1)).slice(-2) + '-' + ('0' + x.getDate()).slice(-2); if (closed(iso)) continue;
       out.push('<label class="u-slot__d"><input type="radio" name="visit_day" value="' + iso + '"><span><small>' + DN[x.getDay()] + '</small>' + x.getDate() + '.' + ('0' + (x.getMonth() + 1)).slice(-2) + '</span></label>'); }
     return out.join('');
   };
