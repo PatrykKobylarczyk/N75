@@ -1,6 +1,8 @@
 /* N75 – zgody na cookies (baner), Google Consent Mode v2, Google Tag Manager i pomiar konwersji.
 
-   KONFIGURACJA: wpisz identyfikator kontenera GTM poniżej (np. 'GTM-ABC1234'). Puste = żadne zewnętrzne
+   Google Analytics i Meta Pixel ładuje pomiar.js z CRM (identyfikatory w tamtym pliku, NARZEDZIA). GA4_ID niżej zostaw puste, żeby nie liczyć podwójnie.
+
+   KONFIGURACJA (tylko gdyby był potrzebny osobny kontener GTM): wpisz identyfikator kontenera GTM poniżej (np. 'GTM-ABC1234'). Puste = żadne zewnętrzne
    skrypty pomiarowe się nie ładują, baner i zdarzenia działają, ale nic nie wychodzi poza stronę.
    GA4, Microsoft Clarity, Google Ads i Meta Pixel konfiguruje się w samym GTM (bez zmian w kodzie strony).
 
@@ -23,8 +25,20 @@
   var GTM_ID = '';                       // ← np. 'GTM-ABC1234'
   var CLARITY_ID = '';
   var GA4_ID = '';                       // ← Google Analytics 4 bez GTM, np. 'G-ABC123XYZ'; ładuje się po zgodzie na analitykę                   // ← Microsoft Clarity (mapy kliknięć, nagrania sesji), np. 'abcd1234ef'; ładuje się po zgodzie na analitykę
-  var KEY = 'n75-zgody', VERSION = 1, MAX_AGE = 365 * 864e5;
+  var KEY = 'n75-zgody', VERSION = 2, MAX_AGE = 365 * 864e5;
   var w = window, d = document;
+
+  /* Własne statystyki odwiedzin: skrypt z CRM (uniqum-crm, zakładka „Ruch na stronach”). Zdarzenia i zgoda idą przez kolejkę pomiarQ.
+     Bez zgody na analitykę liczone są tylko anonimowe sumy, nic nie jest zapisywane w przeglądarce. */
+  w.pomiarQ = w.pomiarQ || [];
+  function pom(k, v) { try { w.pomiarQ.push([k, v]); } catch (e) {} }
+  (function () { var s = d.createElement('script'); s.async = true; s.src = 'https://uniqum-crm.vercel.app/pomiar.js'; s.setAttribute('data-p', 'N75'); d.head.appendChild(s); })();
+  var POM = {   // nazwa zdarzenia → rodzaj w statystykach; telefon, e-mail, pliki PDF i początek formularza pomiar.js liczy sam
+    view_unit: function (p) { return ['lokal', p.unit_id]; }, generate_lead: function (p) { return ['formularz-wysłany', p.form_name]; },
+    view_price_history: function (p) { return ['historia ceny', p.unit_id]; }, walk360: function (p) { return ['spacer 360', p.unit_id]; },
+    download_card: function (p) { return ['pobranie', 'karta ' + p.unit_id]; }, add_favorite: function (p) { return ['ulubione', p.unit_id]; },
+    quick_search: function (p) { return ['wyszukiwanie', [p.rooms && 'pokoje ' + p.rooms, p.floor && 'piętro ' + p.floor, p.budget && 'budżet ' + p.budget].filter(Boolean).join(', ')]; }
+  };
 
   w.dataLayer = w.dataLayer || [];
   function gtag() { w.dataLayer.push(arguments); }
@@ -72,6 +86,7 @@
     gtag('js', new Date()); gtag('config', GA4_ID, { anonymize_ip: true });
   }
   function apply(c, fromUser) {
+    pom('zgoda', !!c.a); pom('zgoda-reklamy', !!c.m);
     gtag('consent', 'update', {
       analytics_storage: c.a ? 'granted' : 'denied',
       ad_storage: c.m ? 'granted' : 'denied', ad_user_data: c.m ? 'granted' : 'denied', ad_personalization: c.m ? 'granted' : 'denied'
@@ -87,6 +102,7 @@
   w.N75Track = function (event, params) {
     var o = { event: event }; for (var k in params) if (params[k] != null && params[k] !== '') o[k] = params[k];
     w.dataLayer.push(o);
+    if (POM[event]) { var x = POM[event](params || {}); pom(x[0], x[1]); }
     if (ga4Loaded) { var g = {}; for (var j in o) if (j !== 'event') g[j] = o[j]; gtag('event', event, g); }   // GA4 bez GTM: te same zdarzenia
   };
 
@@ -137,18 +153,18 @@
   var T = {
     pl: {
       title: 'Pliki cookies',
-      text: 'Używamy niezbędnych plików cookies, żeby strona działała. Za Twoją zgodą użyjemy też cookies analitycznych (statystyki odwiedzin, mapy kliknięć) i marketingowych (dopasowanie reklam). Zgodę możesz w każdej chwili zmienić w stopce strony.',
+      text: 'Używamy niezbędnych plików cookies, żeby strona działała. Za Twoją zgodą użyjemy też cookies analitycznych (własne statystyki odwiedzin: skąd trafiasz na stronę, co oglądasz i jak długo; mapy kliknięć) i marketingowych (dopasowanie reklam). Zgodę możesz w każdej chwili zmienić w stopce strony.',
       policy: 'Polityka prywatności', accept: 'Akceptuję wszystkie', reject: 'Tylko niezbędne', settings: 'Ustawienia', save: 'Zapisz wybór',
       nec: 'Niezbędne', necD: 'Działanie strony, zapamiętanie ulubionych lokali, języka i tego wyboru. Zawsze włączone.',
-      an: 'Analityczne', anD: 'Statystyki odwiedzin i sposobu korzystania ze strony (Google Analytics, Microsoft Clarity).',
+      an: 'Analityczne', anD: 'Własne statystyki odwiedzin (losowy numer w przeglądarce; jeśli wyślesz formularz, zobaczymy przy zgłoszeniu Twoje wcześniejsze wizyty) oraz statystyki sposobu korzystania ze strony (Google Analytics, Microsoft Clarity).',
       mk: 'Marketingowe', mkD: 'Mierzenie skuteczności i dopasowanie reklam (Google Ads, Meta).'
     },
     en: {
       title: 'Cookies',
-      text: 'We use necessary cookies to make the site work. With your consent we will also use analytics cookies (visit statistics, click maps) and marketing cookies (ad personalisation). You can change your choice at any time in the footer.',
+      text: 'We use necessary cookies to make the site work. With your consent we will also use analytics cookies (our own visit statistics: where you came from, what you view and for how long; click maps) and marketing cookies (ad personalisation). You can change your choice at any time in the footer.',
       policy: 'Privacy policy', accept: 'Accept all', reject: 'Necessary only', settings: 'Settings', save: 'Save choice',
       nec: 'Necessary', necD: 'Site operation, remembering favourite units, language and this choice. Always on.',
-      an: 'Analytics', anD: 'Statistics on visits and how the site is used (Google Analytics, Microsoft Clarity).',
+      an: 'Analytics', anD: 'Our own visit statistics (a random number in your browser; if you send a form, we will see your earlier visits next to your enquiry) and statistics on how the site is used (Google Analytics, Microsoft Clarity).',
       mk: 'Marketing', mkD: 'Measuring and personalising ads (Google Ads, Meta).'
     }
   };

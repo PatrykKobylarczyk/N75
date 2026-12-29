@@ -1080,7 +1080,7 @@
         '</p><p class="form__ok-alt">' + (EN ? 'In a hurry? Call ' : 'Pilna sprawa? Zadzwoń: ') + '<a href="tel:+48799278344">+48 799 278 344</a></p>';
       form.reset(); msg.textContent = ''; form.classList.add('is-sent'); form.appendChild(ok); ok.scrollIntoView({ block: 'center', behavior: 'smooth' });
     }).catch(function () {
-      msg.innerHTML = 'Nie udało się wysłać formularza. Zadzwoń: <a href="tel:+48799278344">+48 799 278 344</a> lub napisz: <a href="mailto:sprzedaz@n75.pl">sprzedaz@n75.pl</a>.';
+      msg.innerHTML = 'Nie udało się wysłać formularza. Zadzwoń: <a href="tel:+48799278344">+48 799 278 344</a> lub napisz: <a href="mailto:mieszkania@uniqum.pl">mieszkania@uniqum.pl</a>.';
     }).then(function () { btn.disabled = false; });
   });
 

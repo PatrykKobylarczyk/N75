@@ -23,6 +23,7 @@
     var body = { project: CRM.PROJECT, name: data['Imię'] || '', email: isMail ? c : '', phone: isMail ? '' : c, unit: data['Lokal'] || '', message: msg,
       consent_marketing: false, consent_text: 'Zgoda na przetwarzanie danych w celu odpowiedzi na zapytanie (formularz na stronie N75)', page: location.href, test: CRM.test };
     ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid'].forEach(function (k) { if (src[k]) body[k] = src[k]; });
+    if (window.Pomiar) body.vid = window.Pomiar.vid();   // wcześniejsze wizyty, tylko za zgodą na analitykę
     // osobno od e-maila: błąd CRM nigdy nie blokuje wysyłki formularza
     try { fetch(CRM.base + '/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function () {}); } catch (e) {}
   }
