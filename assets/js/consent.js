@@ -1,6 +1,8 @@
 /* N75 – zgody na cookies (baner), Google Consent Mode v2, Google Tag Manager i pomiar konwersji.
 
-   KONFIGURACJA: wpisz identyfikator kontenera GTM poniżej (np. 'GTM-ABC1234'). Puste = żadne zewnętrzne
+   Google Analytics i Meta Pixel ładuje pomiar.js z CRM (identyfikatory w tamtym pliku, NARZEDZIA). GA4_ID niżej zostaw puste, żeby nie liczyć podwójnie.
+
+   KONFIGURACJA (tylko gdyby był potrzebny osobny kontener GTM): wpisz identyfikator kontenera GTM poniżej (np. 'GTM-ABC1234'). Puste = żadne zewnętrzne
    skrypty pomiarowe się nie ładują, baner i zdarzenia działają, ale nic nie wychodzi poza stronę.
    GA4, Microsoft Clarity, Google Ads i Meta Pixel konfiguruje się w samym GTM (bez zmian w kodzie strony).
 
@@ -84,7 +86,7 @@
     gtag('js', new Date()); gtag('config', GA4_ID, { anonymize_ip: true });
   }
   function apply(c, fromUser) {
-    pom('zgoda', !!c.a);
+    pom('zgoda', !!c.a); pom('zgoda-reklamy', !!c.m);
     gtag('consent', 'update', {
       analytics_storage: c.a ? 'granted' : 'denied',
       ad_storage: c.m ? 'granted' : 'denied', ad_user_data: c.m ? 'granted' : 'denied', ad_personalization: c.m ? 'granted' : 'denied'
