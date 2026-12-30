@@ -17,35 +17,36 @@
   .rp { width: 210mm; height: 297mm; margin: 0 auto; background: var(--paper); display: flex; flex-direction: column; box-sizing: border-box; overflow: hidden; }
   @media screen { .rp { margin: 24px auto; box-shadow: 0 10px 40px rgba(0,0,0,.15); } }
   @media print { html, body { background: var(--paper) !important; } body > #rp-root { display: block !important; } }
-  .rp-head { background: var(--brown); color: #f3ede4; padding: 10mm 14mm 8mm; display: flex; justify-content: space-between; align-items: flex-end; }
+  .rp-head { background: var(--brown); color: #f3ede4; padding: 8mm 12mm 6mm; display: flex; justify-content: space-between; align-items: flex-end; }
   .rp-kick { font-size: 7.5pt; letter-spacing: .32em; text-transform: uppercase; color: var(--bronze-soft); font-weight: 500; }
-  .rp-head h1 { font-weight: 300; font-size: 34pt; line-height: 1; margin: 4mm 0 3mm; letter-spacing: -.01em; }
+  .rp-head h1 { font-weight: 300; font-size: 32pt; line-height: 1; margin: 3mm 0 2.5mm; letter-spacing: -.01em; }
   .rp-head p { margin: 0; font-size: 10pt; color: rgba(243,237,228,.8); }
   .rp-logo { width: 28mm; fill: #f3ede4; display: block; margin-bottom: 1mm; }
-  .rp-plan { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 5mm 14mm 0; }
-  .rp-side { font-size: 7pt; letter-spacing: .34em; text-transform: uppercase; color: var(--bronze); font-weight: 500; display: flex; align-items: center; gap: 3mm; width: 100%; justify-content: center; }
+  .rp-plan { flex: 1 1 auto; min-height: 0; display: flex; flex-direction: column; align-items: center; padding: 4mm 8mm 0; }
+  .rp-side { font-size: 8.5pt; letter-spacing: .34em; text-transform: uppercase; color: var(--bronze); font-weight: 500; display: flex; align-items: center; gap: 3mm; width: 100%; justify-content: center; }
   .rp-side::before, .rp-side::after { content: ''; flex: 1; border-top: .3mm dashed var(--bronze-soft); }
   .rp-plan svg { flex: 1 1 auto; min-height: 0; width: 100%; margin: 3mm 0; }
-  .rp-img { opacity: .97; }
-  .u { stroke: #2b221b; stroke-width: 3; stroke-linejoin: round; }
-  .u--wolne { fill: #b08a63; fill-opacity: .2; }
-  .u--rezerwacja { fill: #c9a36a; fill-opacity: .34; }
+  #rp-svg { overflow: hidden; } .rp-side { flex: 0 0 auto; }
+  .rp-img { opacity: .62; }
+  .u { stroke: #2b221b; stroke-width: 9; stroke-linejoin: round; paint-order: stroke; }
+  .u--wolne { fill: #b5895c; fill-opacity: .42; }
+  .u--rezerwacja { fill: #d6b47a; fill-opacity: .55; }
   .u--sprzedane { fill: url(#hatch); }
   .tag rect { rx: 7; }
   .tag--wolne rect.b { fill: var(--brown); }
   .tag--wolne text { fill: #f6f0e7; }
   .tag--off rect.b { fill: #fbf8f3; stroke: #8a8177; stroke-width: 2; }
   .tag--off text { fill: var(--ink); }
-  .tag .id { font: 500 33px Outfit, sans-serif; text-anchor: middle; }
-  .tag .ar { font: 300 22px Outfit, sans-serif; text-anchor: middle; }
-  .tag .lv { font: 400 15px Outfit, sans-serif; text-anchor: middle; letter-spacing: .12em; }
+  .tag .id { font: 500 50px Outfit, sans-serif; text-anchor: middle; }
+  .tag .ar { font: 400 32px Outfit, sans-serif; text-anchor: middle; }
+  .tag .lv { font: 500 21px Outfit, sans-serif; text-anchor: middle; letter-spacing: .12em; }
   .tag rect.s { fill: #5f574f; }
-  .tag .st { font: 500 15px Outfit, sans-serif; text-anchor: middle; letter-spacing: .22em; fill: #fbf8f3 !important; }
-  .rp-legend { display: flex; gap: 7mm; justify-content: center; font-size: 7.5pt; color: var(--muted); margin: 0 0 2mm; }
-  .rp-legend i { display: inline-block; width: 4mm; height: 3mm; vertical-align: -.4mm; margin-right: 1.5mm; border: .25mm solid #2b221b; }
-  .rp-foot { margin: 3mm 14mm 0; border-top: .3mm solid var(--bronze-soft); padding: 4mm 0 9mm; }
+  .tag .st { font: 600 21px Outfit, sans-serif; text-anchor: middle; letter-spacing: .22em; fill: #fbf8f3 !important; }
+  .rp-legend { display: flex; gap: 8mm; justify-content: center; font-size: 9.5pt; color: var(--muted); margin: 0 0 2mm; }
+  .rp-legend i { display: inline-block; width: 6mm; height: 4mm; vertical-align: -.4mm; margin-right: 1.5mm; border: .25mm solid #2b221b; }
+  .rp-foot { margin: 2mm 12mm 0; border-top: .3mm solid var(--bronze-soft); padding: 4mm 0 9mm; }
   .rp-foot p { margin: 0; font-size: 10pt; color: #3b352f; }
-  .rp-foot small { display: block; margin-top: 2mm; font-size: 7.5pt; color: var(--muted); line-height: 1.5; }
+  .rp-foot small { display: block; margin-top: 2mm; font-size: 8pt; color: var(--muted); line-height: 1.5; }
 </style>
 </head>
 <body>
@@ -65,7 +66,7 @@
   var el = function (tag, a, p) { var n = document.createElementNS(NS, tag); for (var k in a) n.setAttribute(k, a[k]); if (p) p.appendChild(n); return n; };
   var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
   units.forEach(function (u) { u.shape[f].forEach(function (p) { x0 = Math.min(x0, p[0]); y0 = Math.min(y0, p[1]); x1 = Math.max(x1, p[0]); y1 = Math.max(y1, p[1]); }); });
-  var pd = 40; x0 -= pd; y0 -= pd; x1 += pd; y1 += pd;
+  var pd = 24; x0 -= pd; y0 -= pd; x1 += pd; y1 += pd;
   var K = Math.min(1, 1.25 * Math.max((x1 - x0) / 1391, (y1 - y0) / 1681));   // na małym rzucie (7 piętro) etykiety proporcjonalnie mniejsze
   var d = new Date(), today = ('0' + d.getDate()).slice(-2) + '.' + ('0' + (d.getMonth() + 1)).slice(-2) + '.' + d.getFullYear();
   document.title = 'N75_Rzut_pietro-' + f;
@@ -74,7 +75,7 @@
       '<header class="rp-head"><div><div class="rp-kick">N75 · Narutowicza 75</div><h1>Rzut: ' + flTxt(f) + '</h1><p>ul. Narutowicza 75, Łódź · Śródmieście</p></div>' +
         '<svg class="rp-logo" viewBox="0 0 925 435" aria-label="N75"><use href="#n75-logo"/></svg></header>' +
       '<div class="rp-plan"><div class="rp-side">Północ · park im. Staszica</div><div id="rp-svg" style="flex:1 1 auto;min-height:0;width:100%;display:flex"></div><div class="rp-side">Południe · planowany skwer</div></div>' +
-      '<div class="rp-legend"><span><i style="background:rgba(176,138,99,.2)"></i>w ofercie</span><span><i style="background:rgba(201,163,106,.34)"></i>rezerwacja</span><span><i style="background:repeating-linear-gradient(45deg,#cfc6ba 0 1px,#efe9e0 1px 4px)"></i>sprzedane</span><span>Od wschodu wspólne zielone patio</span></div>' +
+      '<div class="rp-legend"><span><i style="background:rgba(181,137,92,.42)"></i>w ofercie</span><span><i style="background:rgba(214,180,122,.55)"></i>rezerwacja</span><span><i style="background:repeating-linear-gradient(45deg,#cfc6ba 0 1px,#efe9e0 1px 4px)"></i>sprzedane</span><span>Od wschodu wspólne zielone patio</span></div>' +
       '<footer class="rp-foot"><p>Biuro sprzedaży: +48 799 278 344 · mieszkania@uniqum.pl</p>' +
         '<small>Rzut ma charakter poglądowy. Podane powierzchnie to powierzchnie użytkowe mieszkań według projektu technicznego z 21.12.2026. Aktualne ceny i dostępność: n75.vercel.app. Stan oferty z dnia ' + today + '. Inwestor: UNIQUM 5 sp. z o.o.</small></footer>' +
     '</article>';
@@ -86,12 +87,12 @@
   units.forEach(function (u) {
     var c = (u.label && u.label[f]) || [0, 0], off = u.status !== 'wolne', two = u.levels.length > 1;
     var lv = two ? (String(u.levels[0]) === f ? 'POZIOM DOLNY' : 'POZIOM GÓRNY') : '';
-    var bw = 176, bh = lv ? 96 : 76, g = el('g', { class: 'tag ' + (off ? 'tag--off' : 'tag--wolne'), transform: 'translate(' + c[0] + ' ' + c[1] + ') scale(' + K + ')' }, svg);
+    var bw = 250, bh = lv ? 132 : 106, g = el('g', { class: 'tag ' + (off ? 'tag--off' : 'tag--wolne'), transform: 'translate(' + c[0] + ' ' + c[1] + ') scale(' + K + ')' }, svg);
     el('rect', { class: 'b', x: -bw / 2, y: -bh / 2, width: bw, height: bh }, g);
-    el('text', { class: 'id', x: 0, y: -bh / 2 + 36 }, g).textContent = u.id;
-    el('text', { class: 'ar', x: 0, y: -bh / 2 + 64 }, g).textContent = fA.format(u.area) + ' m²';
-    if (lv) el('text', { class: 'lv', x: 0, y: -bh / 2 + 86 }, g).textContent = lv;
-    if (off) { el('rect', { class: 's', x: -bw / 2, y: bh / 2, width: bw, height: 28 }, g); el('text', { class: 'st', x: 0, y: bh / 2 + 20 }, g).textContent = u.status === 'sprzedane' ? 'SPRZEDANE' : 'REZERWACJA'; }
+    el('text', { class: 'id', x: 0, y: -bh / 2 + 52 }, g).textContent = u.id;
+    el('text', { class: 'ar', x: 0, y: -bh / 2 + 90 }, g).textContent = fA.format(u.area) + ' m²';
+    if (lv) el('text', { class: 'lv', x: 0, y: -bh / 2 + 120 }, g).textContent = lv;
+    if (off) { el('rect', { class: 's', x: -bw / 2, y: bh / 2, width: bw, height: 36 }, g); el('text', { class: 'st', x: 0, y: bh / 2 + 26 }, g).textContent = u.status === 'sprzedane' ? 'SPRZEDANE' : 'REZERWACJA'; }
   });
   svg.style.width = '100%'; svg.style.height = '100%';
   document.getElementById('rp-svg').appendChild(svg);
