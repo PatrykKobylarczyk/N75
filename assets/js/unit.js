@@ -158,7 +158,7 @@
         (has360 ? '<button type="button" class="btn btn--solid caps" id="u-360"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.8 3 2.8 15 0 18M12 3c-2.8 3-2.8 15 0 18"/></svg><span>Spacer 360°</span></button>' : '') +
         '<button type="button" class="btn btn--line caps mk-3d" id="u-3d"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 3 7.5v9L12 21l9-4.5v-9L12 3Zm0 0v9m0 9v-9m9-4.5L12 12 3 7.5"/></svg><span>Model 3D</span></button>' +
         '<a class="btn btn--line caps" id="u-pdf" href="assets/karty/N75_Mieszkanie_' + encodeURIComponent(u.id) + '.pdf?v=1798019800" download="N75_Mieszkanie_' + u.id + '.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 13h6M9 17h6"/></svg><span>Karta PDF</span></a>' +
-        u.levels.map(function (l) { return '<a class="btn btn--line caps" href="assets/karty/N75_Rzut_pietro-' + l + '.pdf?v=1798019800" download="N75_Rzut_pietro-' + l + '.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 12h8M12 4v10M16 12v8"/></svg><span>Rzut piętra ' + l + ' PDF</span></a>'; }).join('') +
+        u.levels.map(function (l) { return '<a class="btn btn--line caps" href="assets/karty/N75_Rzut_pietro-' + l + '.pdf?v=1798019900" download="N75_Rzut_pietro-' + l + '.pdf"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16v16H4zM4 12h8M12 4v10M16 12v8"/></svg><span>Rzut piętra ' + l + ' PDF</span></a>'; }).join('') +
       '</div>' +
       '<ul class="u-facts">' +
         '<li><small class="caps">Piętro</small>' + (two ? u.levels.join(' i ') + ' · dwa poziomy' : (u.floor === 0 ? 'parter' : u.floor)) + '</li>' +
