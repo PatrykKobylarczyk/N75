@@ -14,7 +14,7 @@
      Adres CRM, włączenie i tryb testowy: assets/js/crm.js (window.N75_CRM). */
   function crmSend(data) {
     var CRM = window.N75_CRM;
-    if (!CRM || !CRM.active) return;
+    if (!CRM || !CRM.active) return Promise.resolve(false);
     var src = {}; try { src = JSON.parse(sessionStorage.getItem('n75-zrodlo') || '{}'); } catch (e) {}
     var c = data['Kontakt'] || '', isMail = /@/.test(c);
     var msg = [data['Wiadomość'], data['Dodatkowo'] ? 'Dodatkowo: ' + data['Dodatkowo'] : '', data['Formularz'] ? 'Formularz: ' + data['Formularz'] : '',
@@ -24,19 +24,22 @@
       consent_marketing: false, consent_text: 'Zgoda na przetwarzanie danych w celu odpowiedzi na zapytanie (formularz na stronie N75)', page: location.href, test: CRM.test };
     ['utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term', 'gclid', 'fbclid'].forEach(function (k) { if (src[k]) body[k] = src[k]; });
     if (window.Pomiar) body.vid = window.Pomiar.vid();   // wcześniejsze wizyty, tylko za zgodą na analitykę
-    // osobno od e-maila: błąd CRM nigdy nie blokuje wysyłki formularza
-    try { fetch(CRM.base + '/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).catch(function () {}); } catch (e) {}
+    // zwraca true, gdy CRM przyjął zgłoszenie
+    try { return fetch(CRM.base + '/api/lead', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body), keepalive: true }).then(function (r) { return r.ok; }).catch(function () { return false; }); } catch (e) { return Promise.resolve(false); }
   }
 
   window.N75Send = function (data) {
-    crmSend(data);
+    var crm = crmSend(data);
     var body = { _subject: 'N75 – zapytanie' + (data['Lokal'] ? ' o ' + data['Lokal'] : '') + ' (' + (data['Imię'] || '') + ')', _template: 'table', _captcha: 'false', 'Strona': location.href };
     Object.keys(data).forEach(function (k) { if (data[k]) body[k] = data[k]; });
     // skąd przyszedł klient (kampania, wyszukiwarka, portal) – assets/js/consent.js
     if (window.N75Source) { try { body['Źródło'] = window.N75Source(); } catch (e) {} }
     if (/@/.test(data['Kontakt'] || '')) body._replyto = data['Kontakt'];
-    return fetch('https://formsubmit.co/ajax/' + LEAD_MAIL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body) })
-      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.success === 'false' || j.success === false) throw new Error(j.message || ('HTTP ' + r.status)); return j; }); })
+    // wystarczy, że zgłoszenie przyjął CRM (sam wysyła e-mail do zespołu); FormSubmit jest zapasem, gdy CRM nie odpowie
+    var mail = fetch('https://formsubmit.co/ajax/' + LEAD_MAIL, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, body: JSON.stringify(body) })
+      .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok || j.success === 'false' || j.success === false) throw new Error(j.message || ('HTTP ' + r.status)); return j; }); });
+    mail.catch(function () {});
+    return crm.then(function (ok) { return ok ? { success: true } : mail; })
       .then(function (j) {
         // konwersja do GA4 / Google Ads / Meta (przez GTM): tylko po udanej wysyłce
         if (window.N75Track) window.N75Track('generate_lead', { form_name: data['Formularz'] || '', unit_id: data['Lokal'] || '' });
