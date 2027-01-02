@@ -6,6 +6,16 @@
       "permanent": true
     },
     {
+      "source": "/stara/",
+      "destination": "/nowa/",
+      "permanent": true
+    },
+    {
+      "source": "/stara/index.html",
+      "destination": "/nowa/",
+      "permanent": true
+    },
+    {
       "source": "/stara/:path*",
       "destination": "/nowa/:path*",
       "permanent": true
