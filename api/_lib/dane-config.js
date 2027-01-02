@@ -19,7 +19,7 @@ module.exports = {
   // C – miejsce prowadzenia sprzedaży (biuro sprzedaży) i kontakt
   sprzedaz: { wojewodztwo: 'łódzkie', powiat: 'Łódź', gmina: 'Łódź', miejscowosc: 'Łódź', ulica: 'ul. Gdańska', nr: '130', lokal: 'X', kod: '90-520' },
   dodatkoweLokalizacje: 'X',
-  kontakt: 'tel. +48 799 278 344, e-mail: mieszkania@uniqum.pl, www: https://n75.vercel.app/stara/',
+  kontakt: 'tel. +48 799 278 344, e-mail: mieszkania@uniqum.pl, www: https://n75.vercel.app/nowa/',
 
   // D – lokalizacja przedsięwzięcia (WGS-84)
   inwestycja: { nazwa: 'N75', wojewodztwo: 'łódzkie', powiat: 'Łódź', gmina: 'Łódź', miejscowosc: 'Łódź', ulica: 'ul. Gabriela Narutowicza', nr: '75A', kod: '90-132', dlugosc: 19.477030, szerokosc: 51.772220 },

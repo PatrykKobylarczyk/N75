@@ -19,7 +19,7 @@
     var m = location.pathname.match(/^\/(stara|nowa(?:-\d[\d-]*)?|en)(\/.*)?$/); if (!m) return;
     var rest = (m[2] || '/') + location.search.replace(/([?&])lang=\w+&?/, '$1').replace(/[?&]$/, ''), o = location.origin, hd = document.head;
     var add = function (rel, href, hl) { var l = document.createElement('link'); l.rel = rel; l.href = href; if (hl) l.hreflang = hl; hd.appendChild(l); };
-    add('alternate', o + '/stara' + rest, 'pl'); add('alternate', o + '/en' + rest, 'en'); add('alternate', o + '/stara' + rest, 'x-default');
+    add('alternate', o + '/nowa' + rest, 'pl'); add('alternate', o + '/en' + rest, 'en'); add('alternate', o + '/nowa' + rest, 'x-default');
     if (m[1] === 'en') { var c = document.querySelector('link[rel=canonical]'); if (c) c.href = o + '/en' + rest; else add('canonical', o + '/en' + rest); }
   })();
 

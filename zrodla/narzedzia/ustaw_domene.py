@@ -6,13 +6,13 @@ Użycie (z katalogu głównego repo):
     python3 zrodla/narzedzia/ustaw_domene.py https://n75.pl/
     python3 zrodla/narzedzia/ustaw_domene.py https://n75.pl/ --sprawdz     # tylko pokazuje, co by się zmieniło
 
-Obecny adres bazowy to https://n75.vercel.app/stara/ (strona żyje pod /stara/, a / jest pusty).
+Obecny adres bazowy to https://n75.vercel.app/nowa/ (strona żyje pod /nowa/, /stara/ przekierowuje na /nowa/, a / jest pusty).
 Po przeniesieniu strony pod / trzeba też w vercel.json skierować / na start.html (rewrite) i usunąć pusty index.html
-albo podmienić go na start.html; strona 404 dostaje wtedy linki do / zamiast /stara/.
+albo podmienić go na start.html; strona 404 dostaje wtedy linki do / zamiast /nowa/.
 """
 import pathlib, re, sys
 
-OLD = 'https://n75.vercel.app/stara/'
+OLD = 'https://n75.vercel.app/nowa/'
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 FILES = sorted([*ROOT.glob('*.html'), ROOT / 'sitemap.xml', ROOT / 'robots.txt', ROOT / 'assets/js/unit.js'])
 

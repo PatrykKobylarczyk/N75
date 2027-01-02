@@ -11,7 +11,7 @@ import datetime, html, json, os, re, subprocess
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 BASE = 'https://n75.vercel.app'
-CANON = BASE + '/stara'          # wersja indeksowana przez Google (zmień na /nowa po przełączeniu strony)
+CANON = BASE + '/nowa'           # wersja indeksowana przez Google (/stara przekierowuje na /nowa od 2.01.2027)
 os.chdir(ROOT)
 
 units = json.loads(subprocess.run(['node', '-e', 'global.window={};require("./assets/js/units.js");console.log(JSON.stringify(window.N75_UNITS))'],
@@ -83,7 +83,7 @@ for u in units:
     p = p.replace('<section class="u-hero"><div class="wrap"><p class="muted">Wczytywanie karty mieszkania…</p></div></section>', static, 1)
     open(f'm/{i}.html', 'w', encoding='utf-8').write('<!-- plik generowany: tools/seo-lokale.py (nie edytuj ręcznie) -->\n' + p)
 
-# sitemap: strony główne + karty lokali (pl /stara i en /en, z parami hreflang)
+# sitemap: strony główne + karty lokali (pl /nowa i en /en, z parami hreflang)
 pages = ['', 'budynek.html', 'makieta.html', 'manifest.html', 'porownaj.html'] + [f'm/{u["id"]}.html' for u in units]
 rows = []
 for pg in pages:

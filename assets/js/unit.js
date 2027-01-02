@@ -28,7 +28,7 @@
     var d = 'Apartament ' + u.id + ' w N75, ul. Narutowicza 75, Łódź: ' + u.rooms + ' ' + (u.rooms === 1 ? 'pokój' : u.rooms < 5 ? 'pokoje' : 'pokoi') + ', ' + String(u.area).replace('.', ',') + ' m², piętro ' + u.floor + (VIEWS[u.id] && VIEWS[u.id].length ? ', widok: ' + VIEWS[u.id][0] : '') + '. Rzut, cena i historia ceny.';
     var m = document.querySelector('meta[name=description]'); if (m) m.setAttribute('content', d);
     var c = document.querySelector('link[rel=canonical]'); if (!c) { c = document.createElement('link'); c.rel = 'canonical'; document.head.appendChild(c); }
-    c.href = 'https://n75.vercel.app/stara/m/' + encodeURIComponent(u.id) + '.html';
+    c.href = 'https://n75.vercel.app/nowa/m/' + encodeURIComponent(u.id) + '.html';
     if (!document.querySelector('script[type="application/ld+json"]')) {
     var ld = document.createElement('script'); ld.type = 'application/ld+json';
     ld.textContent = JSON.stringify({ '@context': 'https://schema.org', '@type': 'Apartment', name: 'Apartament ' + u.id + ' – N75', url: c.href, numberOfRooms: u.rooms, floorLevel: String(u.floor),
