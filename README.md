@@ -104,7 +104,7 @@ Połączenie ze wspólnym CRM N75 i Łąkowej 12 (repozytorium `fbojdo/uniqum-cr
 
 ## Katalog i karty PDF
 
-- **Karty mieszkań**: po zmianie danych lub rzutów `node tools/karty-pdf.js http://localhost:8000` (serwer lokalny w katalogu repo).
+- **Karty mieszkań i rzuty pięter (PDF)**: odświeżają się same po każdej zmianie `assets/js/units.js`, kart lub rzutów (automat `.github/workflows/pdf.yml`). Ręcznie: `python3 tools/serwer.py` i `node tools/karty-pdf.js http://127.0.0.1:8768/nowa`, `node tools/rzuty-pdf.js http://127.0.0.1:8768/nowa`.
 - **Katalog**: `python3 zrodla/katalog/aktualizuj_katalog.py` odświeża strony 2, 28 i 30–35 w `assets/N75_katalog.pdf` z `units.js` i rzutów.
 
 ## Strony mieszkań dla wyszukiwarek

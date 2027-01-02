@@ -1,0 +1,60 @@
+# Karty mieszkań i rzuty pięter w PDF odświeżają się same: gdy w CRM zmieni się status lub cena lokalu (sprawdzane co godzinę)
+# albo gdy w repozytorium zmienią się dane lokali, karty lub rzuty.
+name: Karty i rzuty PDF
+on:
+  push:
+    branches: [main]
+    paths:
+      - assets/js/units.js
+      - karta.html
+      - rzut-pietra.html
+      - assets/img/plany/**
+      - tools/karty-pdf.js
+      - tools/rzuty-pdf.js
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: pdf
+  cancel-in-progress: true
+jobs:
+  pdf:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Czy w CRM coś się zmieniło
+        id: crm
+        run: |
+          curl -fsS 'https://uniqum-crm.vercel.app/api/units?p=N75&format=js' -o /tmp/crm.js || { echo "CRM nie odpowiada"; echo "go=0" >> $GITHUB_OUTPUT; exit 0; }
+          NEW=$(sha256sum /tmp/crm.js | cut -c1-64); OLD=$(cat assets/karty/stan-crm.txt 2>/dev/null || true)
+          echo "$NEW" > assets/karty/stan-crm.txt
+          if [ "${{ github.event_name }}" = "schedule" ] && [ "$NEW" = "$OLD" ]; then echo "go=0" >> $GITHUB_OUTPUT; else echo "go=1" >> $GITHUB_OUTPUT; fi
+      - uses: actions/setup-node@v4
+        if: steps.crm.outputs.go == '1'
+        with:
+          node-version: 20
+      - name: Przeglądarka do generowania PDF
+        if: steps.crm.outputs.go == '1'
+        run: |
+          npm install --no-save --no-package-lock playwright@1
+          npx playwright install --with-deps chromium
+      - name: Generuj karty i rzuty
+        if: steps.crm.outputs.go == '1'
+        run: |
+          python3 tools/serwer.py 8768 &
+          sleep 2
+          node tools/karty-pdf.js http://127.0.0.1:8768/nowa
+          node tools/rzuty-pdf.js http://127.0.0.1:8768/nowa
+      - name: Zapisz zmienione pliki
+        if: steps.crm.outputs.go == '1'
+        run: |
+          git config user.name "N75 automat PDF"
+          git config user.email "noreply@github.com"
+          git add assets/karty
+          git diff --cached --quiet && exit 0
+          git commit -m "Karty i rzuty PDF odświeżone automatycznie"
+          git pull --rebase origin main
+          git push

@@ -1,4 +1,4 @@
-// Generuje rzuty pięter N75 w PDF (A4) do assets/karty/N75_Rzut_pietro-N.pdf – uruchom po zmianie statusów lub powierzchni:
+// Generuje rzuty pięter N75 w PDF (A4) do assets/karty/N75_Rzut_pietro-N.pdf. Na GitHubie robi to samo automat .github/workflows/pdf.yml po każdej zmianie danych lokali:
 //   node tools/rzuty-pdf.js http://localhost:8768/nowa
 const { chromium } = require('playwright'), path = require('path'), fs = require('fs');
 (async () => {
