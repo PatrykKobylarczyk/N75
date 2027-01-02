@@ -159,7 +159,7 @@ function xml(base, day) {
       <polish>${esc(`Zbiór danych zawiera informacje o cenach ofertowych mieszkań dewelopera ${name} udostępniane ${LAW_PL}.`)}</polish>
       <english>${esc(`The dataset contains information on offer prices of apartments of the developer ${name} made available ${LAW_EN}.`)}</english>
     </description>
-    <url>${esc(base + '/stara/')}</url>
+    <url>${esc(base + '/nowa/')}</url>
     <updateFrequency>daily</updateFrequency>
     <hasDynamicData>false</hasDynamicData>
     <hasHighValueData>true</hasHighValueData>

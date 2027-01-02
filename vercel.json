@@ -1,6 +1,16 @@
 {
   "redirects": [
     {
+      "source": "/stara",
+      "destination": "/nowa/",
+      "permanent": true
+    },
+    {
+      "source": "/stara/:path*",
+      "destination": "/nowa/:path*",
+      "permanent": true
+    },
+    {
       "source": "/nowa-11-12-2026",
       "destination": "/nowa-11-12-2026/",
       "permanent": false
@@ -16,11 +26,6 @@
       "permanent": false
     },
     {
-      "source": "/stara",
-      "destination": "/stara/",
-      "permanent": false
-    },
-    {
       "source": "/nowa",
       "destination": "/nowa/",
       "permanent": false
@@ -32,42 +37,42 @@
     },
     {
       "source": "/start.html",
-      "destination": "/stara/",
+      "destination": "/nowa/",
       "permanent": false
     },
     {
       "source": "/budynek.html",
-      "destination": "/stara/budynek.html",
+      "destination": "/nowa/budynek.html",
       "permanent": false
     },
     {
       "source": "/makieta.html",
-      "destination": "/stara/makieta.html",
+      "destination": "/nowa/makieta.html",
       "permanent": false
     },
     {
       "source": "/manifest.html",
-      "destination": "/stara/manifest.html",
+      "destination": "/nowa/manifest.html",
       "permanent": false
     },
     {
       "source": "/miasto.html",
-      "destination": "/stara/makieta.html",
+      "destination": "/nowa/makieta.html",
       "permanent": false
     },
     {
       "source": "/mieszkanie.html",
-      "destination": "/stara/mieszkanie.html",
+      "destination": "/nowa/mieszkanie.html",
       "permanent": false
     },
     {
       "source": "/polityka-prywatnosci.html",
-      "destination": "/stara/polityka-prywatnosci.html",
+      "destination": "/nowa/polityka-prywatnosci.html",
       "permanent": false
     },
     {
       "source": "/porownaj.html",
-      "destination": "/stara/porownaj.html",
+      "destination": "/nowa/porownaj.html",
       "permanent": false
     }
   ],
@@ -75,14 +80,6 @@
     {
       "source": "/dane-gov/:file",
       "destination": "/api/dane-gov?file=:file"
-    },
-    {
-      "source": "/stara/",
-      "destination": "/start.html"
-    },
-    {
-      "source": "/stara/index.html",
-      "destination": "/start.html"
     },
     {
       "source": "/en/",
@@ -115,10 +112,6 @@
     {
       "source": "/podglad/index.html",
       "destination": "/start.html"
-    },
-    {
-      "source": "/stara/:path*",
-      "destination": "/:path*"
     },
     {
       "source": "/en/:path*",
@@ -174,24 +167,6 @@
     },
     {
       "source": "/nowa-11-12-2026",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/nowa/(.*)",
-      "headers": [
-        {
-          "key": "X-Robots-Tag",
-          "value": "noindex, nofollow"
-        }
-      ]
-    },
-    {
-      "source": "/nowa",
       "headers": [
         {
           "key": "X-Robots-Tag",
